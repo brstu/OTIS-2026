@@ -18,7 +18,6 @@ void PidController::reset() {
 double PidController::compute(double target, double current) {
     const double error = target - current;
 
-    // deltaU = Kp*(e - e1) + Ki*dt*e + (Kd/dt)*(e - 2*e1 + e2)
     const double deltaU = Kp * (error - ePrev1)
         + Ki * dt * error
         + (Kd / dt) * (error - 2.0 * ePrev1 + ePrev2);
