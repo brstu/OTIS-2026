@@ -29,11 +29,10 @@ static double readDouble(const std::string& prompt) {
 
 static double readPositiveDouble(const std::string& prompt) {
     while (true) {
-        const double value = readDouble(prompt);
-        if (value > 0.0) {
+        if (const double value = readDouble(prompt); value > 0.0) {
             return value;
         }
-        std::cout << "Value must be strictly positive (> 0)\n";
+        std::cout << "[ERROR] Value must be strictly positive (> 0)!\n";
     }
 }
 
