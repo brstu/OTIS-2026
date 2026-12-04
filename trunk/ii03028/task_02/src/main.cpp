@@ -120,7 +120,7 @@ int main() {
         return EXIT_FAILURE;
     }
 
-    const SignalType signalType = static_cast<SignalType>(signalChoice);
+   const auto signalType = static_cast<SignalType>(signalChoice);
     if (choice == 1) {
         double a1 = 0.0;
         double a2 = 0.0;
