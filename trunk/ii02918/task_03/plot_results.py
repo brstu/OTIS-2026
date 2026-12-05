@@ -24,9 +24,9 @@ def main():
     csv_file = sys.argv[1]
     out_png  = sys.argv[2]
 
-    taus, setpoints, outputs, errors, controls = read_csv(csv_file)
+    taus, setpoints, outputs, _, controls = read_csv(csv_file)
 
-    fig, ax1 = plt.subplots(figsize=(10, 6))
+    _, ax1 = plt.subplots(figsize=(10, 6))
 
     # График переходного процесса
     ax1.plot(taus, setpoints, 'r--', label='Setpoint (w)')

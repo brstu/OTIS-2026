@@ -142,8 +142,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_quadratic_dec
 <div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>    }</div>
 <div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span> </div>
 <div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>    <span class="keywordtype">bool</span> checkStability()<span class="keyword"> const override </span>{</div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>        <span class="keywordflow">return</span> StabilityCheck::isStableEuler(p1, p2, dt, 1.0);</div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>    }</div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>    <span class="keywordflow">return</span> StabilityCheck::isEulerStable(p1, p2, dt, 1.0);</div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>}</div>
 <div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>};</div>
 </div>
 <div class="ttc" id="aclass_control_model_html"><div class="ttname"><a href="class_control_model.html">ControlModel</a></div><div class="ttdef"><b>Definition</b> DynamicModel.h:5</div></div>
