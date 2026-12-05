@@ -28,6 +28,6 @@ public:
     }
 
     bool checkStability() const override {
-        return StabilityCheck::isStableEuler(p1, p2, dt, 1.0);
-    }
+    return StabilityCheck::isEulerStable(p1, p2, dt, 1.0);
+}
 };

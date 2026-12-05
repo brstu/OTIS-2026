@@ -36,7 +36,7 @@ public:
         return out.str();
     }
 
-    bool checkStability() const override {
-    return StabilityCheck::isStableStateDelay(coef1, coef2);
+   bool checkStability() const override {
+    return StabilityCheck::isStateDelayStable(coef1, coef2);
 }
 };
