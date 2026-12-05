@@ -1,4 +1,5 @@
 #pragma once
+// Для лабораторной работы №3 (ii02918)
 #include "DynamicModel.h"
 #include <deque>
 #include <cmath>

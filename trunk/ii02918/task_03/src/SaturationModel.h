@@ -1,4 +1,5 @@
 #pragma once
+// ƒл€ лабораторной работы є3 (ii02918)
 #include "DynamicModel.h"
 #include <sstream>
 //  SaturationModel Ч реализаци€ Model 2.2

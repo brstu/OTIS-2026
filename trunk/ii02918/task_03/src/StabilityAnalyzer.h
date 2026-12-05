@@ -1,4 +1,5 @@
 #pragma once
+// Для лабораторной работы №3 (ii02918)
 
 class StabilityAnalyzer {
 public:

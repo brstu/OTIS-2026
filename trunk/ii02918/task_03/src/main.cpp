@@ -41,6 +41,7 @@ double readDouble(const std::string& prompt) {
 }
 
 int main() {
+// Точка входа для ЛР3: ПИД-регулятор
     // Включаем поддержку русского языка в консоли Windows
 #ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8);

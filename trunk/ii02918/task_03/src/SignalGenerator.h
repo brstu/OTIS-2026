@@ -1,4 +1,5 @@
 #pragma once
+// ƒл€ лабораторной работы є3 (ii02918)
 #include <cmath>
 #include <string>
 //  SignalGenerator Ч абстрактный генератор входного воздействи€
