@@ -1,6 +1,7 @@
 use crate::model::lexer::TokenCategory;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+#[cfg(test)]
 use std::fs;
 use std::path::Path;
 
@@ -562,6 +563,9 @@ pub struct EditorStyleConfig {
     pub gutter_bg_rgb: (u8, u8, u8),
     /// Цвет цифр на панели нумерации строк (RGB)
     pub gutter_fg_rgb: (u8, u8, u8),
+    /// Optional override for whitespace markers; `None` follows the active theme.
+    #[serde(default)]
+    pub whitespace_marker_rgb: Option<(u8, u8, u8)>,
     /// Стили для 6 категорий токенов (Plain, Keyword, TypeOrMacro, StringLiteral, NumberLiteral, Comment)
     pub token_rules: [TokenStyleRule; 6],
 }
@@ -592,6 +596,7 @@ impl EditorStyleConfig {
             background_rgb,
             gutter_bg_rgb,
             gutter_fg_rgb,
+            whitespace_marker_rgb: None,
             token_rules,
         };
 
@@ -1142,7 +1147,10 @@ impl EditorStyleConfig {
     pub fn save_to_file(&self, path: impl AsRef<Path>) -> Result<(), String> {
         let json = serde_json::to_string_pretty(self)
             .map_err(|e| format!("Ошибка сериализации настроек стилей: {}", e))?;
-        fs::write(path.as_ref(), json).map_err(|e| {
+        crate::model::document::write_atomically(path.as_ref(), |file| {
+            std::io::Write::write_all(file, json.as_bytes())
+        })
+        .map_err(|e| {
             format!(
                 "Не удалось записать файл конфигурации «{}»:\n{}",
                 path.as_ref().display(),
@@ -1153,14 +1161,15 @@ impl EditorStyleConfig {
 
     /// Считывает конфигурацию стилей из JSON-файла (при отсутствии файла возвращает стандартную).
     pub fn load_or_default(path: impl AsRef<Path>) -> Self {
-        let path_ref = path.as_ref();
-        if !path_ref.exists() {
-            return Self::default();
-        }
-        match fs::read_to_string(path_ref) {
-            Ok(raw) => serde_json::from_str(&raw).unwrap_or_default(),
-            Err(_) => Self::default(),
-        }
+        Self::load_with_warning(path).0
+    }
+
+    pub fn load_with_warning(path: impl AsRef<Path>) -> (Self, Option<String>) {
+        crate::model::config_io::load_checked(path.as_ref(), |raw| {
+            let mut config: Self = serde_json::from_str(raw).map_err(|e| e.to_string())?;
+            config.font_size = config.font_size.clamp(10, 28);
+            Ok(config)
+        })
     }
 }
 
@@ -1590,6 +1599,7 @@ mod tests {
         cfg.window_controls = WindowControlsStyle::MonochromeDots;
         cfg.cursor_shape = CursorShape::Block;
         cfg.column_ruler = ColumnRuler::Col80;
+        cfg.whitespace_marker_rgb = Some((33, 144, 233));
         cfg.font_size = 18;
         cfg.set_rule(
             TokenCategory::Keyword,
@@ -1615,6 +1625,7 @@ mod tests {
             assert_eq!(chrome.is_dark, cfg.is_dark());
             assert_eq!(chrome.is_dark, preset.is_dark_preset());
             assert_eq!(cfg.matching_preset_index(), Some(idx as i32));
+            assert_eq!(cfg.whitespace_marker_rgb, None);
         }
     }
 
@@ -1647,6 +1658,7 @@ mod tests {
         assert_eq!(parsed.matching_preset(), Some(ThemePreset::RosePine));
         assert!(parsed.highlight_active_line);
         assert!(parsed.highlight_matching_brackets);
+        assert_eq!(parsed.whitespace_marker_rgb, None);
     }
 
     #[test]

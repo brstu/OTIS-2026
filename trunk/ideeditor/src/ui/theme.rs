@@ -7,7 +7,7 @@ use fltk::{
     image::{Image, RgbImage, RgbScaling},
     menu::Choice,
     prelude::*,
-    valuator::HorValueSlider,
+    valuator::{HorValueSlider, Scrollbar},
     window::Window,
 };
 use std::{
@@ -160,6 +160,11 @@ impl RoundedRectGeom {
 }
 
 #[inline]
+fn cap_corner_radius(desired: f32, half_w: f32, half_h: f32) -> f32 {
+    desired.max(0.0).min(half_w.max(0.0).min(half_h.max(0.0)))
+}
+
+#[inline]
 fn is_dark_rgb(rgb: (u8, u8, u8)) -> bool {
     (rgb.0 as u32 * 299 + rgb.1 as u32 * 587 + rgb.2 as u32 * 114) / 1000 < 135
 }
@@ -187,7 +192,7 @@ fn build_liquid_glass_image(key: CapsuleCacheKey, dpi: f32) -> Option<RgbImage> 
         cy: (hf - 1.0) * 0.5 + cy_offset,
         half_w,
         half_h,
-        radius: (half_h * 0.92).clamp(4.0 * dpi, 13.0 * dpi),
+        radius: cap_corner_radius((half_h * 0.92).clamp(4.0 * dpi, 13.0 * dpi), half_w, half_h),
     };
 
     let mut pixels = Vec::with_capacity((w * h * 4) as usize);
@@ -392,7 +397,11 @@ fn build_basic_flat_image(key: CapsuleCacheKey, dpi: f32) -> Option<RgbImage> {
         cy: (hf - 1.0) * 0.5 + cy_shift,
         half_w,
         half_h,
-        radius: (5.0 * dpi).min(half_h * 0.85).max(1.5 * dpi),
+        radius: cap_corner_radius(
+            (5.0 * dpi).min(half_h * 0.85).max(1.5 * dpi),
+            half_w,
+            half_h,
+        ),
     };
     let border_w = (1.15 * dpi).max(1.0);
     let surf = basic_flat_surface_rgb(&key, is_dark);
@@ -536,7 +545,11 @@ fn build_tactile_matte_image(key: CapsuleCacheKey, dpi: f32) -> Option<RgbImage>
         cy: (hf - 1.0) * 0.5 + cy_shift,
         half_w,
         half_h,
-        radius: (7.0 * dpi).min(half_h * 0.88).max(2.0 * dpi),
+        radius: cap_corner_radius(
+            (7.0 * dpi).min(half_h * 0.88).max(2.0 * dpi),
+            half_w,
+            half_h,
+        ),
     };
     let border_w = (1.15 * dpi).max(1.0);
     let lip_h = match key.state {
@@ -674,7 +687,7 @@ fn build_zed_sharp_image(key: CapsuleCacheKey, dpi: f32) -> Option<RgbImage> {
     let cy = (hf - 1.0) * 0.5;
     let half_w = (wf * 0.5 - pad).max(1.0);
     let half_h = (hf * 0.5 - pad).max(1.0);
-    let radius = (2.0 * dpi).min(half_h * 0.5).max(1.0);
+    let radius = cap_corner_radius((2.0 * dpi).min(half_h * 0.5).max(1.0), half_w, half_h);
     let border_w = (1.05 * dpi).max(1.0);
 
     let surf = match key.state {
@@ -753,7 +766,11 @@ fn build_neon_outlined_image(key: CapsuleCacheKey, dpi: f32) -> Option<RgbImage>
     let cy = (hf - 1.0) * 0.5;
     let half_w = (wf * 0.5 - pad_x).max(1.0);
     let half_h = (hf * 0.5 - pad_y).max(1.0);
-    let radius = (6.5 * dpi).min(half_h * 0.88).max(2.0 * dpi);
+    let radius = cap_corner_radius(
+        (6.5 * dpi).min(half_h * 0.88).max(2.0 * dpi),
+        half_w,
+        half_h,
+    );
     let border_w = (1.30 * dpi).max(1.0);
     let glow_spread = 2.6 * dpi;
 
@@ -1245,7 +1262,32 @@ pub fn apply_global_fltk_theme(cfg: &EditorStyleConfig) {
     // `Button`, `CheckButton` и вкладок (ввод с клавиатуры в `TextEditor` и `Input` не затрагивается).
     app::set_visible_focus(false);
     bind_code_font_family(cfg.font_family);
-    app::set_scheme(Scheme::Gtk);
+    // FLTK's Gtk scheme draws glossy bevels on native controls (notably Choice arrows),
+    // overriding the selected flat UI skin. Keep the native controls neutral.
+    app::set_scheme(Scheme::Base);
+    // Fl_Choice::draw hard-codes DOWN_BOX and UP_BOX (including its arrow),
+    // ignoring the widget's frame. Flatten the native bevels globally, after
+    // set_scheme(), so no palette/skin switch can restore white 3-D outlines.
+    for frame in [
+        FrameType::UpBox,
+        FrameType::DownBox,
+        FrameType::ThinUpBox,
+        FrameType::ThinDownBox,
+        FrameType::EngravedBox,
+        FrameType::EmbossedBox,
+    ] {
+        app::set_frame_type2(frame, FrameType::FlatBox);
+    }
+    for frame in [
+        FrameType::UpFrame,
+        FrameType::DownFrame,
+        FrameType::ThinUpFrame,
+        FrameType::ThinDownFrame,
+        FrameType::EngravedFrame,
+        FrameType::EmbossedFrame,
+    ] {
+        app::set_frame_type2(frame, FrameType::NoBox);
+    }
     app::set_frame_border_radius_max(match cfg.ui_skin {
         UiSkin::LiquidGlass => 10,
         UiSkin::TactileMatte => 7,
@@ -1253,8 +1295,8 @@ pub fn apply_global_fltk_theme(cfg: &EditorStyleConfig) {
         UiSkin::BasicFlat => 5,
         UiSkin::ZedSharp => 2,
     });
-    app::set_frame_type2(FrameType::UpBox, LIQUID_GLASS_UP_BOX);
-    app::set_frame_type2(FrameType::DownBox, LIQUID_GLASS_DOWN_BOX);
+    // Scrollbar tracks/thumbs are explicitly styled with FlatBox below;
+    // custom buttons keep their skin-specific SDF frames.
 
     let chrome = cfg.chrome_palette();
     CURRENT_UI_SKIN.with(|s| s.set(cfg.ui_skin));
@@ -1268,6 +1310,17 @@ pub fn apply_global_fltk_theme(cfg: &EditorStyleConfig) {
         chrome.surface_bg.0,
         chrome.surface_bg.1,
         chrome.surface_bg.2,
+    );
+    let scrollbar_track = (
+        mix_u8(chrome.panel_bg.0, chrome.surface_bg.0, 0.45),
+        mix_u8(chrome.panel_bg.1, chrome.surface_bg.1, 0.45),
+        mix_u8(chrome.panel_bg.2, chrome.surface_bg.2, 0.45),
+    );
+    app::set_color(
+        Color::Dark2,
+        scrollbar_track.0,
+        scrollbar_track.1,
+        scrollbar_track.2,
     );
     app::foreground(chrome.text_fg.0, chrome.text_fg.1, chrome.text_fg.2);
     app::set_selection_color(
@@ -1453,7 +1506,7 @@ fn build_hidpi_slider_track(
         cy,
         half_w: (track_x1 - track_x0) * 0.5,
         half_h: track_half_h,
-        radius: track_half_h,
+        radius: cap_corner_radius(track_half_h, (track_x1 - track_x0) * 0.5, track_half_h),
     };
     let thumb_x = track_x0 + ratio.clamp(0.0, 1.0) * (track_x1 - track_x0);
     let groove_col = slider_groove_rgb(panel_rgb, is_dark);
@@ -1613,6 +1666,39 @@ fn blend_slider_knob_pixel(
     )
 }
 
+/// Applies a native, low-contrast track and a clearly draggable flat thumb.
+pub fn style_scrollbar(scrollbar: &mut Scrollbar, cfg: &EditorStyleConfig, track: (u8, u8, u8)) {
+    let chrome = cfg.chrome_palette();
+    scrollbar.set_frame(FrameType::FlatBox);
+    scrollbar.set_color(fltk_rgb(track.0, track.1, track.2));
+    scrollbar.set_selection_color(fltk_rgb(
+        chrome.muted_fg.0,
+        chrome.muted_fg.1,
+        chrome.muted_fg.2,
+    ));
+    scrollbar.set_slider_frame(FrameType::FlatBox);
+}
+
+/// Style both internal scrollbars of a FLTK 1.5.24 text display/editor.
+/// FLTK's Fl_Text_Display is a group whose two children are its scrollbars.
+/// Keep this assumption isolated; the dependency is pinned and covered by GUI tests.
+pub fn style_text_scrollbars(editor: &mut fltk::text::TextEditor, cfg: &EditorStyleConfig) {
+    editor.set_scrollbar_size(14);
+    if let Some(group) = editor.as_group() {
+        if group.children() != 2 {
+            return;
+        }
+        for index in 0..2 {
+            if let Some(child) = group.child(index) {
+                // SAFETY: the two internal children of the pinned Fl_Text_Display
+                // constructor are Fl_Scrollbar objects, owned by the text widget.
+                let mut scrollbar = unsafe { Scrollbar::from_widget(child) };
+                style_scrollbar(&mut scrollbar, cfg, cfg.chrome_palette().surface_bg);
+            }
+        }
+    }
+}
+
 /// Стилизует ползунок `HorValueSlider` с собственной чистой HiDPI-отрисовкой бегунка и шкалы.
 pub fn style_slider(slider: &mut HorValueSlider, cfg: &EditorStyleConfig) {
     style_slider_accent(slider, cfg, None);
@@ -1687,4 +1773,17 @@ pub fn style_slider_accent(
             img.draw(track_x, y, track_w, h);
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::cap_corner_radius;
+
+    #[test]
+    fn rounded_rect_radius_never_exceeds_the_narrow_dimension() {
+        assert_eq!(cap_corner_radius(12.0, 2.0, 10.0), 2.0);
+        assert_eq!(cap_corner_radius(12.0, 10.0, 3.0), 3.0);
+        assert_eq!(cap_corner_radius(12.0, 0.5, 0.75), 0.5);
+        assert_eq!(cap_corner_radius(-2.0, 10.0, 10.0), 0.0);
+    }
 }

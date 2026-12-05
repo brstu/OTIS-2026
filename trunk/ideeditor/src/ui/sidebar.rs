@@ -5,7 +5,9 @@ use crate::{
     },
     ui::{
         editor_tab::AppMsg,
-        theme::{contain_wheel_scroll, fltk_rgb, guard_wheel_outside, style_button},
+        theme::{
+            contain_wheel_scroll, fltk_rgb, guard_wheel_outside, style_button, style_scrollbar,
+        },
     },
 };
 use fltk::{
@@ -80,8 +82,11 @@ impl CodeSidebar {
         language: SourceLanguage,
         symbols: Vec<CodeSymbol>,
     ) {
-        self.title
-            .set_label(&format!("СТРУКТУРА · {}", language.sidebar_badge()));
+        self.update_symbols_for_label(language.sidebar_badge(), symbols);
+    }
+
+    pub fn update_symbols_for_label(&mut self, label: &str, symbols: Vec<CodeSymbol>) {
+        self.title.set_label(&format!("СТРУКТУРА · {}", label));
         self.symbols = symbols;
         self.browser.clear();
         self.browser.set_position(0);
@@ -157,9 +162,13 @@ impl CodeSidebar {
         self.root.set_color(panel);
         self.title.set_label_color(muted);
         style_button(&mut self.close_button, cfg);
+        self.browser.set_scrollbar_size(14);
         self.browser.set_color(surface);
         self.browser.set_label_color(text);
         self.browser.set_selection_color(accent);
+        let mut scrollbar = self.browser.scrollbar();
+        style_scrollbar(&mut scrollbar, cfg, chrome.surface_bg);
+        style_scrollbar(&mut self.browser.hscrollbar(), cfg, chrome.surface_bg);
         self.root.redraw();
     }
 }

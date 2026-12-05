@@ -56,6 +56,8 @@ pub struct StyleDialog {
     chk_brackets: CheckButton,
     bg_preview: Frame,
     bg_btn: Button,
+    whitespace_color_btn: Button,
+    whitespace_auto_btn: Button,
     btn_done: Button,
     hint_lbl: Frame,
     static_labels: Vec<Frame>,
@@ -112,7 +114,8 @@ impl StyleDialog {
 
         let mut root = Flex::default().with_type(FlexType::Column);
         root.set_margins(18, 10, 18, 12);
-        root.set_pad(7);
+        // Keep the full token table and pinned footer inside the available HiDPI window height.
+        root.set_pad(2);
 
         // 1. Строка выбора цветовой схемы (15 тем: Тёмные ● / Светлые ○) + импорт JSON
         let mut preset_row = Flex::default().with_type(FlexType::Row);
@@ -298,6 +301,23 @@ impl StyleDialog {
         bg_row.end();
         root.fixed(&bg_row, 36);
 
+        let mut whitespace_row = Flex::default().with_type(FlexType::Row);
+        whitespace_row.set_pad(8);
+        let mut whitespace_label = Frame::default()
+            .with_label("Маркеры пробелов / табуляции / EOL:")
+            .with_align(Align::Inside | Align::Left);
+        whitespace_label.set_label_font(Font::HelveticaBold);
+        whitespace_row.fixed(&whitespace_label, 290);
+        static_labels.push(whitespace_label);
+        let mut whitespace_color_btn = Button::default();
+        whitespace_color_btn.emit(sender, AppMsg::StylePickWhitespaceMarker);
+        whitespace_row.fixed(&whitespace_color_btn, 150);
+        let mut whitespace_auto_btn = Button::default().with_label("Авто по теме");
+        whitespace_auto_btn.emit(sender, AppMsg::StyleResetWhitespaceMarker);
+        whitespace_row.fixed(&whitespace_auto_btn, 142);
+        whitespace_row.end();
+        root.fixed(&whitespace_row, 34);
+
         // 6. Заголовок таблицы правил токенов
         let mut hdr = Flex::default().with_type(FlexType::Row);
         hdr.set_pad(10);
@@ -423,6 +443,8 @@ impl StyleDialog {
             chk_brackets,
             bg_preview,
             bg_btn,
+            whitespace_color_btn,
+            whitespace_auto_btn,
             btn_done,
             hint_lbl,
             static_labels,
@@ -567,6 +589,15 @@ impl StyleDialog {
         self.bg_btn
             .set_label(&format!("Палитра #{:02X}{:02X}{:02X}", bg_r, bg_g, bg_b));
         style_button(&mut self.bg_btn, cfg);
+
+        if let Some((r, g, b)) = cfg.whitespace_marker_rgb {
+            self.whitespace_color_btn
+                .set_label(&format!("#{r:02X}{g:02X}{b:02X}"));
+        } else {
+            self.whitespace_color_btn.set_label("Авто (цвет темы)");
+        }
+        style_button(&mut self.whitespace_color_btn, cfg);
+        style_button(&mut self.whitespace_auto_btn, cfg);
 
         style_button(&mut self.btn_done, cfg);
 

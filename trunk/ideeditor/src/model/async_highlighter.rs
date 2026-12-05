@@ -1,7 +1,16 @@
-use crate::model::lexer::highlight_rust_to_style_string;
-use std::collections::BTreeMap;
-use std::sync::mpsc::{self, Receiver, Sender};
-use std::thread::{self, JoinHandle};
+#[cfg(test)]
+use crate::model::lexer::highlight_with_profile;
+use crate::model::{
+    lexer::{highlight_rust_to_style_string, highlight_with_profile_cancellable},
+    lexer_config::LexerProfile,
+};
+use std::{
+    collections::BTreeMap,
+    ops::Bound::{Excluded, Unbounded},
+    sync::{Arc, Condvar, Mutex, mpsc},
+    thread::{self, JoinHandle},
+    time::Duration,
+};
 
 /// Задание на фоновый лексический разбор текста одной вкладки.
 #[derive(Debug, Clone)]
@@ -10,8 +19,12 @@ pub struct HighlightRequest {
     pub doc_id: usize,
     /// Монотонный номер ревизии документа на момент отправки текста
     pub revision: u64,
+    /// Profile/config generation, independent from the text revision.
+    pub lexer_generation: u64,
     /// Сырой UTF-8 текст документа для расчёта буфера стилей
     pub text: String,
+    /// Профиль выбранного языка; `None` использует Rust-лексер совместимости.
+    pub profile: Option<Arc<LexerProfile>>,
 }
 
 /// Результат работы фонового лексера, возвращаемый в главный GUI-поток.
@@ -21,105 +34,188 @@ pub struct HighlightResponse {
     pub doc_id: usize,
     /// Номер ревизии, для которой была рассчитана эта строка стилей
     pub revision: u64,
+    /// Profile/config generation used for this result.
+    pub lexer_generation: u64,
     /// Готовая ASCII-строка индексов стилей (`'A'..='F'`), байт-в-байт равная длине текста
     pub style_string: String,
 }
 
-/// Менеджер фонового потока подсветки синтаксиса (Worker Thread + `std::sync::mpsc`).
-/// Не зависит от библиотеки `fltk` — соблюдает строгую изоляцию слоя `model`.
+const MAILBOX_BYTES: usize = 32 * 1024 * 1024;
+const MAILBOX_DOCS: usize = 32;
+
+#[derive(Default)]
+struct Mailbox {
+    pending: BTreeMap<usize, HighlightRequest>,
+    ready: BTreeMap<usize, HighlightResponse>,
+    stopped: bool,
+}
+
+/// Latest-per-document mailbox. Bursts never enqueue a snapshot per keystroke.
+/// At most 32 documents / 32 MiB are retained per side, except one oversized
+/// document is allowed alone. Active parsing is cooperatively cancellable.
 pub struct BackgroundHighlighter {
-    /// Канал отправки заданий в рабочий поток (`Option` нужен для чистого закрытия в `Drop`)
-    req_tx: Option<Sender<HighlightRequest>>,
-    /// Канал получения готовых буферов стилей из рабочего потока
-    resp_rx: Receiver<HighlightResponse>,
-    /// Дескриптор фонового потока ОС
+    mailbox: Arc<(Mutex<Mailbox>, Condvar)>,
     worker: Option<JoinHandle<()>>,
+    stopped: mpsc::Receiver<()>,
 }
 
 impl BackgroundHighlighter {
-    /// Запускает фоновый рабочий поток лексического анализатора.
-    /// Функция `on_ready` вызывается из рабочего потока сразу после помещения ответа в канал
-    /// (в GUI-режиме через неё отправляется сигнал пробуждения цикла событий `AppMsg::HighlightReady`).
     pub fn new<F>(on_ready: F) -> Self
     where
         F: Fn() + Send + 'static,
     {
-        let (req_tx, req_rx) = mpsc::channel::<HighlightRequest>();
-        let (resp_tx, resp_rx) = mpsc::channel::<HighlightResponse>();
-
+        let mailbox = Arc::new((Mutex::new(Mailbox::default()), Condvar::new()));
+        let shared = Arc::clone(&mailbox);
+        let (done_tx, stopped) = mpsc::channel();
         let worker = thread::Builder::new()
-            .name("ideeditor-lexer-worker".to_string())
+            .name("ideeditor-lexer-worker".into())
             .spawn(move || {
-                Self::worker_loop(req_rx, resp_tx, on_ready);
+                Self::worker_loop(&shared, on_ready);
+                let _ = done_tx.send(());
             })
             .expect("Не удалось запустить фоновый поток лексера");
-
         Self {
-            req_tx: Some(req_tx),
-            resp_rx,
+            mailbox,
             worker: Some(worker),
+            stopped,
         }
     }
 
-    /// Основной цикл фонового потока с коалесценцией (схлопыванием) промежуточных ревизий.
-    fn worker_loop<F>(
-        req_rx: Receiver<HighlightRequest>,
-        resp_tx: Sender<HighlightResponse>,
-        on_ready: F,
-    ) where
-        F: Fn() + Send + 'static,
-    {
-        // Блокируемся на `recv()` без нагрузки на CPU, пока пользователь не изменит текст
-        while let Ok(first_req) = req_rx.recv() {
-            // Если пока шёл предыдущий разбор скопилась пачка быстрых нажатий клавиш,
-            // оставляем только самую свежую ревизию для каждого `doc_id`.
-            let mut latest_by_doc: BTreeMap<usize, HighlightRequest> = BTreeMap::new();
-            latest_by_doc.insert(first_req.doc_id, first_req);
-
-            for pending in req_rx.try_iter() {
-                match latest_by_doc.get(&pending.doc_id) {
-                    Some(existing) if existing.revision > pending.revision => {}
-                    _ => {
-                        latest_by_doc.insert(pending.doc_id, pending);
-                    }
+    fn worker_loop(shared: &Arc<(Mutex<Mailbox>, Condvar)>, on_ready: impl Fn()) {
+        let mut last_document = 0;
+        loop {
+            let request = {
+                let (lock, wake) = &**shared;
+                let mut state = lock.lock().unwrap();
+                while !state.stopped && state.pending.is_empty() {
+                    state = wake.wait(state).unwrap();
                 }
-            }
-
-            for (_doc_id, req) in latest_by_doc {
-                let style_string = highlight_rust_to_style_string(&req.text);
-                let response = HighlightResponse {
-                    doc_id: req.doc_id,
-                    revision: req.revision,
-                    style_string,
-                };
-                if resp_tx.send(response).is_err() {
+                if state.stopped {
                     return;
                 }
-                on_ready();
+                // Round robin: a rapidly edited low id must not starve other tabs.
+                let id = state
+                    .pending
+                    .range((Excluded(last_document), Unbounded))
+                    .next()
+                    .or_else(|| state.pending.iter().next())
+                    .map(|(&id, _)| id)
+                    .unwrap();
+                last_document = id;
+                state.pending.remove(&id).expect("pending request")
+            };
+            let cancelled = || {
+                let state = shared.0.lock().unwrap();
+                state.stopped
+                    || state.pending.get(&request.doc_id).is_some_and(|next| {
+                        (next.lexer_generation, next.revision)
+                            > (request.lexer_generation, request.revision)
+                    })
+            };
+            let styles = match request.profile.as_deref() {
+                Some(profile) => {
+                    highlight_with_profile_cancellable(&request.text, profile, &cancelled)
+                }
+                None => {
+                    let styles = highlight_rust_to_style_string(&request.text);
+                    (!cancelled()).then_some(styles)
+                }
+            };
+            let Some(style_string) = styles else {
+                continue;
+            };
+            {
+                let mut state = shared.0.lock().unwrap();
+                if state.stopped {
+                    return;
+                }
+                state.ready.insert(
+                    request.doc_id,
+                    HighlightResponse {
+                        doc_id: request.doc_id,
+                        revision: request.revision,
+                        lexer_generation: request.lexer_generation,
+                        style_string,
+                    },
+                );
+                while state.ready.len() > 1
+                    && (state.ready.len() > MAILBOX_DOCS
+                        || state
+                            .ready
+                            .values()
+                            .map(|r| r.style_string.len())
+                            .sum::<usize>()
+                            > MAILBOX_BYTES)
+                {
+                    let victim = state
+                        .ready
+                        .keys()
+                        .copied()
+                        .find(|id| *id != request.doc_id)
+                        .unwrap();
+                    state.ready.remove(&victim);
+                }
             }
+            on_ready();
         }
     }
 
-    /// Неблокирующе отправляет текст документа в фоновый поток лексера.
     pub fn submit(&self, request: HighlightRequest) {
-        if let Some(tx) = &self.req_tx {
-            let _ = tx.send(request);
+        let (lock, wake) = &*self.mailbox;
+        let mut state = lock.lock().unwrap();
+        if state.stopped {
+            return;
         }
+        let id = request.doc_id;
+        if state.pending.get(&id).is_some_and(|old| {
+            (old.lexer_generation, old.revision) > (request.lexer_generation, request.revision)
+        }) {
+            return;
+        }
+        state.pending.insert(id, request);
+        while state.pending.len() > 1
+            && (state.pending.len() > MAILBOX_DOCS
+                || state.pending.values().map(|r| r.text.len()).sum::<usize>() > MAILBOX_BYTES)
+        {
+            let victim = state
+                .pending
+                .keys()
+                .copied()
+                .find(|key| *key != id)
+                .unwrap();
+            state.pending.remove(&victim);
+        }
+        wake.notify_one();
     }
 
-    /// Неблокирующе извлекает следующий готовый результат разметки (если он уже посчитан).
     pub fn try_recv(&self) -> Option<HighlightResponse> {
-        self.resp_rx.try_recv().ok()
+        self.mailbox
+            .0
+            .lock()
+            .unwrap()
+            .ready
+            .pop_first()
+            .map(|(_, response)| response)
     }
 }
 
 impl Drop for BackgroundHighlighter {
     fn drop(&mut self) {
-        // Закрываем передатчик `Sender` — `req_rx.recv()` в рабочем потоке вернёт `Err`,
-        // после чего фоновый поток корректно завершится без утечек ресурсов.
-        self.req_tx.take();
-        if let Some(handle) = self.worker.take() {
-            let _ = handle.join();
+        {
+            let mut state = self.mailbox.0.lock().unwrap();
+            state.stopped = true;
+            state.pending.clear();
+            state.ready.clear();
+            self.mailbox.1.notify_one();
+        }
+        // Never freeze the UI on a large indivisible token or an OS callback.
+        if self
+            .stopped
+            .recv_timeout(Duration::from_millis(100))
+            .is_ok()
+            && let Some(worker) = self.worker.take()
+        {
+            let _ = worker.join();
         }
     }
 }
@@ -147,7 +243,9 @@ mod tests {
         highlighter.submit(HighlightRequest {
             doc_id: 7,
             revision: 1,
+            lexer_generation: 0,
             text: sample.to_string(),
+            profile: None,
         });
 
         let (lock, cvar) = &*pair;
@@ -163,6 +261,42 @@ mod tests {
         assert_eq!(resp.revision, 1);
         assert_eq!(resp.style_string, expected);
         assert_eq!(resp.style_string.len(), sample.len());
+    }
+
+    #[test]
+    fn worker_uses_the_requested_profile() {
+        let ready = Arc::new((Mutex::new(false), Condvar::new()));
+        let worker_ready = Arc::clone(&ready);
+        let highlighter = BackgroundHighlighter::new(move || {
+            let (lock, cvar) = &*worker_ready;
+            *lock.lock().unwrap() = true;
+            cvar.notify_all();
+        });
+        let profile = Arc::new(
+            crate::model::lexer_config::LexerConfig::default()
+                .get("Python")
+                .unwrap()
+                .clone(),
+        );
+        let text = "def greet(name): return name";
+        let expected = highlight_with_profile(text, &profile);
+        highlighter.submit(HighlightRequest {
+            doc_id: 9,
+            revision: 3,
+            lexer_generation: 4,
+            text: text.to_string(),
+            profile: Some(profile),
+        });
+        let (lock, cvar) = &*ready;
+        let guard = lock.lock().unwrap();
+        let _ = cvar
+            .wait_timeout_while(guard, Duration::from_secs(2), |is_ready| !*is_ready)
+            .unwrap();
+        let response = highlighter.try_recv().expect("profile response expected");
+        assert_eq!(response.doc_id, 9);
+        assert_eq!(response.revision, 3);
+        assert_eq!(response.lexer_generation, 4);
+        assert_eq!(response.style_string, expected);
     }
 
     #[test]
@@ -186,7 +320,9 @@ mod tests {
             highlighter.submit(HighlightRequest {
                 doc_id: 1,
                 revision: rev,
+                lexer_generation: 0,
                 text: txt,
+                profile: None,
             });
         }
 
@@ -219,7 +355,9 @@ mod tests {
         highlighter.submit(HighlightRequest {
             doc_id: 1,
             revision: 1,
+            lexer_generation: 0,
             text: "let ok = true;".to_string(),
+            profile: None,
         });
         drop(highlighter);
     }

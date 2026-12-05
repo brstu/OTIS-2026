@@ -8,7 +8,7 @@ use crate::{
         editor_tab::AppMsg,
         theme::{
             configure_frameless_os_window, contain_wheel_scroll, draw_frameless_window_border,
-            fltk_rgb, guard_wheel_outside, style_button,
+            fltk_rgb, guard_wheel_outside, style_button, style_scrollbar,
         },
         titlebar::{CustomTitleBar, TITLEBAR_HEIGHT},
     },
@@ -62,11 +62,15 @@ enum PanelMode {
 /// Нижняя панель: поиск/замена, брейкпоинты, логи и консоль компилятора.
 pub struct BottomPanel {
     pub root: Flex,
+    search_sender: app::Sender<AppMsg>,
     mode: PanelMode,
     search_pane: Flex,
     info_pane: Flex,
     search_mode_button: Button,
     info_mode_button: Button,
+    debug_continue_button: Button,
+    debug_step_button: Button,
+    debug_stop_button: Button,
     reveal_error: bool,
     close_button: Button,
     find_input: Input,
@@ -77,6 +81,7 @@ pub struct BottomPanel {
     next_button: Button,
     replace_button: Button,
     replace_all_button: Button,
+    mark_all_button: Button,
     search_status: Frame,
     search_browser: HoldBrowser,
     search_matches: Vec<SearchMatch>,
@@ -84,10 +89,13 @@ pub struct BottomPanel {
     current_match: Option<usize>,
     info_summary: Frame,
     breakpoint_browser: HoldBrowser,
+    info_lines: Vec<usize>,
     breakpoint_lines: Vec<usize>,
+    bookmark_lines: Vec<usize>,
     breakpoint_browser_initialized: bool,
     console_browser: HoldBrowser,
     console_targets: Vec<Option<NavigationTarget>>,
+    console_bytes: usize,
     labels: Vec<Frame>,
 }
 
@@ -113,6 +121,24 @@ impl BottomPanel {
         );
         info_mode_button.emit(sender, AppMsg::ShowInfoPanel);
         header.fixed(&info_mode_button, 118);
+
+        let mut debug_continue_button = Button::default().with_label("▶ Продолжить");
+        debug_continue_button.set_tooltip("Продолжить выполнение (F5)");
+        debug_continue_button.emit(sender, AppMsg::DebugContinue);
+        debug_continue_button.deactivate();
+        header.fixed(&debug_continue_button, 112);
+
+        let mut debug_step_button = Button::default().with_label("↷ Шаг");
+        debug_step_button.set_tooltip("Выполнить следующую строку (F10)");
+        debug_step_button.emit(sender, AppMsg::DebugStep);
+        debug_step_button.deactivate();
+        header.fixed(&debug_step_button, 58);
+
+        let mut debug_stop_button = Button::default().with_label("■ Стоп");
+        debug_stop_button.set_tooltip("Остановить отлаживаемый процесс (Shift+F5)");
+        debug_stop_button.emit(sender, AppMsg::DebugStop);
+        debug_stop_button.deactivate();
+        header.fixed(&debug_stop_button, 64);
 
         let _header_spacer = Frame::default();
 
@@ -159,10 +185,10 @@ impl BottomPanel {
         regex_check.set_tooltip("Использовать регулярное выражение");
         regex_check.emit(sender, AppMsg::SearchQueryChanged);
 
-        let mut case_check = CheckButton::default().with_label("Aa");
+        let mut case_check = CheckButton::default().with_label("Учитывать регистр");
         case_check.clear_visible_focus();
-        case_check.set_tooltip("Учитывать регистр");
-        case_check.set_value(true);
+        case_check.set_tooltip("Различать заглавные и строчные буквы (A != a)");
+        case_check.set_value(false);
         case_check.emit(sender, AppMsg::SearchQueryChanged);
 
         search_fields.end();
@@ -182,6 +208,10 @@ impl BottomPanel {
 
         let mut replace_all_button = Button::default().with_label("Заменить все");
         replace_all_button.emit(sender, AppMsg::SearchReplaceAll);
+
+        let mut mark_all_button = Button::default().with_label("Пометить все");
+        mark_all_button.set_tooltip("Поставить закладки на все найденные строки");
+        mark_all_button.emit(sender, AppMsg::SearchMarkAll);
 
         search_actions.end();
         search_actions.resize_callback(layout_search_actions);
@@ -207,7 +237,7 @@ impl BottomPanel {
         info_pane.set_pad(5);
 
         let mut info_summary =
-            Frame::default().with_label("Строка: 1, Колонка: 1 | Активных точек останова: 0");
+            Frame::default().with_label("Строка: 1, Колонка: 1 | Точек останова: 0 | Закладок: 0");
         info_summary.set_align(Align::Left | Align::Inside);
         info_summary.set_label_font(Font::HelveticaBold);
         info_summary.set_label_size(12);
@@ -218,7 +248,7 @@ impl BottomPanel {
 
         let mut breakpoint_col = Flex::default().with_type(FlexType::Column);
         breakpoint_col.set_pad(3);
-        let mut breakpoint_label = Frame::default().with_label("BREAKPOINTS");
+        let mut breakpoint_label = Frame::default().with_label("BREAKPOINTS / BOOKMARKS");
         breakpoint_label.set_align(Align::Left | Align::Inside);
         breakpoint_label.set_label_font(Font::HelveticaBold);
         breakpoint_label.set_label_size(11);
@@ -288,11 +318,15 @@ impl BottomPanel {
 
         let mut panel = Self {
             root,
+            search_sender: sender,
             mode: PanelMode::Search,
             search_pane,
             info_pane,
             search_mode_button,
             info_mode_button,
+            debug_continue_button,
+            debug_step_button,
+            debug_stop_button,
             reveal_error: false,
             close_button,
             find_input,
@@ -303,6 +337,7 @@ impl BottomPanel {
             next_button,
             replace_button,
             replace_all_button,
+            mark_all_button,
             search_status,
             search_browser,
             search_matches: Vec::new(),
@@ -310,10 +345,13 @@ impl BottomPanel {
             current_match: None,
             info_summary,
             breakpoint_browser,
+            info_lines: Vec::new(),
             breakpoint_lines: Vec::new(),
+            bookmark_lines: Vec::new(),
             breakpoint_browser_initialized: false,
             console_browser,
             console_targets: Vec::new(),
+            console_bytes: 0,
             labels,
         };
         panel.apply_theme(cfg);
@@ -350,6 +388,32 @@ impl BottomPanel {
         self.root.redraw();
     }
 
+    pub fn set_debug_controls(&mut self, running: bool, paused: bool) {
+        if running {
+            self.debug_stop_button.activate();
+        } else {
+            self.debug_stop_button.deactivate();
+        }
+        if paused {
+            self.debug_continue_button.activate();
+            self.debug_step_button.activate();
+        } else {
+            self.debug_continue_button.deactivate();
+            self.debug_step_button.deactivate();
+        }
+        self.debug_continue_button.redraw();
+        self.debug_step_button.redraw();
+        self.debug_stop_button.redraw();
+    }
+
+    /// Update search controls programmatically and notify the application to refresh results.
+    pub fn set_search_query(&mut self, query: &SearchQuery) {
+        self.find_input.set_value(&query.pattern);
+        self.regex_check.set_value(query.use_regex);
+        self.case_check.set_value(query.case_sensitive);
+        self.search_sender.send(AppMsg::SearchQueryChanged);
+    }
+
     pub fn search_query(&self) -> SearchQuery {
         SearchQuery {
             pattern: self.find_input.value(),
@@ -364,6 +428,18 @@ impl BottomPanel {
 
     pub fn search_match_count(&self) -> usize {
         self.search_matches.len()
+    }
+
+    pub fn clear_search_results(&mut self) {
+        self.search_matches.clear();
+        self.search_context = None;
+        self.current_match = None;
+        self.search_browser.clear();
+        self.search_browser.set_position(0);
+        self.search_status
+            .set_label("Введите строку или регулярное выражение");
+        self.search_browser.redraw();
+        self.search_status.redraw();
     }
 
     pub fn set_search_results(&mut self, matches: Vec<SearchMatch>) {
@@ -389,6 +465,11 @@ impl BottomPanel {
             ));
         }
         self.search_browser.redraw();
+    }
+
+    pub fn set_search_status(&mut self, message: &str) {
+        self.search_status.set_label(message);
+        self.search_status.redraw();
     }
 
     pub fn set_search_error(&mut self, message: &str) {
@@ -478,57 +559,111 @@ impl BottomPanel {
         }
     }
 
-    pub fn update_info(&mut self, line: usize, column: usize, breakpoints: &[usize]) {
+    pub fn update_info(
+        &mut self,
+        line: usize,
+        column: usize,
+        breakpoints: &[usize],
+        bookmarks: &[usize],
+    ) {
         self.info_summary.set_label(&format!(
-            "Строка: {}, Колонка: {} | Активных точек останова: {}",
+            "Строка: {}, Колонка: {} | Точек останова: {} | Закладок: {}",
             line,
             column,
-            breakpoints.len()
+            breakpoints.len(),
+            bookmarks.len()
         ));
         self.info_summary.redraw();
 
-        if !self.breakpoint_browser_initialized || self.breakpoint_lines != breakpoints {
+        if !self.breakpoint_browser_initialized
+            || self.breakpoint_lines != breakpoints
+            || self.bookmark_lines != bookmarks
+        {
             self.breakpoint_browser_initialized = true;
             self.breakpoint_lines = breakpoints.to_vec();
+            self.bookmark_lines = bookmarks.to_vec();
+            self.info_lines.clear();
+            self.info_lines.extend_from_slice(breakpoints);
+            self.info_lines.extend_from_slice(bookmarks);
             self.breakpoint_browser.clear();
             self.breakpoint_browser.set_position(0);
-            if breakpoints.is_empty() {
-                self.breakpoint_browser.add("  Точек останова нет");
+
+            if self.info_lines.is_empty() {
+                self.breakpoint_browser
+                    .add("  Точек останова и закладок нет");
                 self.breakpoint_browser.deactivate();
             } else {
                 self.breakpoint_browser.activate();
                 for line in breakpoints {
                     self.breakpoint_browser
-                        .add(&format!("  ●  Строка {}", line));
+                        .add(&format!("  ●  Точка останова — строка {}", line));
+                }
+                for line in bookmarks {
+                    self.breakpoint_browser
+                        .add(&format!("  ◆  Закладка — строка {}", line));
                 }
             }
             self.breakpoint_browser.redraw();
         }
     }
 
+    /// Returns the selected breakpoint or bookmark line for navigation.
     pub fn selected_breakpoint_line(&self) -> Option<usize> {
         let selected = self.breakpoint_browser.value();
         if selected <= 0 {
             return None;
         }
-        self.breakpoint_lines.get((selected - 1) as usize).copied()
+        self.info_lines.get((selected - 1) as usize).copied()
     }
 
     pub fn clear_console(&mut self) {
         self.console_browser.clear();
         self.console_browser.set_position(0);
         self.console_targets.clear();
+        self.console_bytes = 0;
     }
 
     pub fn append_log(&mut self, text: &str, target: Option<NavigationTarget>) {
         for (index, line) in text.lines().enumerate() {
-            self.console_browser.add(&escape_browser_text(line));
+            let line = if line.len() > 16 * 1024 {
+                format!(
+                    "{} … [строка усечена]",
+                    &line[..line.floor_char_boundary(16 * 1024)]
+                )
+            } else {
+                line.to_string()
+            };
+            let escaped = escape_browser_text(&line);
+            self.console_bytes += escaped.len();
+            self.console_browser.add(&escaped);
             self.console_targets
                 .push(if index == 0 { target.clone() } else { None });
         }
         if text.is_empty() {
             self.console_browser.add("");
             self.console_targets.push(target);
+        }
+        let mut removed = 0;
+        while self.console_browser.size() > 4000
+            || (self.console_bytes > 2 * 1024 * 1024 && self.console_browser.size() > 1)
+        {
+            let size = self.console_browser.text(1).map_or(0, |s| s.len());
+            self.console_bytes = self.console_bytes.saturating_sub(size);
+            self.console_browser.remove(1);
+            removed += 1;
+        }
+        if removed > 0 {
+            self.console_targets
+                .drain(..removed.min(self.console_targets.len()));
+            let marker = "… Старые строки вывода удалены (лимит 4000 строк / 2 MiB) …";
+            self.console_bytes = self
+                .console_bytes
+                .saturating_sub(self.console_browser.text(1).map_or(0, |s| s.len()))
+                + marker.len();
+            self.console_browser.set_text(1, marker);
+            if let Some(target) = self.console_targets.first_mut() {
+                *target = None;
+            }
         }
         let total = self.console_browser.size();
         if self.console_browser.h() <= 24 || total <= 6 {
@@ -627,11 +762,15 @@ impl BottomPanel {
         for button in [
             &mut self.search_mode_button,
             &mut self.info_mode_button,
+            &mut self.debug_continue_button,
+            &mut self.debug_step_button,
+            &mut self.debug_stop_button,
             &mut self.close_button,
             &mut self.find_button,
             &mut self.next_button,
             &mut self.replace_button,
             &mut self.replace_all_button,
+            &mut self.mark_all_button,
         ] {
             style_button(button, cfg);
         }
@@ -656,9 +795,13 @@ impl BottomPanel {
             &mut self.breakpoint_browser,
             &mut self.console_browser,
         ] {
+            browser.set_scrollbar_size(14);
             browser.set_color(surface);
             browser.set_label_color(text);
             browser.set_selection_color(accent);
+            let mut scrollbar = browser.scrollbar();
+            style_scrollbar(&mut scrollbar, cfg, chrome.surface_bg);
+            style_scrollbar(&mut browser.hscrollbar(), cfg, chrome.surface_bg);
         }
         self.root.redraw();
     }
@@ -690,6 +833,13 @@ impl BottomPanel {
 }
 
 fn layout_search_fields(fields: &mut Group, x: i32, y: i32, w: i32, h: i32) {
+    if let Some(mut case_check) = fields.child(5) {
+        case_check.set_label(if w < 560 {
+            "Регистр (Aa)"
+        } else {
+            "Учитывать регистр"
+        });
+    }
     let place_row = |top, height, cells: &[(i32, i32)]| {
         let mut left = x;
         for &(index, width) in cells {
@@ -702,16 +852,18 @@ fn layout_search_fields(fields: &mut Group, x: i32, y: i32, w: i32, h: i32) {
     if h > SEARCH_FIELD_HEIGHT {
         let row_h = SEARCH_COMPACT_FIELD_HEIGHT;
         let label_w = 94;
-        let find_w = (w - label_w - 72 - 48 - 3 * SEARCH_FIELD_PAD).max(0);
-        let replace_w = (w - label_w - SEARCH_FIELD_PAD).max(0);
-        place_row(y, row_h, &[(0, label_w), (1, find_w), (4, 72), (5, 48)]);
+        let case_w = if w < 560 { 104 } else { 148 };
+        let find_w = (w - label_w - 72 - 2 * SEARCH_FIELD_PAD).max(0);
+        let replace_w = (w - label_w - case_w - 2 * SEARCH_FIELD_PAD).max(0);
+        place_row(y, row_h, &[(0, label_w), (1, find_w), (4, 72)]);
         place_row(
             y + row_h + SEARCH_COMPACT_FIELD_GAP,
             row_h,
-            &[(2, label_w), (3, replace_w)],
+            &[(2, label_w), (3, replace_w), (5, case_w)],
         );
     } else {
-        let available = (w - 52 - 94 - 72 - 48 - 5 * SEARCH_FIELD_PAD).max(0);
+        let case_w = if w < 560 { 104 } else { 148 };
+        let available = (w - 52 - 94 - 72 - case_w - 5 * SEARCH_FIELD_PAD).max(0);
         place_row(
             y,
             h,
@@ -721,20 +873,20 @@ fn layout_search_fields(fields: &mut Group, x: i32, y: i32, w: i32, h: i32) {
                 (2, 94),
                 (3, available - available / 2),
                 (4, 72),
-                (5, 48),
+                (5, case_w),
             ],
         );
     }
 }
 
 fn layout_search_actions(actions: &mut Group, x: i32, y: i32, w: i32, h: i32) {
-    let normal = [88, 82, 104, 126];
-    let compact = [52, 52, 74, 100];
+    let normal = [82, 76, 96, 118, 114];
+    let compact = [48, 48, 68, 92, 88];
     let normal_total: i32 = normal.iter().sum();
     let compact_total: i32 = compact.iter().sum();
     let gap = if h < 32 { 4 } else { 7 };
-    let capacity = (w - 3 * gap).max(0);
-    let widths: [i32; 4] = std::array::from_fn(|i| {
+    let capacity = (w - 4 * gap).max(0);
+    let widths: [i32; 5] = std::array::from_fn(|i| {
         if capacity < compact_total {
             compact[i] * capacity / compact_total
         } else {
@@ -742,7 +894,7 @@ fn layout_search_actions(actions: &mut Group, x: i32, y: i32, w: i32, h: i32) {
             compact[i] + (normal[i] - compact[i]) * extra / (normal_total - compact_total)
         }
     });
-    let mut left = x + w - widths.iter().sum::<i32>() - 3 * gap;
+    let mut left = x + w - widths.iter().sum::<i32>() - 4 * gap;
     for (index, width) in widths.into_iter().enumerate() {
         if let Some(mut button) = actions.child(index as i32) {
             button.resize(left, y, width, h);

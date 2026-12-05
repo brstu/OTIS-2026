@@ -124,6 +124,7 @@ name = "ideeditor"
 version = "0.1.0"
 dependencies = [
  "fltk",
+ "getrandom",
  "libc",
  "regex",
  "serde",

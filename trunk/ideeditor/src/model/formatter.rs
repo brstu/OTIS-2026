@@ -1,4 +1,5 @@
-use super::lexer::try_scan_char_literal;
+use super::lexer::{highlight_with_profile, try_scan_char_literal};
+use super::lexer_config::LexerProfile;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum StringMode {
@@ -261,6 +262,185 @@ pub fn format_python_code(input: &str) -> String {
     out
 }
 
+/// Formats text using the language rules in `profile` without depending on the UI.
+/// Built-in Rust and Python profiles retain their specialized formatting behavior;
+/// other profiles use configured block and folder delimiters.
+pub fn format_with_profile(text: &str, profile: &LexerProfile) -> String {
+    if profile.id.eq_ignore_ascii_case("rust") && profile.builtin {
+        return format_rust_code(text);
+    }
+    if profile.id.eq_ignore_ascii_case("python")
+        || profile.extensions.iter().any(|ext| {
+            matches!(
+                ext.trim_start_matches('.').to_ascii_lowercase().as_str(),
+                "py" | "pyw"
+            )
+        })
+    {
+        return format_python_code(text);
+    }
+    format_generic_code(text, profile)
+}
+
+fn format_generic_code(input: &str, profile: &LexerProfile) -> String {
+    if input.is_empty() {
+        return String::new();
+    }
+    let styles = highlight_with_profile(input, profile);
+    let pairs = collect_block_delimiter_pairs(profile);
+    let line_ending = if input.contains("\r\n") { "\r\n" } else { "\n" };
+    let mut formatted = Vec::new();
+    let mut depth = 0usize;
+    let mut byte_offset = 0usize;
+
+    for split_line in input.split('\n') {
+        let raw_line = split_line.strip_suffix('\r').unwrap_or(split_line);
+        let leading = raw_line.len() - raw_line.trim_start_matches([' ', '\t']).len();
+        let line_styles = &styles.as_bytes()[byte_offset..byte_offset + raw_line.len()];
+        let prior_style = byte_offset
+            .checked_sub(1)
+            .and_then(|idx| styles.as_bytes().get(idx))
+            .copied();
+        let starts_in_multiline = (line_styles.contains(&b'D')
+            && (prior_style == Some(b'D')
+                || styles.as_bytes().get(byte_offset + raw_line.len()) == Some(&b'D')))
+            || leading < raw_line.len()
+                && matches!(line_styles.get(leading), Some(b'D' | b'F'))
+                && prior_style == line_styles.get(leading).copied();
+
+        let line_depth = leading_dedent_depth(raw_line, leading, depth, line_styles, &pairs);
+        depth = advance_block_depth(raw_line, depth, line_styles, &pairs);
+        formatted.push(format_generic_line(
+            raw_line,
+            line_styles,
+            starts_in_multiline,
+            line_depth,
+        ));
+        byte_offset += split_line.len() + 1;
+    }
+    formatted.join(line_ending)
+}
+
+fn collect_block_delimiter_pairs(profile: &LexerProfile) -> Vec<(&str, bool)> {
+    let mut pairs = profile
+        .block_rules
+        .iter()
+        .map(|rule| (rule.open.as_str(), rule.close.as_str()))
+        .chain(
+            profile
+                .delimiters
+                .iter()
+                .filter(|pair| pair.open == "{" && pair.close == "}")
+                .map(|pair| (pair.open.as_str(), pair.close.as_str())),
+        )
+        .chain(
+            profile
+                .folders
+                .iter()
+                .map(|folder| (folder.open.as_str(), folder.close.as_str())),
+        )
+        .filter(|(open, close)| !open.is_empty() && !close.is_empty())
+        .flat_map(|(open, close)| [(open, true), (close, false)])
+        .collect::<Vec<_>>();
+    pairs.sort_by_key(|(token, _)| std::cmp::Reverse(token.len()));
+    pairs.dedup_by(|a, b| a.0 == b.0 && a.1 == b.1);
+    pairs
+}
+
+fn leading_dedent_depth(
+    raw_line: &str,
+    leading: usize,
+    initial_depth: usize,
+    line_styles: &[u8],
+    pairs: &[(&str, bool)],
+) -> usize {
+    let mut line_depth = initial_depth;
+    let mut cursor = leading;
+    while let Some((token, false)) = matching_delimiter(raw_line, cursor, line_styles, pairs) {
+        line_depth = line_depth.saturating_sub(1);
+        cursor += token.len();
+        while cursor < raw_line.len() && raw_line.as_bytes()[cursor].is_ascii_whitespace() {
+            cursor += 1;
+        }
+    }
+    line_depth
+}
+
+fn advance_block_depth(
+    raw_line: &str,
+    mut depth: usize,
+    line_styles: &[u8],
+    pairs: &[(&str, bool)],
+) -> usize {
+    let mut scan = 0usize;
+    while scan < raw_line.len() {
+        if let Some((token, is_open)) = matching_delimiter(raw_line, scan, line_styles, pairs) {
+            depth = if is_open {
+                depth.saturating_add(1)
+            } else {
+                depth.saturating_sub(1)
+            };
+            scan += token.len();
+        } else {
+            scan += raw_line[scan..].chars().next().map_or(1, char::len_utf8);
+        }
+    }
+    depth
+}
+
+fn format_generic_line(
+    raw_line: &str,
+    line_styles: &[u8],
+    starts_in_multiline_token: bool,
+    line_depth: usize,
+) -> String {
+    let trailing_start = raw_line.trim_end_matches([' ', '\t']).len();
+    let preserve_trailing = line_styles
+        .get(trailing_start..)
+        .is_some_and(|trailing_styles| trailing_styles.contains(&b'D'));
+    let line = if starts_in_multiline_token || preserve_trailing {
+        raw_line
+    } else {
+        raw_line.trim_end_matches([' ', '\t'])
+    };
+    if starts_in_multiline_token || line.is_empty() {
+        line.to_string()
+    } else {
+        let content = line.trim_start_matches([' ', '\t']);
+        format!("{}{}", "    ".repeat(line_depth), content)
+    }
+}
+
+fn matching_delimiter<'a>(
+    line: &str,
+    cursor: usize,
+    styles: &[u8],
+    pairs: &'a [(&'a str, bool)],
+) -> Option<(&'a str, bool)> {
+    let rest = line.get(cursor..)?;
+    pairs.iter().copied().find(|(token, _)| {
+        let word_token = token
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_');
+        rest.starts_with(token)
+            && (!word_token
+                || (cursor == 0 || !is_identifier_byte(line.as_bytes()[cursor - 1]))
+                    && (cursor + token.len() == line.len()
+                        || !is_identifier_byte(line.as_bytes()[cursor + token.len()])))
+            && styles
+                .get(cursor..cursor + token.len())
+                .is_some_and(|token_styles| {
+                    token_styles
+                        .iter()
+                        .all(|style| !matches!(*style, b'D' | b'F'))
+                })
+    })
+}
+
+fn is_identifier_byte(byte: u8) -> bool {
+    byte.is_ascii_alphanumeric() || byte == b'_'
+}
+
 #[derive(Clone, Copy)]
 struct PythonQuote {
     delimiter: u8,
@@ -306,6 +486,55 @@ fn update_python_quote_state(line: &str, quote: &mut Option<PythonQuote>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn profile_formatter_uses_configured_blocks_and_ignores_lexical_literals() {
+        use crate::model::lexer_config::{BlockComment, BlockRule, DelimiterPair, LexicalRule};
+
+        let mut profile = LexerProfile {
+            id: "sample".into(),
+            ..LexerProfile::default()
+        };
+        profile.block_rules.push(BlockRule {
+            open: "begin".into(),
+            close: "end".into(),
+            ..BlockRule::default()
+        });
+        profile.folders.push(DelimiterPair {
+            open: "[".into(),
+            close: "]".into(),
+            ..DelimiterPair::default()
+        });
+        profile.line_comments.push("//".into());
+        profile.block_comments.push(BlockComment {
+            open: "/*".into(),
+            close: "*/".into(),
+            ..BlockComment::default()
+        });
+        profile.strings.push(LexicalRule {
+            token: "\"".into(),
+            escape: Some("\\".into()),
+            category: crate::model::lexer::TokenCategory::StringLiteral,
+            ..LexicalRule::default()
+        });
+
+        let input =
+            "begin  \ntext = \"end {\"  \n// end\nbegin\nwork()  \nend\n[\nfoldered\n]\nend\n";
+        let expected = "begin\n    text = \"end {\"\n    // end\n    begin\n        work()\n    end\n    [\n        foldered\n    ]\nend\n";
+        assert_eq!(format_with_profile(input, &profile), expected);
+    }
+
+    #[test]
+    fn profile_formatter_keeps_builtin_python_formatting() {
+        let profile = LexerProfile {
+            id: "python".into(),
+            ..LexerProfile::default()
+        };
+        assert_eq!(
+            format_with_profile("if True:  \n\tpass  \n", &profile),
+            "if True:\n        pass\n"
+        );
+    }
 
     #[test]
     fn formats_nested_rust_blocks_and_trailing_spaces() {

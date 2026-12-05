@@ -1,12 +1,12 @@
 {
   "ui_skin": "ZedSharp",
-  "window_controls": "MinimalGlyphs",
+  "window_controls": "MacTrafficLights",
   "cursor_shape": "Line",
   "highlight_active_line": true,
   "highlight_matching_brackets": true,
-  "column_ruler": "Col100",
+  "column_ruler": "Off",
   "font_family": "ZedCascadia",
-  "font_size": 14,
+  "font_size": 12,
   "background_rgb": [
     11,
     15,
@@ -22,6 +22,7 @@
     114,
     84
   ],
+  "whitespace_marker_rgb": null,
   "token_rules": [
     {
       "rgb": [

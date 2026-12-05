@@ -1,5 +1,12 @@
+use crate::model::debugger::{
+    DebugCommand, DebugConnection, DebugServer, generate_c_cpp_instrumented_source,
+    generate_python_wrapper, generate_rust_instrumented_source,
+};
 use regex::Regex;
+#[cfg(test)]
+use std::time::{SystemTime, UNIX_EPOCH};
 use std::{
+    collections::BTreeMap,
     ffi::OsStr,
     fs,
     io::{self, Read},
@@ -11,7 +18,7 @@ use std::{
         mpsc::{self, Receiver, Sender},
     },
     thread,
-    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
+    time::{Duration, Instant},
 };
 
 const COMPILE_TIMEOUT: Duration = Duration::from_secs(60);
@@ -129,6 +136,119 @@ impl Drop for BackgroundRunner {
         self.request_tx.take();
         // Give the worker a chance to kill descendants before the IDE exits,
         // without blocking shutdown on a stuck OS call or UI callback.
+        let _ = self
+            .stopped
+            .recv_timeout(CLEANUP_TIMEOUT + 2 * POLL_INTERVAL);
+    }
+}
+
+/// One debugging request for a standalone Python source file.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DebugRequest {
+    pub doc_id: usize,
+    pub file_path: PathBuf,
+    /// One-based source line numbers.
+    pub breakpoints: Vec<usize>,
+}
+
+/// Streaming output, pause, and completion notifications for a debug request.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum DebuggerEvent {
+    OutputChunk {
+        doc_id: usize,
+        is_stderr: bool,
+        text: String,
+    },
+    Paused {
+        doc_id: usize,
+        line: usize,
+        locals: String,
+    },
+    Finished {
+        doc_id: usize,
+        result: Result<RunOutput, String>,
+    },
+}
+
+/// Background Python debugger, independent of the UI toolkit.
+pub struct BackgroundDebugRunner {
+    request_tx: Option<Sender<DebugRequest>>,
+    command_tx: Sender<DebugCommand>,
+    event_rx: Receiver<DebuggerEvent>,
+    stopped: Receiver<()>,
+    cancelled: Arc<AtomicBool>,
+}
+
+impl BackgroundDebugRunner {
+    pub fn new<F>(on_event: F) -> Self
+    where
+        F: Fn() + Send + 'static,
+    {
+        let (request_tx, request_rx) = mpsc::channel::<DebugRequest>();
+        let (command_tx, command_rx) = mpsc::channel::<DebugCommand>();
+        let (event_tx, event_rx) = mpsc::channel::<DebuggerEvent>();
+        let (stopped_tx, stopped) = mpsc::channel();
+        let cancelled = Arc::new(AtomicBool::new(false));
+        let worker_cancelled = Arc::clone(&cancelled);
+        thread::Builder::new()
+            .name("ideeditor-debug-worker".to_string())
+            .spawn(move || {
+                while let Ok(request) = request_rx.recv() {
+                    if worker_cancelled.load(Ordering::Relaxed) {
+                        break;
+                    }
+                    while command_rx.try_recv().is_ok() {}
+                    let doc_id = request.doc_id;
+                    let result = run_debug_request(
+                        request,
+                        &command_rx,
+                        &event_tx,
+                        &worker_cancelled,
+                        &on_event,
+                    );
+                    let _ = event_tx.send(DebuggerEvent::Finished { doc_id, result });
+                    on_event();
+                    if worker_cancelled.load(Ordering::Relaxed) {
+                        break;
+                    }
+                }
+                let _ = stopped_tx.send(());
+            })
+            .expect("Не удалось запустить фоновый поток отладчика");
+
+        Self {
+            request_tx: Some(request_tx),
+            command_tx,
+            event_rx,
+            stopped,
+            cancelled,
+        }
+    }
+
+    pub fn submit(&self, request: DebugRequest) -> Result<(), String> {
+        self.request_tx
+            .as_ref()
+            .ok_or_else(|| "Фоновый отладчик уже остановлен".to_string())?
+            .send(request)
+            .map_err(|_| "Не удалось передать задание отладчику".to_string())
+    }
+
+    /// Send a control command. Commands take effect when the program is paused.
+    pub fn command(&self, command: DebugCommand) -> Result<(), String> {
+        self.command_tx
+            .send(command)
+            .map_err(|_| "Фоновый отладчик уже остановлен".to_string())
+    }
+
+    pub fn try_recv(&self) -> Option<DebuggerEvent> {
+        self.event_rx.try_recv().ok()
+    }
+}
+
+impl Drop for BackgroundDebugRunner {
+    fn drop(&mut self) {
+        self.cancelled.store(true, Ordering::Relaxed);
+        self.request_tx.take();
         let _ = self
             .stopped
             .recv_timeout(CLEANUP_TIMEOUT + 2 * POLL_INTERVAL);
@@ -341,7 +461,12 @@ fn run_compiled_source(
     warning_args: &[&str],
     cancelled: &AtomicBool,
 ) -> Result<RunOutput, String> {
-    let executable = temporary_executable_path(source);
+    let directory = private_run_directory()?;
+    let executable = directory.path().join(if cfg!(windows) {
+        "program.exe"
+    } else {
+        "program"
+    });
     let mut compile = Command::new(compiler);
     compile.args(leading_args).arg(source).args(warning_args);
     if compiler == "rustc" {
@@ -396,21 +521,812 @@ fn run_python(path: &Path, cancelled: &AtomicBool) -> Result<RunOutput, String> 
     Err(last_error.unwrap_or_else(|| "Интерпретатор Python не найден".to_string()))
 }
 
-fn temporary_executable_path(source: &Path) -> PathBuf {
-    let stamp = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap_or_default()
-        .as_nanos();
-    let stem = source
-        .file_stem()
-        .and_then(OsStr::to_str)
-        .unwrap_or("program");
-    let file_name = if cfg!(target_os = "windows") {
-        format!("ideeditor_{}_{}_{}.exe", stem, std::process::id(), stamp)
-    } else {
-        format!("ideeditor_{}_{}_{}", stem, std::process::id(), stamp)
+const DEBUG_OUTPUT_SETTLE: Duration = Duration::from_millis(25);
+
+#[derive(Debug)]
+enum DebugPipeMessage {
+    Data { is_stderr: bool, bytes: Vec<u8> },
+    Closed,
+}
+
+struct DebugDriverContext<'a, F: Fn()> {
+    doc_id: usize,
+    commands: &'a Receiver<DebugCommand>,
+    events: &'a Sender<DebuggerEvent>,
+    cancelled: &'a AtomicBool,
+    on_event: &'a F,
+}
+
+struct DebugRunCapture {
+    command: String,
+    stdout: String,
+    stderr: String,
+    status: Option<ExitStatus>,
+    timed_out: bool,
+    stopped: bool,
+    duration_ms: u128,
+}
+
+struct DebugSessionState {
+    started: Instant,
+    paused_since: Option<Instant>,
+    paused_total: Duration,
+    connection: Option<DebugConnection>,
+    hook_disconnected: bool,
+    stdout_capture: CaptureBuffer,
+    stderr_capture: CaptureBuffer,
+    stdout_live: Utf8Stream,
+    stderr_live: Utf8Stream,
+    pipe_count: usize,
+    status: Option<ExitStatus>,
+    timed_out: bool,
+    stopped: bool,
+    failure: Option<String>,
+}
+
+impl Default for DebugSessionState {
+    fn default() -> Self {
+        Self {
+            started: Instant::now(),
+            paused_since: None,
+            paused_total: Duration::ZERO,
+            connection: None,
+            hook_disconnected: false,
+            stdout_capture: CaptureBuffer::default(),
+            stderr_capture: CaptureBuffer::default(),
+            stdout_live: Utf8Stream::default(),
+            stderr_live: Utf8Stream::default(),
+            pipe_count: 0,
+            status: None,
+            timed_out: false,
+            stopped: false,
+            failure: None,
+        }
+    }
+}
+
+fn run_debug_request(
+    request: DebugRequest,
+    commands: &Receiver<DebugCommand>,
+    events: &Sender<DebuggerEvent>,
+    cancelled: &AtomicBool,
+    on_event: &impl Fn(),
+) -> Result<RunOutput, String> {
+    let (absolute, extension) = validate_debug_target(&request, cancelled)?;
+    let ctx = DebugDriverContext {
+        doc_id: request.doc_id,
+        commands,
+        events,
+        cancelled,
+        on_event,
     };
-    std::env::temp_dir().join(file_name)
+    if matches!(
+        extension.as_deref(),
+        Some("c" | "cc" | "cpp" | "cxx" | "rs")
+    ) {
+        return run_instrumented_debug_request(
+            &request,
+            &absolute,
+            extension.as_deref().unwrap_or_default(),
+            &ctx,
+        );
+    }
+    if !matches!(extension.as_deref(), Some("py" | "pyw")) {
+        return Err(unsupported_debug_target_message(&request));
+    }
+    run_python_debug_request(&request, &absolute, &ctx)
+}
+
+fn validate_debug_target(
+    request: &DebugRequest,
+    cancelled: &AtomicBool,
+) -> Result<(PathBuf, Option<String>), String> {
+    let absolute = std::path::absolute(&request.file_path).map_err(|error| {
+        format!(
+            "Не удалось определить путь к «{}»: {}",
+            request.file_path.display(),
+            error
+        )
+    })?;
+    if !absolute.is_file() {
+        return Err(format!("Файл «{}» не существует", absolute.display()));
+    }
+    let extension = absolute
+        .extension()
+        .and_then(OsStr::to_str)
+        .map(str::to_ascii_lowercase);
+    let is_cargo_target = absolute
+        .file_name()
+        .and_then(OsStr::to_str)
+        .is_some_and(|name| name.eq_ignore_ascii_case("Cargo.toml"))
+        || (extension.as_deref() == Some("rs") && find_cargo_manifest(&absolute).is_some());
+    if is_cargo_target {
+        return Err(
+            "Отладка Cargo-проектов пока не поддерживается; выберите standalone .rs-файл"
+                .to_string(),
+        );
+    }
+    if cancelled.load(Ordering::Relaxed) {
+        return Err("Запуск отменён".to_string());
+    }
+    Ok((absolute, extension))
+}
+
+fn unsupported_debug_target_message(request: &DebugRequest) -> String {
+    if request.breakpoints.is_empty() {
+        "Отладка поддерживается для файлов .py/.pyw, .c/.cc/.cpp/.cxx и standalone .rs".to_string()
+    } else {
+        "Точки останова поддерживаются для Python, C/C++ и standalone Rust".to_string()
+    }
+}
+
+fn run_python_debug_request(
+    request: &DebugRequest,
+    absolute: &Path,
+    ctx: &DebugDriverContext<'_, impl Fn()>,
+) -> Result<RunOutput, String> {
+    let server = DebugServer::bind_authenticated()
+        .map_err(|error| format!("Не удалось запустить локальный отладчик: {}", error))?;
+    let addr = server
+        .local_addr()
+        .map_err(|error| format!("Не удалось определить адрес отладчика: {}", error))?;
+    let directory = private_run_directory()?;
+    let wrapper_path = directory.path().join("debug_wrapper.py");
+    let wrapper = generate_python_wrapper(absolute, addr, &request.breakpoints);
+    fs::write(&wrapper_path, wrapper)
+        .map_err(|error| format!("Не удалось создать временный Python-wrapper: {}", error))?;
+
+    let spawned = spawn_python_debug_child(
+        absolute,
+        &wrapper_path,
+        server.session_token().unwrap_or_default(),
+    );
+    let (child, tree, command_text) = match spawned {
+        Ok(tuple) => tuple,
+        Err(error) => {
+            let _ = fs::remove_file(&wrapper_path);
+            return Err(error);
+        }
+    };
+    let result = execute_debug_child(child, tree, command_text, &server, ctx);
+    let _ = fs::remove_file(&wrapper_path);
+    let capture = result?;
+    let success =
+        !capture.timed_out && !capture.stopped && capture.status.is_some_and(|exit| exit.success());
+    Ok(RunOutput {
+        command: capture.command,
+        diagnostics: parse_compiler_diagnostics(&capture.stderr),
+        stdout: capture.stdout,
+        stderr: capture.stderr,
+        status_code: capture.status.and_then(|exit| exit.code()),
+        success,
+        timed_out: capture.timed_out,
+        duration_ms: capture.duration_ms,
+    })
+}
+
+fn spawn_python_debug_child(
+    absolute: &Path,
+    wrapper_path: &Path,
+    token: &str,
+) -> Result<(Child, ProcessTree, String), String> {
+    #[cfg(target_os = "windows")]
+    let candidates: &[(&str, &[&str])] = &[("py", &["-3"]), ("python", &[])];
+    #[cfg(not(target_os = "windows"))]
+    let candidates: &[(&str, &[&str])] = &[("python3", &[]), ("python", &[])];
+    let source_dir = absolute.parent().unwrap_or(Path::new("."));
+    let mut last_spawn_error = None;
+    for (program, prefix) in candidates {
+        let mut command = Command::new(program);
+        command
+            .args(*prefix)
+            .arg("-u")
+            .arg(wrapper_path)
+            .current_dir(source_dir)
+            .env("PYTHONUTF8", "1")
+            .env("PYTHONIOENCODING", "utf-8")
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped());
+        let command_text = format!("{:?}", command);
+        command.env("IDEEDITOR_DEBUG_TOKEN", token);
+        let mut tree = ProcessTree::prepare(&mut command);
+        match command.spawn() {
+            Ok(child) => {
+                tree.attach(&child);
+                return Ok((child, tree, command_text));
+            }
+            Err(error) => {
+                last_spawn_error =
+                    Some(format!("Не удалось запустить {}: {}", command_text, error));
+            }
+        }
+    }
+    Err(last_spawn_error.unwrap_or_else(|| "Интерпретатор Python не найден".to_string()))
+}
+
+struct DebugArtifacts {
+    _directory: tempfile::TempDir,
+    source: PathBuf,
+    executable: PathBuf,
+}
+
+impl Drop for DebugArtifacts {
+    fn drop(&mut self) {
+        let _ = fs::remove_file(&self.source);
+        let _ = fs::remove_file(&self.executable);
+    }
+}
+
+fn run_instrumented_debug_request(
+    request: &DebugRequest,
+    source_path: &Path,
+    extension: &str,
+    ctx: &DebugDriverContext<'_, impl Fn()>,
+) -> Result<RunOutput, String> {
+    let source = fs::read_to_string(source_path).map_err(|error| {
+        format!(
+            "Не удалось прочитать «{}»: {}",
+            source_path.display(),
+            error
+        )
+    })?;
+    let server = DebugServer::bind_authenticated()
+        .map_err(|error| format!("Не удалось запустить локальный отладчик: {}", error))?;
+    let address = server
+        .local_addr()
+        .map_err(|error| format!("Не удалось определить адрес отладчика: {}", error))?;
+    let artifacts =
+        prepare_instrumented_artifacts(source_path, extension, &source, address, request)?;
+    let compile_result = compile_instrumented_target(source_path, extension, &artifacts, ctx)?;
+    if !compile_result.succeeded() {
+        return Ok(combine_stages(vec![("Компиляция", compile_result)]));
+    }
+
+    let (child, tree, command_text) = spawn_instrumented_binary(
+        source_path,
+        &artifacts.executable,
+        server.session_token().unwrap_or_default(),
+    )?;
+    let capture = execute_debug_child(child, tree, command_text, &server, ctx)?;
+    let run_result = ProcessCapture {
+        command: capture.command,
+        diagnostic_dir: source_path.parent().unwrap_or(Path::new(".")).to_path_buf(),
+        stdout: capture.stdout,
+        stderr: capture.stderr,
+        status: capture.status,
+        timed_out: capture.timed_out,
+        duration_ms: capture.duration_ms,
+    };
+    let mut output = combine_stages(vec![("Компиляция", compile_result), ("Запуск", run_result)]);
+    output.success &= !capture.stopped;
+    for diagnostic in &mut output.diagnostics {
+        if diagnostic.file.as_deref() == Some(artifacts.source.as_path()) {
+            diagnostic.file = Some(source_path.to_path_buf());
+        }
+    }
+    drop(artifacts);
+    Ok(output)
+}
+
+fn prepare_instrumented_artifacts(
+    source_path: &Path,
+    extension: &str,
+    source: &str,
+    address: std::net::SocketAddr,
+    request: &DebugRequest,
+) -> Result<DebugArtifacts, String> {
+    let directory = private_run_directory()?;
+    let transformed_path = directory.path().join(format!("source.{extension}"));
+    let bin_suffix = if cfg!(target_os = "windows") {
+        "exe"
+    } else {
+        "bin"
+    };
+    let executable_path = directory.path().join(format!("program.{bin_suffix}"));
+    let artifacts = DebugArtifacts {
+        _directory: directory,
+        source: transformed_path,
+        executable: executable_path,
+    };
+    let transformed = match extension {
+        "c" | "cc" | "cpp" | "cxx" => generate_c_cpp_instrumented_source(
+            source,
+            &source_path.to_string_lossy(),
+            address,
+            &request.breakpoints,
+        ),
+        "rs" => generate_rust_instrumented_source(source, address, &request.breakpoints),
+        _ => unreachable!("supported extension checked by caller"),
+    }
+    .map_err(|error| format!("Не удалось инструментировать исходный файл: {}", error))?;
+    fs::write(&artifacts.source, transformed)
+        .map_err(|error| format!("Не удалось создать временный исходный файл: {}", error))?;
+    Ok(artifacts)
+}
+
+fn compile_instrumented_target(
+    source_path: &Path,
+    extension: &str,
+    artifacts: &DebugArtifacts,
+    ctx: &DebugDriverContext<'_, impl Fn()>,
+) -> Result<ProcessCapture, String> {
+    let (compiler, language_args): (&str, &[&str]) = match extension {
+        "c" => ("gcc", &["-std=c17", "-Wall", "-Wextra"]),
+        "cc" | "cpp" | "cxx" => ("g++", &["-std=c++17", "-Wall", "-Wextra"]),
+        "rs" => ("rustc", &["--edition=2024", "--color", "never"]),
+        _ => unreachable!(),
+    };
+    let source_dir = source_path.parent().unwrap_or(Path::new("."));
+    let mut compile = Command::new(compiler);
+    compile.args(language_args).current_dir(source_dir);
+    if extension != "rs" {
+        compile.arg("-I").arg(source_dir);
+    }
+    compile
+        .arg(&artifacts.source)
+        .arg("-o")
+        .arg(&artifacts.executable);
+    #[cfg(target_os = "windows")]
+    if extension != "rs" {
+        compile.arg("-lws2_32");
+    }
+    let mut compile_result = capture_command(compile, COMPILE_TIMEOUT, ctx.cancelled)?;
+    let transformed_display = artifacts.source.to_string_lossy().into_owned();
+    let original_display = source_path.to_string_lossy().into_owned();
+    compile_result.stderr = compile_result
+        .stderr
+        .replace(&transformed_display, &original_display);
+    forward_compile_chunks(&compile_result.stdout, false, ctx)?;
+    forward_compile_chunks(&compile_result.stderr, true, ctx)?;
+    Ok(compile_result)
+}
+
+fn forward_compile_chunks(
+    text: &str,
+    is_stderr: bool,
+    ctx: &DebugDriverContext<'_, impl Fn()>,
+) -> Result<(), String> {
+    let mut offset = 0;
+    while offset < text.len() {
+        let end = text.floor_char_boundary((offset + 8192).min(text.len()));
+        let chunk = &text[offset..end];
+        offset = end;
+        ctx.events
+            .send(DebuggerEvent::OutputChunk {
+                doc_id: ctx.doc_id,
+                is_stderr,
+                text: chunk.to_owned(),
+            })
+            .map_err(|_| "Не удалось передать вывод компилятора".to_string())?;
+        (ctx.on_event)();
+    }
+    Ok(())
+}
+
+fn spawn_instrumented_binary(
+    source_path: &Path,
+    executable_path: &Path,
+    token: &str,
+) -> Result<(Child, ProcessTree, String), String> {
+    let mut run = Command::new(executable_path);
+    run.current_dir(source_path.parent().unwrap_or(Path::new(".")))
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    let command_text = format!("{:?}", run);
+    run.env("IDEEDITOR_DEBUG_TOKEN", token);
+    let mut tree = ProcessTree::prepare(&mut run);
+    let child = run
+        .spawn()
+        .map_err(|error| format!("Не удалось запустить {}: {}", command_text, error))?;
+    tree.attach(&child);
+    Ok((child, tree, command_text))
+}
+
+fn execute_debug_child(
+    mut child: Child,
+    mut tree: ProcessTree,
+    command_text: String,
+    server: &DebugServer,
+    ctx: &DebugDriverContext<'_, impl Fn()>,
+) -> Result<DebugRunCapture, String> {
+    let pipe_rx = attach_debug_pipes(&mut child);
+    let mut state = DebugSessionState::default();
+
+    while step_debug_session(&mut state, &mut child, &pipe_rx, server, ctx) {
+        thread::sleep(POLL_INTERVAL);
+    }
+
+    finalize_debug_child(&mut state, &mut child, &mut tree, &pipe_rx, ctx);
+    for (is_stderr, stream) in [
+        (false, &mut state.stdout_live),
+        (true, &mut state.stderr_live),
+    ] {
+        let text = stream.finish();
+        if !text.is_empty() {
+            let _ = ctx.events.send(DebuggerEvent::OutputChunk {
+                doc_id: ctx.doc_id,
+                is_stderr,
+                text,
+            });
+            (ctx.on_event)();
+        }
+    }
+    if let Some(error) = state.failure {
+        return Err(error);
+    }
+    Ok(DebugRunCapture {
+        command: command_text,
+        stdout: state.stdout_capture.into_string(),
+        stderr: state.stderr_capture.into_string(),
+        status: state.status,
+        timed_out: state.timed_out,
+        stopped: state.stopped,
+        duration_ms: state
+            .started
+            .elapsed()
+            .saturating_sub(state.paused_total)
+            .as_millis(),
+    })
+}
+
+fn attach_debug_pipes(child: &mut Child) -> Receiver<DebugPipeMessage> {
+    let (pipe_tx, pipe_rx) = mpsc::sync_channel(32);
+    if let Some(stdout) = child.stdout.take() {
+        spawn_debug_pipe_reader(stdout, false, pipe_tx.clone());
+    }
+    if let Some(stderr) = child.stderr.take() {
+        spawn_debug_pipe_reader(stderr, true, pipe_tx.clone());
+    }
+    drop(pipe_tx);
+    pipe_rx
+}
+
+fn step_debug_session(
+    state: &mut DebugSessionState,
+    child: &mut Child,
+    pipe_rx: &Receiver<DebugPipeMessage>,
+    server: &DebugServer,
+    ctx: &DebugDriverContext<'_, impl Fn()>,
+) -> bool {
+    if ctx.cancelled.load(Ordering::Relaxed) {
+        state.failure = Some("Запуск отменён".to_string());
+        let _ = child.kill();
+        return false;
+    }
+    let was_paused = state.paused_since.is_some();
+    if !was_paused && drain_unpaused_stop_command(ctx.commands, child, &mut state.stopped) {
+        return false;
+    }
+    if !drain_debug_pipes_nonblocking(state, pipe_rx, child, ctx) {
+        return false;
+    }
+    if !poll_debug_hook(state, server, pipe_rx, child, ctx) {
+        return false;
+    }
+    if was_paused && state.paused_since.is_some() && !poll_paused_command(state, child, ctx) {
+        return false;
+    }
+    check_child_and_timeout(state, child)
+}
+
+fn drain_unpaused_stop_command(
+    commands: &Receiver<DebugCommand>,
+    child: &mut Child,
+    stopped: &mut bool,
+) -> bool {
+    while let Ok(cmd) = commands.try_recv() {
+        if cmd == DebugCommand::Stop {
+            *stopped = true;
+            let _ = child.kill();
+            return true;
+        }
+    }
+    false
+}
+
+fn drain_debug_pipes_nonblocking(
+    state: &mut DebugSessionState,
+    pipe_rx: &Receiver<DebugPipeMessage>,
+    child: &mut Child,
+    ctx: &DebugDriverContext<'_, impl Fn()>,
+) -> bool {
+    // Limit each polling turn so flood output cannot starve Stop or timeout.
+    for _ in 0..64 {
+        let Ok(msg) = pipe_rx.try_recv() else {
+            break;
+        };
+        match msg {
+            DebugPipeMessage::Data { is_stderr, bytes } => {
+                if let Err(error) = record_and_emit_chunk(state, is_stderr, &bytes, ctx) {
+                    state.failure = Some(error);
+                    let _ = child.kill();
+                    return false;
+                }
+            }
+            DebugPipeMessage::Closed => state.pipe_count += 1,
+        }
+    }
+    true
+}
+
+fn record_and_emit_chunk(
+    state: &mut DebugSessionState,
+    is_stderr: bool,
+    bytes: &[u8],
+    ctx: &DebugDriverContext<'_, impl Fn()>,
+) -> Result<(), String> {
+    let capture = if is_stderr {
+        &mut state.stderr_capture
+    } else {
+        &mut state.stdout_capture
+    };
+    capture.push(bytes);
+    let stream = if is_stderr {
+        &mut state.stderr_live
+    } else {
+        &mut state.stdout_live
+    };
+    let text = stream.push(bytes);
+    if text.is_empty() {
+        return Ok(());
+    }
+    ctx.events
+        .send(DebuggerEvent::OutputChunk {
+            doc_id: ctx.doc_id,
+            is_stderr,
+            text,
+        })
+        .map_err(|error| format!("Не удалось передать вывод отладчика: {}", error))?;
+    (ctx.on_event)();
+    Ok(())
+}
+
+fn poll_debug_hook(
+    state: &mut DebugSessionState,
+    server: &DebugServer,
+    pipe_rx: &Receiver<DebugPipeMessage>,
+    child: &mut Child,
+    ctx: &DebugDriverContext<'_, impl Fn()>,
+) -> bool {
+    if state.connection.is_none() && !state.hook_disconnected {
+        match server.try_accept() {
+            Ok(Some(accepted)) => state.connection = Some(accepted),
+            Ok(None) => {}
+            Err(error) => {
+                state.failure = Some(format!("Ошибка подключения отладчика: {}", error));
+                let _ = child.kill();
+                return false;
+            }
+        }
+    }
+    let Some(mut hook) = state.connection.take() else {
+        return true;
+    };
+    let ok = poll_active_hook(state, &mut hook, pipe_rx, child, ctx);
+    if !state.hook_disconnected && !hook.is_rejected() {
+        state.connection = Some(hook);
+    }
+    ok
+}
+
+fn poll_active_hook(
+    state: &mut DebugSessionState,
+    hook: &mut DebugConnection,
+    pipe_rx: &Receiver<DebugPipeMessage>,
+    child: &mut Child,
+    ctx: &DebugDriverContext<'_, impl Fn()>,
+) -> bool {
+    if let Err(error) = hook.flush_commands() {
+        state.failure = Some(format!("Не удалось передать команду отладчику: {}", error));
+        let _ = child.kill();
+        return false;
+    }
+    match hook.try_recv_pause() {
+        Ok(Some(pause)) => {
+            settle_debug_pipes_before_pause(state, pipe_rx, ctx, DEBUG_OUTPUT_SETTLE);
+            if let Err(error) = ctx.events.send(DebuggerEvent::Paused {
+                doc_id: ctx.doc_id,
+                line: pause.line,
+                locals: pause.locals,
+            }) {
+                state.failure = Some(format!(
+                    "Не удалось передать состояние отладчика: {}",
+                    error
+                ));
+                let _ = child.kill();
+                return false;
+            }
+            (ctx.on_event)();
+            state.paused_since = Some(Instant::now());
+            true
+        }
+        Ok(None) => true,
+        Err(error) if error.kind() == io::ErrorKind::PermissionDenied => true,
+        Err(error) if is_hook_eof_error(&error) => {
+            state.hook_disconnected = true;
+            true
+        }
+        Err(error) => {
+            state.failure = Some(format!("Ошибка протокола отладчика: {}", error));
+            let _ = child.kill();
+            false
+        }
+    }
+}
+
+fn is_hook_eof_error(error: &io::Error) -> bool {
+    matches!(
+        error.kind(),
+        io::ErrorKind::UnexpectedEof | io::ErrorKind::ConnectionReset | io::ErrorKind::BrokenPipe
+    )
+}
+
+fn settle_debug_pipes_before_pause(
+    state: &mut DebugSessionState,
+    pipe_rx: &Receiver<DebugPipeMessage>,
+    ctx: &DebugDriverContext<'_, impl Fn()>,
+    window: Duration,
+) {
+    let settle_until = Instant::now() + window;
+    while Instant::now() < settle_until {
+        match pipe_rx.recv_timeout(POLL_INTERVAL) {
+            Ok(DebugPipeMessage::Data { is_stderr, bytes }) => {
+                let _ = record_and_emit_chunk(state, is_stderr, &bytes, ctx);
+            }
+            Ok(DebugPipeMessage::Closed) => state.pipe_count += 1,
+            Err(mpsc::RecvTimeoutError::Timeout) => {}
+            Err(mpsc::RecvTimeoutError::Disconnected) => break,
+        }
+    }
+}
+
+fn poll_paused_command(
+    state: &mut DebugSessionState,
+    child: &mut Child,
+    ctx: &DebugDriverContext<'_, impl Fn()>,
+) -> bool {
+    match ctx.commands.try_recv() {
+        Ok(command) => {
+            let hook = state.connection.as_mut().expect("paused hook connection");
+            if let Err(error) = hook.send_command(command) {
+                state.failure = Some(format!("Не удалось передать команду отладчику: {}", error));
+                let _ = child.kill();
+                return false;
+            }
+            if command == DebugCommand::Stop {
+                state.stopped = true;
+                let _ = child.kill();
+                return false;
+            }
+            state.paused_total += state
+                .paused_since
+                .take()
+                .map_or(Duration::ZERO, |at| at.elapsed());
+            true
+        }
+        Err(mpsc::TryRecvError::Empty) => true,
+        Err(mpsc::TryRecvError::Disconnected) => {
+            state.failure = Some("Канал команд отладчика закрыт".to_string());
+            let _ = child.kill();
+            false
+        }
+    }
+}
+
+fn check_child_and_timeout(state: &mut DebugSessionState, child: &mut Child) -> bool {
+    match child.try_wait() {
+        Ok(Some(exit_status)) => {
+            state.status = Some(exit_status);
+            return false;
+        }
+        Ok(None) => {}
+        Err(error) => {
+            state.failure = Some(format!("Ошибка ожидания процесса отладчика: {}", error));
+            let _ = child.kill();
+            return false;
+        }
+    }
+    let paused_duration = state
+        .paused_since
+        .map_or(Duration::ZERO, |pause| pause.elapsed());
+    if state
+        .started
+        .elapsed()
+        .saturating_sub(state.paused_total + paused_duration)
+        >= RUN_TIMEOUT
+    {
+        state.timed_out = true;
+        return false;
+    }
+    true
+}
+
+fn finalize_debug_child(
+    state: &mut DebugSessionState,
+    child: &mut Child,
+    tree: &mut ProcessTree,
+    pipe_rx: &Receiver<DebugPipeMessage>,
+    ctx: &DebugDriverContext<'_, impl Fn()>,
+) {
+    tree.terminate();
+    let cleanup_started = Instant::now();
+    if state.status.is_none() {
+        let _ = child.kill();
+        while cleanup_started.elapsed() < CLEANUP_TIMEOUT {
+            match child.try_wait() {
+                Ok(Some(exit_status)) => {
+                    state.status = Some(exit_status);
+                    break;
+                }
+                Ok(None) => thread::sleep(POLL_INTERVAL),
+                Err(_) => break,
+            }
+        }
+    }
+    let drain_until = cleanup_started + CLEANUP_TIMEOUT;
+    while state.pipe_count < 2 && Instant::now() < drain_until {
+        match pipe_rx.recv_timeout(POLL_INTERVAL) {
+            Ok(DebugPipeMessage::Data { is_stderr, bytes }) => {
+                let _ = record_and_emit_chunk(state, is_stderr, &bytes, ctx);
+            }
+            Ok(DebugPipeMessage::Closed) => state.pipe_count += 1,
+            Err(mpsc::RecvTimeoutError::Timeout) => {}
+            Err(mpsc::RecvTimeoutError::Disconnected) => break,
+        }
+    }
+}
+
+fn spawn_debug_pipe_reader<R: Read + Send + 'static>(
+    mut reader: R,
+    is_stderr: bool,
+    sender: mpsc::SyncSender<DebugPipeMessage>,
+) {
+    let _ = thread::Builder::new()
+        .name(
+            if is_stderr {
+                "ideeditor-debug-stderr"
+            } else {
+                "ideeditor-debug-stdout"
+            }
+            .to_string(),
+        )
+        .spawn(move || {
+            let mut buffer = [0; 8192];
+            loop {
+                match reader.read(&mut buffer) {
+                    Ok(0) => break,
+                    Ok(count) => {
+                        if sender
+                            .send(DebugPipeMessage::Data {
+                                is_stderr,
+                                bytes: buffer[..count].to_vec(),
+                            })
+                            .is_err()
+                        {
+                            return;
+                        }
+                    }
+                    Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
+                    Err(_) => break,
+                }
+            }
+            let _ = sender.send(DebugPipeMessage::Closed);
+        });
+}
+
+fn private_run_directory() -> Result<tempfile::TempDir, String> {
+    let mut builder = tempfile::Builder::new();
+    builder.prefix("ideeditor-run-");
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        builder.permissions(fs::Permissions::from_mode(0o700));
+    }
+    builder
+        .tempdir()
+        .map_err(|e| format!("Не удалось создать приватный каталог запуска: {e}"))
 }
 
 struct ProcessCapture {
@@ -426,6 +1342,69 @@ struct ProcessCapture {
 impl ProcessCapture {
     fn succeeded(&self) -> bool {
         !self.timed_out && self.status.is_some_and(|status| status.success())
+    }
+}
+
+/// Stateful UTF-8 decoding and a byte budget for each live output stream.
+/// The stream and its incomplete tail are bounded even if the UI stops draining.
+#[derive(Default)]
+struct Utf8Stream {
+    pending: Vec<u8>,
+    consumed: usize,
+    truncated: bool,
+}
+
+impl Utf8Stream {
+    fn push(&mut self, bytes: &[u8]) -> String {
+        if self.truncated {
+            return String::new();
+        }
+        let keep = bytes.len().min(CAPTURE_LIMIT.saturating_sub(self.consumed));
+        self.consumed += keep;
+        self.pending.extend_from_slice(&bytes[..keep]);
+        let mut text = self.decode(false);
+        if keep < bytes.len() {
+            self.truncated = true;
+            text.push_str(&self.finish());
+            text.push_str(TRUNCATED);
+        }
+        text
+    }
+
+    fn decode(&mut self, eof: bool) -> String {
+        let mut text = String::new();
+        let mut offset = 0;
+        while offset < self.pending.len() {
+            match std::str::from_utf8(&self.pending[offset..]) {
+                Ok(valid) => {
+                    text.push_str(valid);
+                    offset = self.pending.len();
+                }
+                Err(error) => {
+                    let valid_end = offset + error.valid_up_to();
+                    text.push_str(
+                        std::str::from_utf8(&self.pending[offset..valid_end])
+                            .expect("validated prefix"),
+                    );
+                    offset = valid_end;
+                    if let Some(invalid) = error.error_len() {
+                        text.push('\u{fffd}');
+                        offset += invalid;
+                    } else if eof {
+                        text.push('\u{fffd}');
+                        offset = self.pending.len();
+                    } else {
+                        break;
+                    }
+                }
+            }
+        }
+        self.pending.drain(..offset);
+        text
+    }
+
+    fn finish(&mut self) -> String {
+        self.decode(true)
     }
 }
 
@@ -774,55 +1753,112 @@ fn combine_stages(stages: Vec<(&str, ProcessCapture)>) -> RunOutput {
     }
 }
 
+/// Собирает ошибки компилятора по строкам документа для визуального оверлея.
+pub fn aggregate_error_diagnostics(diagnostics: &[CompilerDiagnostic]) -> BTreeMap<usize, String> {
+    const MAX_CHARS: usize = 140;
+    let mut grouped = BTreeMap::<usize, Vec<String>>::new();
+    for diagnostic in diagnostics.iter().filter(|diagnostic| {
+        diagnostic.severity == DiagnosticSeverity::Error && diagnostic.line > 0
+    }) {
+        let message = diagnostic
+            .message
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ");
+        if !message.is_empty() {
+            grouped.entry(diagnostic.line).or_default().push(message);
+        }
+    }
+    grouped
+        .into_iter()
+        .map(|(line, messages)| {
+            let combined = messages.join(" | ");
+            let message = if combined.chars().count() > MAX_CHARS {
+                let mut shortened = combined.chars().take(MAX_CHARS - 3).collect::<String>();
+                shortened.push_str("...");
+                shortened
+            } else {
+                combined
+            };
+            (line, message)
+        })
+        .collect()
+}
+
 /// Разбирает диагностические сообщения rustc/cargo, gcc/g++ и Python.
 pub fn parse_compiler_diagnostics(stderr: &str) -> Vec<CompilerDiagnostic> {
-    let rust_header = Regex::new(r"^(error(?:\[[^]]+\])?|warning|note):\s*(.*)$").unwrap();
-    let rust_location = Regex::new(r"^\s*-->\s+(.+):(\d+):(\d+)\s*$").unwrap();
-    let gcc =
-        Regex::new(r"^(.+):(\d+):(\d+):\s*(fatal error|error|warning|note):\s*(.*)$").unwrap();
-    let python = Regex::new(r#"^\s*File "([^"]+)", line (\d+)"#).unwrap();
-
+    let matchers = DiagnosticMatchers::new();
     let mut result = Vec::new();
     let mut pending_rust: Option<(DiagnosticSeverity, String)> = None;
     let lines: Vec<&str> = stderr.lines().collect();
-    let traceback_message = lines.iter().enumerate().rev().find_map(|(index, line)| {
-        let trimmed = line.trim();
-        (!trimmed.is_empty() && !trimmed.starts_with("File ") && !trimmed.starts_with('^'))
-            .then(|| (index, trimmed.chars().take(1024).collect::<String>()))
-    });
+    let traceback_message = find_python_traceback_summary(&lines);
 
     for (index, line) in lines.iter().enumerate() {
         if result.len() >= 1024 {
             break;
         }
-        if let Some(caps) = rust_header.captures(line.trim()) {
-            let severity = severity_from_label(caps.get(1).map(|m| m.as_str()).unwrap_or("note"));
-            let message = caps
-                .get(2)
-                .map(|m| m.as_str())
-                .unwrap_or_default()
-                .to_string();
-            pending_rust = Some((severity, message));
-            continue;
+        if let Some(header) = matchers.parse_rust_header(line) {
+            pending_rust = Some(header);
+        } else if let Some(diag) =
+            matchers.parse_diagnostic_line(line, index, &mut pending_rust, &traceback_message)
+        {
+            result.push(diag);
         }
+    }
+    result
+}
 
-        if let Some(caps) = rust_location.captures(line) {
+struct DiagnosticMatchers {
+    rust_header: Regex,
+    rust_location: Regex,
+    gcc: Regex,
+    python: Regex,
+}
+
+impl DiagnosticMatchers {
+    fn new() -> Self {
+        Self {
+            rust_header: Regex::new(r"^(error(?:\[[^]]+\])?|warning|note):\s*(.*)$").unwrap(),
+            rust_location: Regex::new(r"^\s*-->\s+(.+):(\d+):(\d+)\s*$").unwrap(),
+            gcc: Regex::new(r"^(.+):(\d+):(\d+):\s*(fatal error|error|warning|note):\s*(.*)$")
+                .unwrap(),
+            python: Regex::new(r#"^\s*File "([^"]+)", line (\d+)"#).unwrap(),
+        }
+    }
+
+    fn parse_rust_header(&self, line: &str) -> Option<(DiagnosticSeverity, String)> {
+        let caps = self.rust_header.captures(line.trim())?;
+        let severity = severity_from_label(caps.get(1).map(|m| m.as_str()).unwrap_or("note"));
+        let message = caps
+            .get(2)
+            .map(|m| m.as_str())
+            .unwrap_or_default()
+            .to_string();
+        Some((severity, message))
+    }
+
+    fn parse_diagnostic_line(
+        &self,
+        line: &str,
+        index: usize,
+        pending_rust: &mut Option<(DiagnosticSeverity, String)>,
+        traceback_message: &Option<(usize, String)>,
+    ) -> Option<CompilerDiagnostic> {
+        if let Some(caps) = self.rust_location.captures(line) {
             let (severity, message) = pending_rust.take().unwrap_or((
                 DiagnosticSeverity::Error,
                 "Ошибка компиляции Rust".to_string(),
             ));
-            result.push(CompilerDiagnostic {
+            return Some(CompilerDiagnostic {
                 file: caps.get(1).map(|m| PathBuf::from(m.as_str())),
                 line: parse_usize(caps.get(2).map(|m| m.as_str())),
                 column: parse_usize(caps.get(3).map(|m| m.as_str())),
                 severity,
                 message,
             });
-            continue;
         }
-
-        if let Some(caps) = gcc.captures(line) {
-            result.push(CompilerDiagnostic {
+        if let Some(caps) = self.gcc.captures(line) {
+            return Some(CompilerDiagnostic {
                 file: caps.get(1).map(|m| PathBuf::from(m.as_str())),
                 line: parse_usize(caps.get(2).map(|m| m.as_str())),
                 column: parse_usize(caps.get(3).map(|m| m.as_str())),
@@ -833,26 +1869,29 @@ pub fn parse_compiler_diagnostics(stderr: &str) -> Vec<CompilerDiagnostic> {
                     .unwrap_or_default()
                     .to_string(),
             });
-            continue;
         }
-
-        if let Some(caps) = python.captures(line) {
-            let message = traceback_message
-                .as_ref()
-                .filter(|(line_index, _)| *line_index > index)
-                .map(|(_, message)| message.clone())
-                .unwrap_or_else(|| "Ошибка выполнения Python".to_string());
-            result.push(CompilerDiagnostic {
-                file: caps.get(1).map(|m| PathBuf::from(m.as_str())),
-                line: parse_usize(caps.get(2).map(|m| m.as_str())),
-                column: 1,
-                severity: DiagnosticSeverity::Error,
-                message,
-            });
-        }
+        let caps = self.python.captures(line)?;
+        let message = traceback_message
+            .as_ref()
+            .filter(|(line_index, _)| *line_index > index)
+            .map(|(_, message)| message.clone())
+            .unwrap_or_else(|| "Ошибка выполнения Python".to_string());
+        Some(CompilerDiagnostic {
+            file: caps.get(1).map(|m| PathBuf::from(m.as_str())),
+            line: parse_usize(caps.get(2).map(|m| m.as_str())),
+            column: 1,
+            severity: DiagnosticSeverity::Error,
+            message,
+        })
     }
+}
 
-    result
+fn find_python_traceback_summary(lines: &[&str]) -> Option<(usize, String)> {
+    lines.iter().enumerate().rev().find_map(|(index, line)| {
+        let trimmed = line.trim();
+        (!trimmed.is_empty() && !trimmed.starts_with("File ") && !trimmed.starts_with('^'))
+            .then(|| (index, trimmed.chars().take(1024).collect::<String>()))
+    })
 }
 
 fn severity_from_label(label: &str) -> DiagnosticSeverity {
@@ -946,6 +1985,51 @@ mod tests {
     }
 
     #[test]
+    fn aggregates_error_messages_by_line_and_truncates_on_utf8_boundaries() {
+        let diagnostics = vec![
+            CompilerDiagnostic {
+                file: None,
+                line: 4,
+                column: 1,
+                severity: DiagnosticSeverity::Error,
+                message: "  ошибка\n   первая  ".to_string(),
+            },
+            CompilerDiagnostic {
+                file: None,
+                line: 4,
+                column: 2,
+                severity: DiagnosticSeverity::Error,
+                message: "вторая ошибка".to_string(),
+            },
+            CompilerDiagnostic {
+                file: None,
+                line: 5,
+                column: 1,
+                severity: DiagnosticSeverity::Warning,
+                message: "warning".to_string(),
+            },
+        ];
+        let grouped = aggregate_error_diagnostics(&diagnostics);
+        assert_eq!(
+            grouped.get(&4).map(String::as_str),
+            Some("ошибка первая | вторая ошибка")
+        );
+        assert!(!grouped.contains_key(&5));
+
+        let long = CompilerDiagnostic {
+            file: None,
+            line: 1,
+            column: 1,
+            severity: DiagnosticSeverity::Error,
+            message: "я".repeat(200),
+        };
+        let short = aggregate_error_diagnostics(&[long]);
+        let message = short.get(&1).unwrap();
+        assert_eq!(message.chars().count(), 140);
+        assert!(message.ends_with("..."));
+    }
+
+    #[test]
     fn parses_rustc_diagnostics() {
         let stderr = "error[E0425]: cannot find value `x` in this scope\n --> src/main.rs:7:9\n  |\n7 | println!(\"{}\", x);\n";
         let diagnostics = parse_compiler_diagnostics(stderr);
@@ -1004,6 +2088,296 @@ mod tests {
     }
 
     #[test]
+    fn debug_streams_output_before_pause_and_resumes_after_continue() {
+        #[cfg(target_os = "windows")]
+        let python_available = Command::new("py")
+            .args(["-3", "--version"])
+            .output()
+            .is_ok()
+            || Command::new("python").arg("--version").output().is_ok();
+        #[cfg(not(target_os = "windows"))]
+        let python_available = Command::new("python3").arg("--version").output().is_ok()
+            || Command::new("python").arg("--version").output().is_ok();
+        if !python_available {
+            return;
+        }
+
+        let temp = tempfile::tempdir().unwrap();
+        let script = temp.path().join("debug_stream.py");
+        fs::write(
+            &script,
+            "print('before', flush=True)\nvalue = 3\nprint('after', flush=True)\n",
+        )
+        .unwrap();
+        let runner = BackgroundDebugRunner::new(|| {});
+        runner
+            .submit(DebugRequest {
+                doc_id: 19,
+                file_path: script,
+                breakpoints: vec![3],
+            })
+            .unwrap();
+
+        let deadline = Instant::now() + Duration::from_secs(10);
+        let mut before_pause = false;
+        let mut after_continue = false;
+        let mut paused = false;
+        let mut finished = false;
+        while Instant::now() < deadline && !finished {
+            if let Some(event) = runner.try_recv() {
+                match event {
+                    DebuggerEvent::OutputChunk { text, .. } if text.contains("before") => {
+                        assert!(!paused, "pre-pause output arrived after Paused");
+                        before_pause = true;
+                    }
+                    DebuggerEvent::Paused { line, .. } => {
+                        assert_eq!(line, 3);
+                        assert!(before_pause, "output must be emitted before Paused");
+                        paused = true;
+                        runner.command(DebugCommand::Continue).unwrap();
+                    }
+                    DebuggerEvent::OutputChunk { text, .. } if text.contains("after") => {
+                        assert!(paused);
+                        after_continue = true;
+                    }
+                    DebuggerEvent::Finished { result, .. } => {
+                        let output = result.unwrap();
+                        assert!(output.success);
+                        finished = true;
+                    }
+                    _ => {}
+                }
+            } else {
+                thread::sleep(POLL_INTERVAL);
+            }
+        }
+        assert!(finished, "debug process did not finish");
+        assert!(before_pause);
+        assert!(after_continue);
+    }
+
+    #[test]
+    fn debug_stop_terminates_an_actively_running_program() {
+        #[cfg(target_os = "windows")]
+        let python_available = Command::new("py")
+            .args(["-3", "--version"])
+            .output()
+            .is_ok()
+            || Command::new("python").arg("--version").output().is_ok();
+        #[cfg(not(target_os = "windows"))]
+        let python_available = Command::new("python3").arg("--version").output().is_ok()
+            || Command::new("python").arg("--version").output().is_ok();
+        if !python_available {
+            return;
+        }
+
+        let temp = tempfile::tempdir().unwrap();
+        let script = temp.path().join("debug_stop.py");
+        fs::write(&script, "print('started', flush=True)\nwhile True: pass\n").unwrap();
+        let runner = BackgroundDebugRunner::new(|| {});
+        runner
+            .submit(DebugRequest {
+                doc_id: 20,
+                file_path: script,
+                breakpoints: Vec::new(),
+            })
+            .unwrap();
+
+        let deadline = Instant::now() + Duration::from_secs(5);
+        let mut stop_sent = false;
+        let mut finished = false;
+        while Instant::now() < deadline && !finished {
+            if let Some(event) = runner.try_recv() {
+                match event {
+                    DebuggerEvent::OutputChunk { text, .. }
+                        if !stop_sent && text.contains("started") =>
+                    {
+                        runner.command(DebugCommand::Stop).unwrap();
+                        stop_sent = true;
+                    }
+                    DebuggerEvent::Finished { result, .. } => {
+                        assert!(!result.unwrap().success);
+                        finished = true;
+                    }
+                    _ => {}
+                }
+            } else {
+                thread::sleep(POLL_INTERVAL);
+            }
+        }
+        assert!(stop_sent, "program did not produce its startup output");
+        assert!(finished, "Stop did not terminate the running program");
+    }
+
+    #[test]
+    fn debug_rejects_cargo_projects_with_a_clear_message() {
+        let temp = tempfile::tempdir().unwrap();
+        let source = temp.path().join("main.rs");
+        fs::write(
+            temp.path().join("Cargo.toml"),
+            "[package]\nname = \"demo\"\n",
+        )
+        .unwrap();
+        fs::write(&source, "fn main() {}\n").unwrap();
+        let error = run_debug_request(
+            DebugRequest {
+                doc_id: 1,
+                file_path: source,
+                breakpoints: vec![1],
+            },
+            &mpsc::channel().1,
+            &mpsc::channel().0,
+            &AtomicBool::new(false),
+            &|| {},
+        )
+        .unwrap_err();
+        assert!(error.contains("Cargo-проектов"));
+    }
+
+    fn debug_compiler_available(compiler: &str) -> bool {
+        Command::new(compiler).arg("--version").output().is_ok()
+    }
+
+    fn assert_compiled_debug_streams_before_pause(
+        compiler: &str,
+        source_name: &str,
+        source_text: &str,
+        breakpoint: usize,
+    ) {
+        if !debug_compiler_available(compiler) {
+            return;
+        }
+        let temp = tempfile::tempdir().unwrap();
+        let source_path = temp.path().join(source_name);
+        fs::write(&source_path, source_text).unwrap();
+        let original = fs::read(&source_path).unwrap();
+        let runner = BackgroundDebugRunner::new(|| {});
+        runner
+            .submit(DebugRequest {
+                doc_id: 42,
+                file_path: source_path.clone(),
+                breakpoints: vec![breakpoint],
+            })
+            .unwrap();
+
+        let deadline = Instant::now() + Duration::from_secs(75);
+        let mut first_seen = false;
+        let mut paused = false;
+        let mut continued = false;
+        let mut second_seen = false;
+        let mut output = None;
+        while Instant::now() < deadline && output.is_none() {
+            if let Some(event) = runner.try_recv() {
+                match event {
+                    DebuggerEvent::OutputChunk { text, .. } if text.contains("before") => {
+                        assert!(!paused, "first output must arrive before Paused");
+                        first_seen = true;
+                    }
+                    DebuggerEvent::Paused { line, .. } => {
+                        assert_eq!(line, breakpoint);
+                        assert!(first_seen, "first output must arrive before Paused");
+                        assert!(
+                            !second_seen,
+                            "post-breakpoint output arrived before Continue"
+                        );
+                        paused = true;
+                        runner.command(DebugCommand::Continue).unwrap();
+                        continued = true;
+                    }
+                    DebuggerEvent::OutputChunk { text, .. } if text.contains("after") => {
+                        assert!(continued, "second output arrived before Continue");
+                        second_seen = true;
+                    }
+                    DebuggerEvent::Finished { result, .. } => output = Some(result),
+                    _ => {}
+                }
+            } else {
+                thread::sleep(POLL_INTERVAL);
+            }
+        }
+        let output = output
+            .expect("compiled debug process exceeded test deadline")
+            .unwrap();
+        assert!(output.success, "debug program failed: {}", output.stderr);
+        assert!(first_seen && paused && continued && second_seen);
+        assert_eq!(fs::read(&source_path).unwrap(), original);
+    }
+
+    #[test]
+    fn cpp_debug_streams_output_across_pause_without_changing_source() {
+        assert_compiled_debug_streams_before_pause(
+            "g++",
+            "debug_stream.cpp",
+            "#include <cstdio>\nint separator;\nint main() {\n    printf(\"before\\n\");\n    fflush(stdout);\n    printf(\"after\\n\");\n    return 0;\n}\n",
+            6,
+        );
+    }
+
+    #[test]
+    fn cpp_debug_stop_works_while_active_and_paused() {
+        if !debug_compiler_available("g++") {
+            return;
+        }
+        let temp = tempfile::tempdir().unwrap();
+        let source_path = temp.path().join("debug_stop.cpp");
+        fs::write(
+            &source_path,
+            "#include <cstdio>\nint separator;\nint main() {\n    printf(\"ready\\n\");\n    fflush(stdout);\n    while (1) {}\n    return 0;\n}\n",
+        )
+        .unwrap();
+
+        for (breakpoints, expect_pause) in [(Vec::new(), false), (vec![5], true)] {
+            let runner = BackgroundDebugRunner::new(|| {});
+            runner
+                .submit(DebugRequest {
+                    doc_id: 43,
+                    file_path: source_path.clone(),
+                    breakpoints,
+                })
+                .unwrap();
+            let deadline = Instant::now() + Duration::from_secs(75);
+            let mut stop_sent = false;
+            let mut finished = false;
+            while Instant::now() < deadline && !finished {
+                if let Some(event) = runner.try_recv() {
+                    match event {
+                        DebuggerEvent::OutputChunk { text, .. }
+                            if !expect_pause && !stop_sent && text.contains("ready") =>
+                        {
+                            runner.command(DebugCommand::Stop).unwrap();
+                            stop_sent = true;
+                        }
+                        DebuggerEvent::Paused { line: 5, .. } if expect_pause => {
+                            assert!(!stop_sent);
+                            runner.command(DebugCommand::Stop).unwrap();
+                            stop_sent = true;
+                        }
+                        DebuggerEvent::Finished { result, .. } => {
+                            assert!(!result.unwrap().success);
+                            finished = true;
+                        }
+                        _ => {}
+                    }
+                } else {
+                    thread::sleep(POLL_INTERVAL);
+                }
+            }
+            assert!(stop_sent, "Stop command was not sent");
+            assert!(finished, "Stop did not end the native debug process");
+        }
+    }
+
+    #[test]
+    fn rust_debug_streams_output_across_pause_without_changing_source() {
+        assert_compiled_debug_streams_before_pause(
+            "rustc",
+            "debug_stream.rs",
+            "use std::io::Write;\nfn main() {\n    print!(\"before\\n\");\n    std::io::stdout().flush().unwrap();\n    println!(\"after\");\n}\n",
+            5,
+        );
+    }
+
+    #[test]
     fn python_runner_forces_utf8_output_when_interpreter_is_available() {
         #[cfg(target_os = "windows")]
         let python_available = Command::new("py")
@@ -1031,6 +2405,52 @@ mod tests {
 
         assert!(output.success);
         assert!(output.stdout.contains("Python успешно запущен"));
-        assert!(!output.stdout.contains('�'));
+        assert!(!output.stdout.contains('\u{fffd}'));
+    }
+}
+
+#[cfg(test)]
+mod audit_stream_regressions {
+    use super::*;
+    #[test]
+    fn decoder_handles_every_split_and_invalid_eof() {
+        let text = "Я🙂é\r\n";
+        for split in 0..=text.len() {
+            let mut decoder = Utf8Stream::default();
+            let mut actual = decoder.push(&text.as_bytes()[..split]);
+            actual.push_str(&decoder.push(&text.as_bytes()[split..]));
+            actual.push_str(&decoder.finish());
+            assert_eq!(actual, text);
+        }
+        let mut decoder = Utf8Stream::default();
+        assert!(decoder.push(&[0xd0]).is_empty());
+        assert_eq!(decoder.finish(), "\u{fffd}");
+        assert!(decoder.finish().is_empty());
+    }
+    #[test]
+    fn decoder_live_budget_is_finite_and_marked_once() {
+        let mut decoder = Utf8Stream::default();
+        let text = decoder.push(&vec![b'x'; CAPTURE_LIMIT + 1]);
+        assert_eq!(text.len(), CAPTURE_LIMIT + TRUNCATED.len());
+        assert!(text.ends_with(TRUNCATED));
+        assert!(decoder.push(b"discarded").is_empty());
+    }
+    #[test]
+    fn private_run_directory_cleans_up_and_is_private() {
+        let path;
+        {
+            let directory = private_run_directory().unwrap();
+            path = directory.path().to_owned();
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                assert_eq!(
+                    fs::metadata(&path).unwrap().permissions().mode() & 0o777,
+                    0o700
+                );
+            }
+            fs::write(path.join("artifact"), "temporary").unwrap();
+        }
+        assert!(!path.exists());
     }
 }

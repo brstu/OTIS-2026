@@ -1,4 +1,5 @@
-use crate::model::lexer::highlight_rust_to_style_string;
+use crate::model::lexer::{highlight_rust_to_style_string, highlight_with_profile};
+use crate::model::lexer_config::LexerProfile;
 use regex::{NoExpand, Regex, RegexBuilder};
 use std::{ffi::OsStr, path::Path};
 
@@ -194,6 +195,109 @@ pub fn extract_symbols(text: &str) -> Vec<CodeSymbol> {
             })
         })
         .collect()
+}
+
+/// Extracts profile-defined declarations. Existing profile metadata stores custom
+/// symbol/declaration keywords in `BlockRule::symbol`; matches inside comments and
+/// string literals are excluded using the profile lexer styles.
+pub fn extract_profile_symbols(text: &str, profile: &LexerProfile) -> Vec<CodeSymbol> {
+    let styles = highlight_with_profile(text, profile);
+    let mut keywords = profile
+        .symbol_keywords
+        .iter()
+        .map(String::as_str)
+        .chain(
+            profile
+                .block_rules
+                .iter()
+                .filter_map(|rule| rule.symbol.as_deref()),
+        )
+        .filter(|keyword| !keyword.is_empty())
+        .collect::<Vec<_>>();
+    keywords.sort_unstable_by_key(|keyword| std::cmp::Reverse(keyword.len()));
+    keywords.dedup();
+
+    let bytes = text.as_bytes();
+    let style_bytes = styles.as_bytes();
+    let mut symbols = Vec::new();
+    let mut cursor = 0usize;
+    while cursor < bytes.len() {
+        if matches!(style_bytes.get(cursor), Some(b'D' | b'F')) {
+            cursor += 1;
+            continue;
+        }
+        let Some(keyword) = keywords.iter().copied().find(|keyword| {
+            text.get(cursor..cursor + keyword.len())
+                .is_some_and(|found| {
+                    if profile.case_sensitive {
+                        found == *keyword
+                    } else {
+                        found.eq_ignore_ascii_case(keyword)
+                    }
+                })
+                && (cursor == 0 || !is_identifier_byte(bytes[cursor - 1]))
+                && (cursor + keyword.len() == bytes.len()
+                    || !is_identifier_byte(bytes[cursor + keyword.len()]))
+                && style_bytes
+                    .get(cursor..cursor + keyword.len())
+                    .is_some_and(|styles| styles.iter().all(|style| !matches!(*style, b'D' | b'F')))
+        }) else {
+            cursor += text[cursor..].chars().next().map_or(1, char::len_utf8);
+            continue;
+        };
+
+        let mut name_start = cursor + keyword.len();
+        while bytes
+            .get(name_start)
+            .is_some_and(|byte| byte.is_ascii_whitespace())
+        {
+            name_start += 1;
+        }
+        let mut name_end = name_start;
+        while bytes
+            .get(name_end)
+            .is_some_and(|byte| is_identifier_byte(*byte))
+        {
+            name_end += 1;
+        }
+        if name_end > name_start
+            && !matches!(style_bytes.get(name_start), Some(b'D' | b'F'))
+            && let Some(name) = text.get(name_start..name_end)
+        {
+            symbols.push(CodeSymbol {
+                name: name.to_string(),
+                kind: profile_symbol_kind(keyword),
+                line: byte_offset_to_line(text, name_start),
+                byte_pos: name_start,
+            });
+            cursor = name_end;
+        } else {
+            cursor += keyword.len();
+        }
+    }
+    symbols.sort_by_key(|symbol| symbol.byte_pos);
+    symbols.dedup_by(|a, b| a.byte_pos == b.byte_pos && a.name == b.name);
+    symbols
+}
+
+fn is_identifier_byte(byte: u8) -> bool {
+    byte.is_ascii_alphanumeric() || byte == b'_'
+}
+
+fn profile_symbol_kind(keyword: &str) -> SymbolKind {
+    match keyword.to_ascii_lowercase().as_str() {
+        "class" => SymbolKind::Class,
+        "struct" => SymbolKind::Struct,
+        "union" => SymbolKind::Union,
+        "enum" => SymbolKind::Enum,
+        "namespace" => SymbolKind::Namespace,
+        "trait" => SymbolKind::Trait,
+        "mod" | "module" => SymbolKind::Module,
+        "type" => SymbolKind::TypeAlias,
+        "const" | "constant" => SymbolKind::Constant,
+        "static" => SymbolKind::Static,
+        _ => SymbolKind::Function,
+    }
 }
 
 /// Извлекает классы, функции, методы и глобальные константы Python (`.py`),
@@ -490,55 +594,8 @@ fn parse_c_cpp_callable_header(
         return None;
     }
 
-    // Отсекаем метки доступа `public:` / `private:` / `protected:` в начале заголовка
-    let mut clean_start_offset = 0usize;
-    let mut work = before_paren;
-    loop {
-        let trimmed = work.trim_start();
-        let skipped_ws = work.len() - trimmed.len();
-        if let Some(rest) = trimmed
-            .strip_prefix("public:")
-            .or_else(|| trimmed.strip_prefix("private:"))
-            .or_else(|| trimmed.strip_prefix("protected:"))
-        {
-            clean_start_offset += skipped_ws + (trimmed.len() - rest.len());
-            work = rest;
-        } else {
-            break;
-        }
-    }
-
-    let bytes = work.as_bytes();
-    let mut name_end = bytes.len();
-    while name_end > 0 && bytes[name_end - 1].is_ascii_whitespace() {
-        name_end -= 1;
-    }
-    if name_end == 0 {
-        return None;
-    }
-
-    // Поддержка `operator==`, деструкторов `~Foo` и квалифицированных имён `Foo::bar`
-    let mut name_start = name_end;
-    while name_start > 0 {
-        let b = bytes[name_start - 1];
-        if b.is_ascii_alphanumeric() || matches!(b, b'_' | b':' | b'~') {
-            name_start -= 1;
-        } else {
-            break;
-        }
-    }
-    let candidate = &work[name_start..name_end];
-    if candidate.is_empty() || candidate.starts_with(':') {
-        return None;
-    }
-    let short_ident = candidate.rsplit("::").next().unwrap_or(candidate);
-    let bare_ident = short_ident.strip_prefix('~').unwrap_or(short_ident);
-    if bare_ident.is_empty()
-        || bare_ident.as_bytes()[0].is_ascii_digit()
-        || is_c_cpp_non_function_keyword(bare_ident)
-    {
-        return None;
-    }
+    let (clean_start_offset, work) = strip_cpp_access_labels(before_paren);
+    let (name_start, candidate, bare_ident) = extract_cpp_callable_name(work)?;
 
     let prefix = work[..name_start].trim();
     if require_return_type && prefix.is_empty() && enclosing_type.is_none_or(|t| bare_ident != t) {
@@ -546,12 +603,9 @@ fn parse_c_cpp_callable_header(
     }
 
     let is_method = candidate.contains("::") || enclosing_type.is_some();
-    let display_name = if !candidate.contains("::")
-        && let Some(owner) = enclosing_type
-    {
-        format!("{}::{}", owner, candidate)
-    } else {
-        candidate.to_string()
+    let display_name = match enclosing_type.filter(|_| !candidate.contains("::")) {
+        Some(owner) => format!("{}::{}", owner, candidate),
+        None => candidate.to_string(),
     };
 
     let abs_pos = header_byte_start + clean_start_offset + name_start;
@@ -565,6 +619,55 @@ fn parse_c_cpp_callable_header(
         line: byte_offset_to_line(full_sanitized, abs_pos),
         byte_pos: abs_pos,
     })
+}
+
+fn strip_cpp_access_labels(before_paren: &str) -> (usize, &str) {
+    let mut clean_start_offset = 0usize;
+    let mut work = before_paren;
+    loop {
+        let trimmed = work.trim_start();
+        let skipped_ws = work.len() - trimmed.len();
+        let Some(rest) = trimmed
+            .strip_prefix("public:")
+            .or_else(|| trimmed.strip_prefix("private:"))
+            .or_else(|| trimmed.strip_prefix("protected:"))
+        else {
+            break;
+        };
+        clean_start_offset += skipped_ws + (trimmed.len() - rest.len());
+        work = rest;
+    }
+    (clean_start_offset, work)
+}
+
+fn extract_cpp_callable_name(work: &str) -> Option<(usize, &str, &str)> {
+    let trimmed_end = work.trim_end_matches(|ch: char| ch.is_ascii_whitespace());
+    if trimmed_end.is_empty() {
+        return None;
+    }
+    let bytes = trimmed_end.as_bytes();
+    let mut name_start = bytes.len();
+    while name_start > 0 {
+        let b = bytes[name_start - 1];
+        if b.is_ascii_alphanumeric() || matches!(b, b'_' | b':' | b'~') {
+            name_start -= 1;
+        } else {
+            break;
+        }
+    }
+    let candidate = &trimmed_end[name_start..];
+    if candidate.is_empty() || candidate.starts_with(':') {
+        return None;
+    }
+    let short_ident = candidate.rsplit("::").next().unwrap_or(candidate);
+    let bare_ident = short_ident.strip_prefix('~').unwrap_or(short_ident);
+    if bare_ident.is_empty()
+        || bare_ident.as_bytes()[0].is_ascii_digit()
+        || is_c_cpp_non_function_keyword(bare_ident)
+    {
+        return None;
+    }
+    Some((name_start, candidate, bare_ident))
 }
 
 fn find_matching_param_open_paren(header: &str) -> Option<usize> {
@@ -871,6 +974,9 @@ pub fn find_all_matches(text: &str, query: &SearchQuery) -> Result<Vec<SearchMat
     let mut preview = None;
     let mut matches = Vec::new();
     for found in regex.find_iter(text) {
+        if matches.len() >= 50_000 {
+            return Err("Найдено более 50 000 совпадений. Уточните запрос, чтобы ограничить память и размер списка.".into());
+        }
         while found.start() > line_start + line_text.len() {
             line_start += line_text.len() + 1;
             line_text = lines.next().unwrap_or_default();
@@ -977,6 +1083,34 @@ fn search_line_preview(line: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn extracts_profile_declarations_outside_comments_and_strings() {
+        use crate::model::lexer_config::LexerProfile;
+
+        let mut profile = LexerProfile {
+            id: "sample".into(),
+            symbol_keywords: vec!["function".into()],
+            ..LexerProfile::default()
+        };
+        profile
+            .strings
+            .push(crate::model::lexer_config::LexicalRule {
+                token: "\"".into(),
+                escape: Some("\\".into()),
+                category: crate::model::lexer::TokenCategory::StringLiteral,
+                ..Default::default()
+            });
+        profile.line_comments.push("//".into());
+        let source = "// function hidden_comment()\nlet text = \"function hidden_string()\";\nfunction run() {}\n";
+
+        let symbols = extract_profile_symbols(source, &profile);
+        assert_eq!(symbols.len(), 1);
+        assert_eq!(symbols[0].name, "run");
+        assert_eq!(symbols[0].kind, SymbolKind::Function);
+        assert_eq!(symbols[0].line, 3);
+        assert_eq!(symbols[0].byte_pos, source.find("run").unwrap());
+    }
 
     #[test]
     fn extracts_rust_symbols_but_ignores_comments_and_strings() {
@@ -1135,13 +1269,39 @@ mod ui;
     }
 
     #[test]
-    fn case_insensitive_plain_search_works() {
-        let query = SearchQuery {
-            pattern: "rust".to_string(),
+    fn plain_search_respects_case_for_latin_and_cyrillic() {
+        for (pattern, text) in [("rust", "Rust RUST rust"), ("мир", "Мир МИР мир")] {
+            let sensitive = SearchQuery {
+                pattern: pattern.to_string(),
+                use_regex: false,
+                case_sensitive: true,
+            };
+            let insensitive = SearchQuery {
+                case_sensitive: false,
+                ..sensitive.clone()
+            };
+
+            assert_eq!(find_all_matches(text, &sensitive).unwrap().len(), 1);
+            assert_eq!(find_all_matches(text, &insensitive).unwrap().len(), 3);
+        }
+    }
+
+    #[test]
+    fn case_insensitive_replace_all_replaces_latin_and_cyrillic() {
+        let latin = SearchQuery {
+            pattern: "rust".into(),
             use_regex: false,
             case_sensitive: false,
         };
-        assert_eq!(find_all_matches("Rust RUST rust", &query).unwrap().len(), 3);
+        let (result, count) = replace_all("Rust RUST rust", &latin, "lang").unwrap();
+        assert_eq!((result.as_str(), count), ("lang lang lang", 3));
+
+        let cyrillic = SearchQuery {
+            pattern: "мир".into(),
+            ..latin
+        };
+        let (result, count) = replace_all("Мир МИР мир", &cyrillic, "world").unwrap();
+        assert_eq!((result.as_str(), count), ("world world world", 3));
     }
 
     #[test]
