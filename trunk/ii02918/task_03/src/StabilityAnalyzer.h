@@ -1,6 +1,6 @@
 #pragma once
 
-class StabilityAnalyzer {
+class StabilityCheck {
 public:
     static bool isStableStateDelay(double a1, double a2) {
         return (std::abs(a1) + std::abs(a2)) < 1.0;

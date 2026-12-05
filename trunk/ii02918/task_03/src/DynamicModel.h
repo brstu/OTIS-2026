@@ -1,15 +1,15 @@
 #pragma once
 #include <string>
 
-class DynamicModel
-{
+
+class ControlModel {
 public:
-    virtual ~DynamicModel() = default;
+    virtual ~ControlModel() = default;
 
-    virtual double advance(double input) = 0;
+    virtual double calculate(double input) = 0;
     virtual void reset() = 0;
-    virtual std::string describe() const = 0;
+    virtual std::string getInfo() const = 0;
 
-    virtual bool verifyStability() const { return true; }
-    virtual std::string getWarningMessage() const { return {}; }
+    virtual bool checkStability() const { return true; }
+    virtual std::string getWarning() const { return ""; }
 };

@@ -4,39 +4,30 @@
 #include <cmath>
 #include <sstream>
 
-class QuadraticDecayODE : public DynamicModel
-{
-    static constexpr double INITIAL_Y = 1.0;
-
-    double p1;
-    double p2;
-    double gain;
-    double delta;
-    double cur_y = INITIAL_Y;
+class QuadraticPlant : public ControlModel {
+private:
+    double p1, p2, gain, dt;
+    double state = 1.0;
 
 public:
-    QuadraticDecayODE(double a1, double a2, double b, double dt)
-        : p1(a1), p2(a2), gain(b), delta(dt) {
+    QuadraticPlant(double a1, double a2, double b, double step)
+        : p1(a1), p2(a2), gain(b), dt(step) {}
+
+    double calculate(double input) override {
+        double deriv = -p1 * state - p2 * state * state + gain * input;
+        state = state + dt * deriv;
+        return state;
     }
 
-    double advance(double input) override
-    {
-        double deriv = -p1 * cur_y - p2 * cur_y * cur_y + gain * input;
-        cur_y = cur_y + delta * deriv;
-        return cur_y;
-    }
+    void reset() override { state = 1.0; }
 
-    void reset() override { cur_y = INITIAL_Y; }
-
-    std::string describe() const override
-    {
+    std::string getInfo() const override {
         std::ostringstream out;
-        out << "Model 3.8 (Quadratic Decay ODE, dt=" << delta << ")";
+        out << "Quadratic Plant (dt=" << dt << ")";
         return out.str();
     }
 
-    bool verifyStability() const override
-    {
-        return StabilityAnalyzer::isStableEuler(p1, p2, delta, INITIAL_Y);
+    bool checkStability() const override {
+        return StabilityCheck::isStableEuler(p1, p2, dt, 1.0);
     }
 };

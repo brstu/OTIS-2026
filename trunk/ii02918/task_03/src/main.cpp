@@ -5,15 +5,15 @@
 #include <fstream>
 #include <string>
 #include <cstdlib>
-#include <limits> // Для std::numeric_limits
-#include <windows.h> // Для SetConsoleOutputCP
+#include <limits>
+#include <windows.h>
 
 #include "Simulation.h"
 #include "StateDelayModel.h"
 #include "SaturationModel.h"
 #include "QuadraticDecayODE.h"
 
-// --- Функции безопасного ввода ---
+// Функции безопасного ввода
 int readInt(const std::string& prompt) {
     int value;
     while (true) {
@@ -41,8 +41,6 @@ double readDouble(const std::string& prompt) {
 }
 
 int main() {
-// Точка входа для ЛР3: ПИД-регулятор
-    // Включаем поддержку русского языка в консоли Windows
 #ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8);
     SetConsoleCP(CP_UTF8);
@@ -60,10 +58,10 @@ int main() {
     std::cout << "  [3] Модель 3.8 (Квадратичное затухание)\n";
     int plant_choice = readInt("Ваш выбор (1-3): ");
 
-    std::unique_ptr<DynamicModel> plant;
-    if (plant_choice == 1) plant = std::make_unique<StateDelayModel>(0.4, 0.3, 1.0, 1);
-    else if (plant_choice == 2) plant = std::make_unique<SaturationModel>(0.5, 1.0, -10.0, 10.0);
-    else if (plant_choice == 3) plant = std::make_unique<QuadraticDecayODE>(0.5, 0.1, 1.0, 0.1);
+    std::unique_ptr<ControlModel> plant;
+    if (plant_choice == 1) plant = std::make_unique<DelayPlant>(0.4, 0.3, 1.0, 1);
+    else if (plant_choice == 2) plant = std::make_unique<SatPlant>(0.5, 1.0, -10.0, 10.0);
+    else if (plant_choice == 3) plant = std::make_unique<QuadraticPlant>(0.5, 0.1, 1.0, 0.1);
     else {
         std::cerr << "Неверный выбор модели! Завершение.\n";
         return 1;

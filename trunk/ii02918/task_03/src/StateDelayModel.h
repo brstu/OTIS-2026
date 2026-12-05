@@ -5,48 +5,38 @@
 #include <cmath>
 #include <sstream>
 
-class StateDelayModel : public DynamicModel
-{
-    double f1;
-    double f2;
-    double g;
-    int delay;
-    std::vector<double> hist;
+class DelayPlant : public ControlModel {
+private:
+    double coef1, coef2, gain;
+    int delay_steps;
+    std::vector<double> history;
 
 public:
-    StateDelayModel(double a1, double a2, double b, int k)
-        : f1(a1), f2(a2), g(b), delay(k)
-    {
+    DelayPlant(double c1, double c2, double g, int d)
+        : coef1(c1), coef2(c2), gain(g), delay_steps(d) {
         reset();
     }
 
-    double advance(double input) override
-    {
-        double y_old = hist.front();
-        double y_now = hist.back();
-
-        double y_next = f1 * y_now + f2 * y_old + g * input;
-
-        hist.erase(hist.begin());
-        hist.push_back(y_next);
-
-        return y_next;
+    double calculate(double input) override {
+        double y_delayed = history.front();
+        double y_current = history.back();
+        double next_y = coef1 * y_current + coef2 * y_delayed + gain * input;
+        history.erase(history.begin());
+        history.push_back(next_y);
+        return next_y;
     }
 
-    void reset() override
-    {
-        hist.assign(delay + 1, 0.0);
+    void reset() override {
+        history.assign(delay_steps + 1, 0.0);
     }
 
-    std::string describe() const override
-    {
+    std::string getInfo() const override {
         std::ostringstream out;
-        out << "Model 1.5 (State Delay, k=" << delay << ")";
+        out << "Delay Plant (k=" << delay_steps << ")";
         return out.str();
     }
 
-    bool verifyStability() const override
-    {
-        return StabilityAnalyzer::isStableStateDelay(f1, f2);
-    }
+    bool checkStability() const override {
+    return StabilityCheck::isStableStateDelay(coef1, coef2);
+}
 };
