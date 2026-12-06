@@ -59,25 +59,28 @@ fn verify_choice_pixels(cfg: &EditorStyleConfig, choice: &mut Choice) {
     let pixels = image.to_rgb_data();
     let width = image.data_w() as usize;
     let height = image.data_h() as usize;
-    let reference = &pixels[(height / 2 * width + width - 45) * 3..][..3];
-    // Test the outside edges and the former raised arrow rectangle. Text and
-    // the arrow glyph stay inside these lines and are intentionally excluded.
+    // The skin capsule is intentionally inset inside the widget, so the outer
+    // ring carries the widget background while the body is the skin surface.
+    // A native 3-D bevel would make that ring non-uniform.
+    let border_reference = &pixels[(height / 2 * width + width - 2) * 3..][..3];
     for (x, y) in (0..width)
         .flat_map(|x| [(x, 0), (x, height - 1)])
         .chain((0..height).flat_map(|y| [(0, y), (width - 1, y)]))
     {
         assert_eq!(
             &pixels[(y * width + x) * 3..][..3],
-            reference,
+            border_reference,
             "Choice border at ({x},{y}) in {:?}/{:?}",
             cfg.matching_preset(),
             cfg.ui_skin
         );
     }
+    // The former raised arrow rectangle must not add a separate top band;
+    // compare it with the body at the same columns, below the glyph.
     for x in [width - 22, width - 21, width - 20] {
         assert_eq!(
             &pixels[(3 * width + x) * 3..][..3],
-            reference,
+            &pixels[(height / 2 * width + x) * 3..][..3],
             "Choice arrow bevel in {:?}/{:?}",
             cfg.matching_preset(),
             cfg.ui_skin

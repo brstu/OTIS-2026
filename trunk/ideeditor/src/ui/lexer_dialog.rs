@@ -147,11 +147,11 @@ impl LexerDialog {
 
         let mut actions = Flex::default().with_type(FlexType::Row);
         actions.set_pad(6);
-        let mut import_button = Button::default().with_label("Импорт JSON/XML...");
-        let mut export_button = Button::default().with_label("Экспорт JSON...");
-        let mut add_button = Button::default().with_label("Новый профиль");
-        let mut delete_button = Button::default().with_label("Удалить профиль");
-        let mut save_button = Button::default().with_label("Сохранить реестр");
+        let import_button = Button::default().with_label("Импорт JSON/XML...");
+        let export_button = Button::default().with_label("Экспорт JSON...");
+        let add_button = Button::default().with_label("Новый профиль");
+        let delete_button = Button::default().with_label("Удалить профиль");
+        let save_button = Button::default().with_label("Сохранить реестр");
         actions.end();
         content.fixed(&actions, 40);
 
@@ -209,263 +209,21 @@ impl LexerDialog {
         dialog.apply_theme(style_config);
         dialog.rebuild_profile_choice();
 
-        let choice_config = Rc::clone(&dialog.config);
-        let choice_selected = Rc::clone(&dialog.selected);
-        let mut choice_buffer = dialog.buffer.clone();
-        let mut choice_status = dialog.status.clone();
-        let mut choice_widget = dialog.profile_choice.clone();
-        let mut choice_delete = delete_button.clone();
-        dialog.profile_choice.set_callback(move |choice| {
-            let Ok(next) = usize::try_from(choice.value()) else {
-                return;
-            };
-            if choice_config.borrow().profiles.get(next).is_none() {
-                choice_widget.set_value(choice_selected.get() as i32);
-                choice_status.set_label("Недопустимый пункт списка профилей.");
-                return;
-            }
-            let previous = choice_selected.get();
-            if next == previous {
-                return;
-            }
-            if let Err(error) = commit_profile(&choice_config, previous, &choice_buffer) {
-                choice_widget.set_value(previous as i32);
-                choice_status.set_label(&error);
-                return;
-            }
-            rebuild_choice(&mut choice_widget, &choice_config.borrow());
-            choice_widget.set_value(next as i32);
-            choice_selected.set(next);
-            let selected_name = choice_config.borrow().profiles[next].name.clone();
-            if choice_config.borrow().is_builtin_profile(&selected_name) {
-                choice_delete.deactivate();
-            } else {
-                choice_delete.activate();
-            }
-            let json = choice_config.borrow().profiles[next]
-                .to_json()
-                .unwrap_or_else(|error| format!("// Не удалось сериализовать профиль: {error}"));
-            choice_buffer.set_text(&json);
-            choice_status.set_label("Профиль загружен. Изменения сохраняются при переключении.");
-        });
-
-        let delete_config = Rc::clone(&dialog.config);
-        let delete_selected = Rc::clone(&dialog.selected);
-        let mut delete_buffer = dialog.buffer.clone();
-        let mut delete_choice = dialog.profile_choice.clone();
-        let mut delete_status = dialog.status.clone();
-        let mut delete_control = delete_button.clone();
-        delete_button.set_callback(move |_| {
-            let index = delete_selected.get();
-            let Some(name) = delete_config
-                .borrow()
-                .profiles
-                .get(index)
-                .map(|profile| profile.name.clone())
-            else {
-                delete_status.set_label("Выбранный профиль отсутствует в реестре.");
-                return;
-            };
-            if delete_config.borrow().is_builtin_profile(&name) {
-                delete_status.set_label("Встроенный профиль нельзя удалить.");
-                delete_control.deactivate();
-                return;
-            }
-            let confirmation = format!(
-                "Удалить пользовательский профиль «{name}»?\nИзменение вступит в силу после сохранения реестра."
-            );
-            if !confirm_delete(&confirmation) {
-                return;
-            }
-            if let Err(error) = commit_profile(&delete_config, index, &delete_buffer) {
-                delete_status.set_label(&error);
-                return;
-            }
-            let mut config = delete_config.borrow_mut();
-            let committed_name = config.profiles[index].name.clone();
-            if let Err(error) = config.remove_user_profile(&committed_name) {
-                delete_status.set_label(&error);
-                return;
-            }
-            let next = index.min(config.profiles.len().saturating_sub(1));
-            let next_profile = config.profiles.get(next).cloned();
-            rebuild_choice(&mut delete_choice, &config);
-            delete_selected.set(next);
-            if let Some(profile) = next_profile {
-                delete_choice.set_value(next as i32);
-                delete_buffer.set_text(&profile.to_json().unwrap_or_default());
-                if config.is_builtin_profile(&profile.name) {
-                    delete_control.deactivate();
-                } else {
-                    delete_control.activate();
-                }
-            } else {
-                delete_choice.set_value(-1);
-                delete_buffer.set_text("");
-                delete_control.deactivate();
-            }
-            delete_status.set_label(&format!(
-                "Профиль «{committed_name}» удалён. Реестр не сохранён на диск."
-            ));
-        });
-
-        let import_config = Rc::clone(&dialog.config);
-        let import_selected = Rc::clone(&dialog.selected);
-        let mut import_buffer = dialog.buffer.clone();
-        let mut import_choice = dialog.profile_choice.clone();
-        let mut import_status = dialog.status.clone();
-        let mut import_delete = delete_button.clone();
-        import_button.set_callback(move |_| {
-            if let Err(error) =
-                commit_profile(&import_config, import_selected.get(), &import_buffer)
-            {
-                import_status.set_label(&error);
-                return;
-            }
-            rebuild_choice(&mut import_choice, &import_config.borrow());
-            import_choice.set_value(import_selected.get() as i32);
-            sync_delete_control(
-                &mut import_delete,
-                &import_config.borrow(),
-                import_selected.get(),
-            );
-            match choose_file(
-                FileDialogType::BrowseFile,
-                "Импорт профиля лексера",
-                "JSON или Notepad++ XML\t*.{json,xml}\nВсе файлы\t*",
-            ) {
-                Ok(Some(path)) => match import_profile_file(&import_config, &path) {
-                    Ok(index) => {
-                        rebuild_choice(&mut import_choice, &import_config.borrow());
-                        import_selected.set(index);
-                        import_choice.set_value(index as i32);
-                        sync_delete_control(&mut import_delete, &import_config.borrow(), index);
-                        let json = import_config.borrow().profiles[index]
-                            .to_json()
-                            .unwrap_or_default();
-                        import_buffer.set_text(&json);
-                        import_status.set_label(&format!(
-                            "Импортирован профиль: {}",
-                            import_config.borrow().profiles[index].name
-                        ));
-                    }
-                    Err(error) => import_status.set_label(&error),
-                },
-                Ok(None) => {}
-                Err(error) => import_status.set_label(&error),
-            }
-        });
-
-        let export_config = Rc::clone(&dialog.config);
-        let export_selected = Rc::clone(&dialog.selected);
-        let export_buffer = dialog.buffer.clone();
-        let mut export_status = dialog.status.clone();
-        let mut export_choice = dialog.profile_choice.clone();
-        let mut export_delete = delete_button.clone();
-        export_button.set_callback(move |_| {
-            if let Err(error) =
-                commit_profile(&export_config, export_selected.get(), &export_buffer)
-            {
-                export_status.set_label(&error);
-                return;
-            }
-            rebuild_choice(&mut export_choice, &export_config.borrow());
-            export_choice.set_value(export_selected.get() as i32);
-            sync_delete_control(
-                &mut export_delete,
-                &export_config.borrow(),
-                export_selected.get(),
-            );
-            let Some(profile) = export_config
-                .borrow()
-                .profiles
-                .get(export_selected.get())
-                .cloned()
-            else {
-                export_status.set_label("Нет профиля для экспорта.");
-                return;
-            };
-            match choose_file(
-                FileDialogType::BrowseSaveFile,
-                "Экспорт JSON профиля",
-                "JSON\t*.json",
-            ) {
-                Ok(Some(mut path)) => {
-                    if path.extension().is_none() {
-                        path.set_extension("json");
-                    }
-                    match profile.to_json().and_then(|json| {
-                        std::fs::write(&path, json).map_err(|error| {
-                            format!("Не удалось записать {}: {error}", path.display())
-                        })
-                    }) {
-                        Ok(()) => export_status
-                            .set_label(&format!("Профиль экспортирован: {}", path.display())),
-                        Err(error) => export_status.set_label(&error),
-                    }
-                }
-                Ok(None) => {}
-                Err(error) => export_status.set_label(&error),
-            }
-        });
-
-        let add_config = Rc::clone(&dialog.config);
-        let add_selected = Rc::clone(&dialog.selected);
-        let mut add_buffer = dialog.buffer.clone();
-        let mut add_choice = dialog.profile_choice.clone();
-        let mut add_status = dialog.status.clone();
-        let mut add_delete = delete_button.clone();
-        let mut add_name = dialog.new_name.clone();
-        add_button.set_callback(move |_| {
-            let index = match create_profile(
-                &add_config,
-                add_selected.get(),
-                &add_buffer,
-                &add_name.value(),
-            ) {
-                Ok(index) => index,
-                Err(error) => {
-                    add_status.set_label(&error);
-                    return;
-                }
-            };
-            add_name.set_value(&suggest_profile_name(&add_config.borrow()));
-            rebuild_choice(&mut add_choice, &add_config.borrow());
-            add_selected.set(index);
-            add_choice.set_value(index as i32);
-            sync_delete_control(&mut add_delete, &add_config.borrow(), index);
-            add_buffer.set_text(
-                &add_config.borrow().profiles[index]
-                    .to_json()
-                    .unwrap_or_default(),
-            );
-            add_status.set_label("Новый пустой профиль создан.");
-        });
-
-        let save_config = Rc::clone(&dialog.config);
-        let save_selected = Rc::clone(&dialog.selected);
-        let save_buffer = dialog.buffer.clone();
-        let mut save_status = dialog.status.clone();
-        let mut save_choice = dialog.profile_choice.clone();
-        let mut save_delete = delete_button.clone();
-        save_button.set_callback(move |_| {
-            if let Err(error) = commit_profile(&save_config, save_selected.get(), &save_buffer) {
-                save_status.set_label(&error);
-                return;
-            }
-            rebuild_choice(&mut save_choice, &save_config.borrow());
-            save_choice.set_value(save_selected.get() as i32);
-            sync_delete_control(&mut save_delete, &save_config.borrow(), save_selected.get());
-            let path = &registry_path;
-            match save_config.borrow().save_to_file(path) {
-                Ok(()) => {
-                    save_status.set_label(&format!("Сохранено: {}", path.display()));
-                    sender.send(AppMsg::LexerConfigApplied(save_config.borrow().clone()));
-                }
-                Err(error) => save_status.set_label(&error),
-            }
-        });
-
+        let bindings = LexerDialogBindings {
+            config: Rc::clone(&dialog.config),
+            selected: Rc::clone(&dialog.selected),
+            buffer: dialog.buffer.clone(),
+            status: dialog.status.clone(),
+            choice: dialog.profile_choice.clone(),
+            import_button: import_button.clone(),
+            export_button: export_button.clone(),
+            add_button: add_button.clone(),
+            delete_button: delete_button.clone(),
+            save_button: save_button.clone(),
+            new_name: dialog.new_name.clone(),
+            registry_path,
+        };
+        bindings.bind_all(sender);
         dialog
     }
 
@@ -617,6 +375,301 @@ impl LexerDialog {
             if let Some(button) = self.buttons.get_mut(3) {
                 button.deactivate();
             }
+        }
+    }
+}
+
+#[derive(Clone)]
+struct LexerDialogBindings {
+    config: Rc<RefCell<LexerConfig>>,
+    selected: Rc<Cell<usize>>,
+    buffer: TextBuffer,
+    status: Frame,
+    choice: Choice,
+    import_button: Button,
+    export_button: Button,
+    add_button: Button,
+    delete_button: Button,
+    save_button: Button,
+    new_name: Input,
+    registry_path: PathBuf,
+}
+
+impl LexerDialogBindings {
+    fn bind_all(&self, sender: app::Sender<AppMsg>) {
+        self.bind_profile_selection();
+        self.bind_delete_action();
+        self.bind_import_action();
+        self.bind_export_action();
+        self.bind_create_action();
+        self.bind_save_action(sender);
+    }
+
+    fn bind_profile_selection(&self) {
+        let mut bindings = self.clone();
+        self.choice
+            .clone()
+            .set_callback(move |choice| bindings.handle_profile_selection(choice));
+    }
+
+    fn handle_profile_selection(&mut self, choice: &mut Choice) {
+        let Ok(next) = usize::try_from(choice.value()) else {
+            return;
+        };
+        if self.config.borrow().profiles.get(next).is_none() {
+            choice.set_value(self.selected.get() as i32);
+            self.status.set_label("Недопустимый пункт списка профилей.");
+            return;
+        }
+        let previous = self.selected.get();
+        if next == previous {
+            return;
+        }
+        if let Err(error) = commit_profile(&self.config, previous, &self.buffer) {
+            choice.set_value(previous as i32);
+            self.status.set_label(&error);
+            return;
+        }
+        rebuild_choice(choice, &self.config.borrow());
+        choice.set_value(next as i32);
+        self.selected.set(next);
+        let selected_name = self.config.borrow().profiles[next].name.clone();
+        if self.config.borrow().is_builtin_profile(&selected_name) {
+            self.delete_button.deactivate();
+        } else {
+            self.delete_button.activate();
+        }
+        let json = self.config.borrow().profiles[next]
+            .to_json()
+            .unwrap_or_else(|error| format!("// Не удалось сериализовать профиль: {error}"));
+        self.buffer.set_text(&json);
+        self.status
+            .set_label("Профиль загружен. Изменения сохраняются при переключении.");
+    }
+
+    fn bind_delete_action(&self) {
+        let mut bindings = self.clone();
+        self.delete_button
+            .clone()
+            .set_callback(move |_| bindings.handle_delete_action());
+    }
+
+    fn handle_delete_action(&mut self) {
+        let index = self.selected.get();
+        let Some(name) = self
+            .config
+            .borrow()
+            .profiles
+            .get(index)
+            .map(|profile| profile.name.clone())
+        else {
+            self.status
+                .set_label("Выбранный профиль отсутствует в реестре.");
+            return;
+        };
+        if self.config.borrow().is_builtin_profile(&name) {
+            self.status.set_label("Встроенный профиль нельзя удалить.");
+            self.delete_button.deactivate();
+            return;
+        }
+        let confirmation = format!(
+            "Удалить пользовательский профиль «{name}»?\nИзменение вступит в силу после сохранения реестра."
+        );
+        if !confirm_delete(&confirmation) {
+            return;
+        }
+        if let Err(error) = commit_profile(&self.config, index, &self.buffer) {
+            self.status.set_label(&error);
+            return;
+        }
+        let mut config = self.config.borrow_mut();
+        let committed_name = config.profiles[index].name.clone();
+        if let Err(error) = config.remove_user_profile(&committed_name) {
+            drop(config);
+            self.status.set_label(&error);
+            return;
+        }
+        let next = index.min(config.profiles.len().saturating_sub(1));
+        let next_profile = config.profiles.get(next).cloned();
+        rebuild_choice(&mut self.choice, &config);
+        self.selected.set(next);
+        if let Some(profile) = next_profile {
+            self.choice.set_value(next as i32);
+            self.buffer.set_text(&profile.to_json().unwrap_or_default());
+            if config.is_builtin_profile(&profile.name) {
+                self.delete_button.deactivate();
+            } else {
+                self.delete_button.activate();
+            }
+        } else {
+            self.choice.set_value(-1);
+            self.buffer.set_text("");
+            self.delete_button.deactivate();
+        }
+        drop(config);
+        self.status.set_label(&format!(
+            "Профиль «{committed_name}» удалён. Реестр не сохранён на диск."
+        ));
+    }
+
+    fn bind_import_action(&self) {
+        let mut bindings = self.clone();
+        self.import_button
+            .clone()
+            .set_callback(move |_| bindings.handle_import_action());
+    }
+
+    fn handle_import_action(&mut self) {
+        if let Err(error) = commit_profile(&self.config, self.selected.get(), &self.buffer) {
+            self.status.set_label(&error);
+            return;
+        }
+        rebuild_choice(&mut self.choice, &self.config.borrow());
+        self.choice.set_value(self.selected.get() as i32);
+        sync_delete_control(
+            &mut self.delete_button,
+            &self.config.borrow(),
+            self.selected.get(),
+        );
+        match choose_file(
+            FileDialogType::BrowseFile,
+            "Импорт профиля лексера",
+            "JSON или Notepad++ XML\t*.{json,xml}\nВсе файлы\t*",
+        ) {
+            Ok(Some(path)) => match import_profile_file(&self.config, &path) {
+                Ok(index) => {
+                    rebuild_choice(&mut self.choice, &self.config.borrow());
+                    self.selected.set(index);
+                    self.choice.set_value(index as i32);
+                    sync_delete_control(&mut self.delete_button, &self.config.borrow(), index);
+                    let json = self.config.borrow().profiles[index]
+                        .to_json()
+                        .unwrap_or_default();
+                    self.buffer.set_text(&json);
+                    let imported = self.config.borrow().profiles[index].name.clone();
+                    self.status
+                        .set_label(&format!("Импортирован профиль: {imported}"));
+                }
+                Err(error) => self.status.set_label(&error),
+            },
+            Ok(None) => {}
+            Err(error) => self.status.set_label(&error),
+        }
+    }
+
+    fn bind_export_action(&self) {
+        let mut bindings = self.clone();
+        self.export_button
+            .clone()
+            .set_callback(move |_| bindings.handle_export_action());
+    }
+
+    fn handle_export_action(&mut self) {
+        if let Err(error) = commit_profile(&self.config, self.selected.get(), &self.buffer) {
+            self.status.set_label(&error);
+            return;
+        }
+        rebuild_choice(&mut self.choice, &self.config.borrow());
+        self.choice.set_value(self.selected.get() as i32);
+        sync_delete_control(
+            &mut self.delete_button,
+            &self.config.borrow(),
+            self.selected.get(),
+        );
+        let Some(profile) = self
+            .config
+            .borrow()
+            .profiles
+            .get(self.selected.get())
+            .cloned()
+        else {
+            self.status.set_label("Нет профиля для экспорта.");
+            return;
+        };
+        match choose_file(
+            FileDialogType::BrowseSaveFile,
+            "Экспорт JSON профиля",
+            "JSON\t*.json",
+        ) {
+            Ok(Some(mut path)) => {
+                if path.extension().is_none() {
+                    path.set_extension("json");
+                }
+                match profile.to_json().and_then(|json| {
+                    std::fs::write(&path, json)
+                        .map_err(|error| format!("Не удалось записать {}: {error}", path.display()))
+                }) {
+                    Ok(()) => self
+                        .status
+                        .set_label(&format!("Профиль экспортирован: {}", path.display())),
+                    Err(error) => self.status.set_label(&error),
+                }
+            }
+            Ok(None) => {}
+            Err(error) => self.status.set_label(&error),
+        }
+    }
+
+    fn bind_create_action(&self) {
+        let mut bindings = self.clone();
+        self.add_button
+            .clone()
+            .set_callback(move |_| bindings.handle_create_action());
+    }
+
+    fn handle_create_action(&mut self) {
+        let index = match create_profile(
+            &self.config,
+            self.selected.get(),
+            &self.buffer,
+            &self.new_name.value(),
+        ) {
+            Ok(index) => index,
+            Err(error) => {
+                self.status.set_label(&error);
+                return;
+            }
+        };
+        self.new_name
+            .set_value(&suggest_profile_name(&self.config.borrow()));
+        rebuild_choice(&mut self.choice, &self.config.borrow());
+        self.selected.set(index);
+        self.choice.set_value(index as i32);
+        sync_delete_control(&mut self.delete_button, &self.config.borrow(), index);
+        self.buffer.set_text(
+            &self.config.borrow().profiles[index]
+                .to_json()
+                .unwrap_or_default(),
+        );
+        self.status.set_label("Новый пустой профиль создан.");
+    }
+
+    fn bind_save_action(&self, sender: app::Sender<AppMsg>) {
+        let mut bindings = self.clone();
+        self.save_button
+            .clone()
+            .set_callback(move |_| bindings.handle_save_action(&sender));
+    }
+
+    fn handle_save_action(&mut self, sender: &app::Sender<AppMsg>) {
+        if let Err(error) = commit_profile(&self.config, self.selected.get(), &self.buffer) {
+            self.status.set_label(&error);
+            return;
+        }
+        rebuild_choice(&mut self.choice, &self.config.borrow());
+        self.choice.set_value(self.selected.get() as i32);
+        sync_delete_control(
+            &mut self.delete_button,
+            &self.config.borrow(),
+            self.selected.get(),
+        );
+        match self.config.borrow().save_to_file(&self.registry_path) {
+            Ok(()) => {
+                self.status
+                    .set_label(&format!("Сохранено: {}", self.registry_path.display()));
+                sender.send(AppMsg::LexerConfigApplied(self.config.borrow().clone()));
+            }
+            Err(error) => self.status.set_label(&error),
         }
     }
 }

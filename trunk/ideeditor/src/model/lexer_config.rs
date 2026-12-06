@@ -353,7 +353,7 @@ impl LexerConfig {
         if let Some(name) = override_name {
             return self.get(name).cloned().map(Arc::new);
         }
-        let extension = path.extension().and_then(|value| value.to_str());
+        let extension = path.extension().and_then(std::ffi::OsStr::to_str);
         let profile = self.profiles.iter().find(|profile| {
             extension.is_some_and(|extension| {
                 profile
@@ -573,7 +573,7 @@ fn create_temp_sibling(path: &Path) -> Result<(std::path::PathBuf, File), String
         .unwrap_or_else(|| Path::new("."));
     let file_name = path
         .file_name()
-        .and_then(|name| name.to_str())
+        .and_then(std::ffi::OsStr::to_str)
         .unwrap_or("lexer-config");
     for _ in 0..32 {
         let id = TEMP_COUNTER.fetch_add(1, Ordering::Relaxed);
