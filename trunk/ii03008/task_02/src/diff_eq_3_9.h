@@ -2,6 +2,7 @@
 
 #include "model.h"
 
+// Дифференциальное уравнение для лабораторной работы №2.
 class DiffEq3_9 : public Model {
 public:
     DiffEq3_9(double b, double dt);
