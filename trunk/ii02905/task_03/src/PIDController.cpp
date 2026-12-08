@@ -9,19 +9,15 @@ PIDController::PIDController(double kp_, double ki_, double kd_,
     : kp(kp_),
       ki(ki_),
       kd(kd_),
-      integral(0.0),
-      previousError(0.0),
       outputMin(outputMin_),
-      outputMax(outputMax_)
-{
+      outputMax(outputMax_) {
     if (outputMin >= outputMax_)
         throw std::invalid_argument("Invalid output limits");
 }
 
 double PIDController::calculate(double setpoint,
                                 double currentValue,
-                                double dt)
-{
+                                double dt) {
     if (dt <= 0.0)
         throw std::invalid_argument("Time step must be positive");
 
@@ -40,13 +36,11 @@ double PIDController::calculate(double setpoint,
     return std::clamp(output, outputMin, outputMax);
 }
 
-void PIDController::reset()
-{
+void PIDController::reset() {
     integral = 0.0;
     previousError = 0.0;
 }
 
-double PIDController::getIntegral() const
-{
+double PIDController::getIntegral() const {
     return integral;
 }
