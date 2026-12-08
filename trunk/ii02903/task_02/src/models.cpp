@@ -1,10 +1,16 @@
 #include "models.h"
-
+#include <sstream>
 #include <cmath>
 
 #include "signals.h"
 #include "stability.h"
-
+namespace {
+std::string num(double v) {
+std::ostringstream oss;
+oss << v;
+return oss.str();
+}
+}
 bool Model::isStable(std::string& info) const {
     info.clear();
     return true;
