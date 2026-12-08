@@ -4,28 +4,23 @@
 #include <fstream>
 #include <iomanip>
 #include <locale>
-#include <stdexcept>
 
 void CSVWriter::save(
     const std::string& filename,
-    const std::vector<SimulationResult>& results)
-{
+    const std::vector<SimulationResult>& results
+) {
     std::ofstream file(filename);
 
-    if (!file.is_open())
-    {
-        throw std::runtime_error("Cannot create CSV file");
+    if (!file.is_open()) {
+        throw CsvWriteException("Cannot create CSV file: " + filename);
     }
 
-    // Используем точку в качестве десятичного разделителя.
     file.imbue(std::locale::classic());
 
     file << "Step,Time,Setpoint,Output,Error,Control\n";
-
     file << std::fixed << std::setprecision(6);
 
-    for (const SimulationResult& result : results)
-    {
+    for (const SimulationResult& result : results) {
         file << result.step << ','
              << result.time << ','
              << result.setpoint << ','
@@ -34,5 +29,7 @@ void CSVWriter::save(
              << result.control << '\n';
     }
 
-    file.close();
+    if (!file) {
+        throw CsvWriteException("Error while writing CSV file: " + filename);
+    }
 }
