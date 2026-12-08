@@ -1,0 +1,48 @@
+\doxysection{Simulation.\+h}
+\hypertarget{_simulation_8h_source}{}\label{_simulation_8h_source}\index{src/Simulation.h@{src/Simulation.h}}
+\doxymbox{\hyperlink{_simulation_8h}{См. документацию.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ }
+\DoxyCodeLine{00002\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{00003\ }
+\DoxyCodeLine{00004\ \textcolor{preprocessor}{\#include\ <memory>}}
+\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00006\ }
+\DoxyCodeLine{00007\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{_model_8h}{Model.h}}"{}}}
+\DoxyCodeLine{00008\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{_p_i_d_controller_8h}{PIDController.h}}"{}}}
+\DoxyCodeLine{00009\ }
+\DoxyCodeLine{00014\ }
+\DoxyCodeLine{00019\ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{struct_simulation_result}{SimulationResult}}}
+\DoxyCodeLine{00020\ \{}
+\DoxyCodeLine{00021\ \ \ \ \ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{struct_simulation_result_a2be0561b96cf9711bb85a032936e5415}{step}};}
+\DoxyCodeLine{00022\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{struct_simulation_result_a24eaa374bd6d3ed225fd70f7187545a8}{time}};}
+\DoxyCodeLine{00023\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{struct_simulation_result_afbdb18c2b8e7324123699c415b32fbfe}{setpoint}};}
+\DoxyCodeLine{00024\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{struct_simulation_result_ac6e8c879b7787b050bade2e95fe3ce18}{output}};}
+\DoxyCodeLine{00025\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{struct_simulation_result_aaf81b4a7279a2405084a48b7cc84f0f1}{error}};}
+\DoxyCodeLine{00026\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{struct_simulation_result_ad882a890fc521df70770f458628c2fd3}{control}};}
+\DoxyCodeLine{00027\ \};}
+\DoxyCodeLine{00028\ }
+\DoxyCodeLine{00033\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_simulation_a0743162a0c783e773333d8a2243049ad}{Simulation}}}
+\DoxyCodeLine{00034\ \{}
+\DoxyCodeLine{00035\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00036\ \ \ \ \ std::unique\_ptr<Model>\ model;}
+\DoxyCodeLine{00037\ \ \ \ \ \doxymbox{\hyperlink{class_p_i_d_controller}{PIDController}}\ controller;}
+\DoxyCodeLine{00038\ \ \ \ \ \textcolor{keywordtype}{double}\ dt;}
+\DoxyCodeLine{00039\ }
+\DoxyCodeLine{00040\ \ \ \ \ std::vector<SimulationResult>\ results;}
+\DoxyCodeLine{00041\ }
+\DoxyCodeLine{00042\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00043\ \ \ \ \ \doxymbox{\hyperlink{class_simulation_a0743162a0c783e773333d8a2243049ad}{Simulation}}(std::unique\_ptr<Model>\ model,}
+\DoxyCodeLine{00044\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_p_i_d_controller}{PIDController}}\ controller,}
+\DoxyCodeLine{00045\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ dt);}
+\DoxyCodeLine{00046\ }
+\DoxyCodeLine{00047\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_simulation_a3cd3caf3d31caef07cd88d890ba3bc65}{runFixedSteps}}(\textcolor{keywordtype}{double}\ setpoint,\ \textcolor{keywordtype}{int}\ steps);}
+\DoxyCodeLine{00048\ }
+\DoxyCodeLine{00049\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_simulation_a586b61104528b9f5216aa28e79bca7ad}{runUntilError}}(\textcolor{keywordtype}{double}\ setpoint,}
+\DoxyCodeLine{00050\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ epsilon,}
+\DoxyCodeLine{00051\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ maxSteps);}
+\DoxyCodeLine{00052\ }
+\DoxyCodeLine{00053\ \ \ \ \ \textcolor{keyword}{const}\ std::vector<SimulationResult>\&\ \doxymbox{\hyperlink{class_simulation_aa5f01d7b1c3525d1e65795f694893944}{getResults}}()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00054\ \};}
+
+\end{DoxyCode}
