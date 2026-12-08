@@ -2,15 +2,7 @@
 #include<sstream>
 #include <cmath>
 #include <string>
-#include <sstream>
 
-namespace {
-std:: string num(double v) {
-std::ostringstream oss;
-oss << v;
-return oss.str();
-}
-}
 namespace sig {
 
 inline std::string format_number(double value) {
