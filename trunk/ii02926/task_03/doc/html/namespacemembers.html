@@ -1,0 +1,211 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.17.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>ii02926 task_03: PID controller: Члены пространств имен</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="codefolding.js"></script>
+<script type="text/javascript" src="clipboard.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<script type="text/javascript" src="cookie.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<script type="text/x-mathjax-config">
+MathJax.Hub.Config({
+  extensions: ["tex2jax.js"],
+  jax: ["input/TeX","output/HTML-CSS"],
+});
+</script>
+<script type="text/javascript" async="async" src="https://cdn.jsdelivr.net/npm/mathjax@2/MathJax.js"></script>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default';
+mermaid.initialize({ startOnLoad: true, theme: theme });
+</script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr id="projectrow">
+  <td id="projectalign">
+   <div id="projectname">ii02926 task_03: PID controller<span id="projectnumber">&#160;1.0</span>
+   </div>
+   <div id="projectbrief">Дискретный ПИД-регулятор для объектов ЛР №1 (вариант 7)</div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Создано системой Doxygen 1.17.0 -->
+<script type="text/javascript">
+let searchBox = new SearchBox("searchBox", "search/",'.html');
+</script>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', codefold.init);
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', () => {
+  initMenu('',true);
+  init_search();
+});
+</script>
+<div id="main-nav-mobile">
+<div class="sm sm-dox"><input id="main-menu-state" type="checkbox"/>
+<label class="main-menu-btn" for="main-menu-state">
+<span class="main-menu-btn-icon"></span> Toggle main menu visibility</label>
+<span id="searchBoxPos1" style="position:absolute;right:8px;top:8px;height:36px;"></span>
+</div>
+</div><!-- main-nav-mobile -->
+<div id="main-nav">
+  <ul class="sm sm-dox" id="main-menu">
+    <li id="searchBoxPos2" style="float:right">
+        <div id="MSearchBox" class="MSearchBoxInactive">
+        <span class="left">
+          <span id="MSearchSelect" class="search-icon" onmouseover="return searchBox.OnSearchSelectShow()" onmouseout="return searchBox.OnSearchSelectHide()"><span class="search-icon-dropdown"></span></span>
+          <input type="text" id="MSearchField" value="" placeholder="Поиск" accesskey="S"
+               onfocus="searchBox.OnSearchFieldFocus(true)" 
+               onblur="searchBox.OnSearchFieldFocus(false)" 
+               onkeyup="searchBox.OnSearchFieldChange(event)"/>
+          </span><span class="right">
+            <a id="MSearchClose" href="javascript:searchBox.CloseResultsWindow()"><div id="MSearchCloseImg" class="close-icon"></div></a>
+          </span>
+        </div>
+    </li>
+  </ul>
+</div><!-- main-nav -->
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded',() => { initNavTree('namespacemembers.html','',''); });
+</script>
+<div id="container">
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Загрузка...</div>
+<div class="SRStatus" id="Searching">Поиск...</div>
+<div class="SRStatus" id="NoMatches">Не найдено</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="contents">
+<div class="textblock">Полный список членов простанств имен.</div>
+
+<h3 class="doxsection"><a id="index_c" name="index_c"></a>- c -</h3><ul>
+<li>Class&#160;:&#160;<a class="el" href="namespacestability.html#a082d669d7b594e83b534c4c2e362e0fd">stability</a></li>
+<li>classifyEuler()&#160;:&#160;<a class="el" href="namespacestability.html#a6685964998a29c05a5925faa4a0068fb">stability</a></li>
+<li>classifyFirstOrder()&#160;:&#160;<a class="el" href="namespacestability.html#ae2c1cae02dc0550debdb4f5a00665c47">stability</a></li>
+<li>classifyRoot()&#160;:&#160;<a class="el" href="namespacestability.html#a5496682d49087c38f4809c79a2962ec3">stability</a></li>
+<li>confirmStability()&#160;:&#160;<a class="el" href="namespaceanonymous__namespace_02_plant_menu_8cpp_03.html#a808163c109dcddf273e22f0aa36e66ec">anonymous_namespace{PlantMenu.cpp}</a></li>
+</ul>
+
+
+<h3 class="doxsection"><a id="index_d" name="index_d"></a>- d -</h3><ul>
+<li>DEFAULT_A&#160;:&#160;<a class="el" href="namespaceanonymous__namespace_02_application_8cpp_03.html#a156fd517d1f0527e7b27a0de1faa3735">anonymous_namespace{Application.cpp}</a></li>
+<li>DEFAULT_A_DECAY&#160;:&#160;<a class="el" href="namespaceanonymous__namespace_02_application_8cpp_03.html#a8479919a3c806b64f80b8f60795054ce">anonymous_namespace{Application.cpp}</a></li>
+<li>DEFAULT_A_NONLINEAR&#160;:&#160;<a class="el" href="namespaceanonymous__namespace_02_application_8cpp_03.html#ac417c142612b98cd8c74ffe60d42bfd6">anonymous_namespace{Application.cpp}</a></li>
+<li>DEFAULT_B&#160;:&#160;<a class="el" href="namespaceanonymous__namespace_02_application_8cpp_03.html#a3ba17039ca43d03a24c9b633c9aed0b7">anonymous_namespace{Application.cpp}</a></li>
+<li>DEFAULT_B1&#160;:&#160;<a class="el" href="namespaceanonymous__namespace_02_application_8cpp_03.html#a415e76205315737e283830597f5079b6">anonymous_namespace{Application.cpp}</a></li>
+<li>DEFAULT_B2&#160;:&#160;<a class="el" href="namespaceanonymous__namespace_02_application_8cpp_03.html#a52214c6f89375d4b361a5421e1dbfa81">anonymous_namespace{Application.cpp}</a></li>
+<li>DEFAULT_B3&#160;:&#160;<a class="el" href="namespaceanonymous__namespace_02_application_8cpp_03.html#a216ee9338070b5cd406f10745bf935cb">anonymous_namespace{Application.cpp}</a></li>
+<li>DEFAULT_DT&#160;:&#160;<a class="el" href="namespaceanonymous__namespace_02_application_8cpp_03.html#a5de11868f5da2e190667806d99cf52c9">anonymous_namespace{Application.cpp}</a></li>
+<li>DEFAULT_N&#160;:&#160;<a class="el" href="namespaceanonymous__namespace_02_application_8cpp_03.html#a4d4b7d39412465c6ee8e0410dd2c3ebe">anonymous_namespace{Application.cpp}</a></li>
+</ul>
+
+
+<h3 class="doxsection"><a id="index_e" name="index_e"></a>- e -</h3><ul>
+<li>eulerRoot()&#160;:&#160;<a class="el" href="namespacestability.html#a8fb797edd87b1095f9d2d2e666648da7">stability</a></li>
+<li>eulerWarning()&#160;:&#160;<a class="el" href="namespacestability.html#a2edb0bf4437dbf3e9bb2f681d8f82eb0">stability</a></li>
+</ul>
+
+
+<h3 class="doxsection"><a id="index_f" name="index_f"></a>- f -</h3><ul>
+<li>firstOrderRoot()&#160;:&#160;<a class="el" href="namespacestability.html#a3633599327719803d8a4486a29ce2428">stability</a></li>
+<li>firstOrderWarning()&#160;:&#160;<a class="el" href="namespacestability.html#aeeef807b0e0a26f051bd875341760a22">stability</a></li>
+</ul>
+
+
+<h3 class="doxsection"><a id="index_i" name="index_i"></a>- i -</h3><ul>
+<li>isStable()&#160;:&#160;<a class="el" href="namespacestability.html#a0d60a6e264e6cfef70db887f8e9e12c5">stability</a></li>
+</ul>
+
+
+<h3 class="doxsection"><a id="index_k" name="index_k"></a>- k -</h3><ul>
+<li>kBoundaryEps&#160;:&#160;<a class="el" href="namespacestability.html#a508260025c3c5b64022425d8920adca5">stability</a></li>
+<li>kCsvPath&#160;:&#160;<a class="el" href="namespaceanonymous__namespace_02main_8cpp_03.html#a369da31218a6dc739e87ecc821b0899d">anonymous_namespace{main.cpp}</a></li>
+<li>kCsvPrecision&#160;:&#160;<a class="el" href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html#a46c425b990c7c3d34dd08b27b36dda50">anonymous_namespace{ClosedLoop.cpp}</a></li>
+<li>kMaxSteps&#160;:&#160;<a class="el" href="namespaceanonymous__namespace_02_plant_menu_8cpp_03.html#a47e86b86ce5326787b09dc75646079c9">anonymous_namespace{PlantMenu.cpp}</a></li>
+<li>kModel31DefaultDt&#160;:&#160;<a class="el" href="namespaceanonymous__namespace_02_plant_menu_8cpp_03.html#a709c87ee11001608bd113f0d614ad939">anonymous_namespace{PlantMenu.cpp}</a></li>
+<li>kModel31InitialY&#160;:&#160;<a class="el" href="namespaceanonymous__namespace_02_plant_menu_8cpp_03.html#a147feabf460d0d83167928d95f4d2e55">anonymous_namespace{PlantMenu.cpp}</a></li>
+<li>kReserveLimit&#160;:&#160;<a class="el" href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html#a812208a67ae60ec536f2c8925e57ea94">anonymous_namespace{ClosedLoop.cpp}</a></li>
+<li>kTableIndexWidth&#160;:&#160;<a class="el" href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html#aaf6fd2d65c06114f78544df6c9f7b3de">anonymous_namespace{ClosedLoop.cpp}</a></li>
+<li>kTablePrecision&#160;:&#160;<a class="el" href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html#a2127f385426df0fdc075767ea0032be5">anonymous_namespace{ClosedLoop.cpp}</a></li>
+<li>kTableValueWidth&#160;:&#160;<a class="el" href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html#a6b1458ed84c5faddc08bc341728227fd">anonymous_namespace{ClosedLoop.cpp}</a></li>
+</ul>
+
+
+<h3 class="doxsection"><a id="index_p" name="index_p"></a>- p -</h3><ul>
+<li>parseDouble()&#160;:&#160;<a class="el" href="namespaceanonymous__namespace_02_console_input_8cpp_03.html#ab71e8921338aa0fcbe4447dc358b4204">anonymous_namespace{ConsoleInput.cpp}</a></li>
+<li>parseInt()&#160;:&#160;<a class="el" href="namespaceanonymous__namespace_02_console_input_8cpp_03.html#a077668240c7b93cb007b89639da57b7b">anonymous_namespace{ConsoleInput.cpp}</a></li>
+</ul>
+
+
+<h3 class="doxsection"><a id="index_r" name="index_r"></a>- r -</h3><ul>
+<li>readLine()&#160;:&#160;<a class="el" href="namespaceanonymous__namespace_02_console_input_8cpp_03.html#a46826ec70a68da39d099b578e8f9dffe">anonymous_namespace{ConsoleInput.cpp}</a></li>
+<li>readPositive()&#160;:&#160;<a class="el" href="namespaceanonymous__namespace_02_plant_menu_8cpp_03.html#ad2a9a697b746e03fb9964dfaccfecb2b">anonymous_namespace{PlantMenu.cpp}</a></li>
+</ul>
+
+
+<h3 class="doxsection"><a id="index_t" name="index_t"></a>- t -</h3><ul>
+<li>TABLE_PRECISION&#160;:&#160;<a class="el" href="namespaceanonymous__namespace_02_report_8cpp_03.html#ac0c03fc005e2608e47ef7fe43c48e533">anonymous_namespace{Report.cpp}</a></li>
+</ul>
+
+
+<h3 class="doxsection"><a id="index_v" name="index_v"></a>- v -</h3><ul>
+<li>validate()&#160;:&#160;<a class="el" href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html#a4eb1b1f365118f0f5089464219875a22">anonymous_namespace{ClosedLoop.cpp}</a></li>
+</ul>
+</div><!-- contents -->
+</div><!-- doc-content -->
+</div><!-- container -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="footer">Создано системой <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.17.0 </li>
+  </ul>
+</div>
+</body>
+</html>

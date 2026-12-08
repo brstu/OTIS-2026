@@ -1,0 +1,300 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.17.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>ii02926 task_03: PID controller: Исходный файл ClosedLoop.cpp</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="codefolding.js"></script>
+<script type="text/javascript" src="clipboard.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<script type="text/javascript" src="cookie.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default';
+mermaid.initialize({ startOnLoad: true, theme: theme });
+</script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr id="projectrow">
+  <td id="projectalign">
+   <div id="projectname">ii02926 task_03: PID controller<span id="projectnumber">&#160;1.0</span>
+   </div>
+   <div id="projectbrief">Дискретный ПИД-регулятор для объектов ЛР №1 (вариант 7)</div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Создано системой Doxygen 1.17.0 -->
+<script type="text/javascript">
+let searchBox = new SearchBox("searchBox", "search/",'.html');
+</script>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', codefold.init);
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', () => {
+  initMenu('',true);
+  init_search();
+});
+</script>
+<div id="main-nav-mobile">
+<div class="sm sm-dox"><input id="main-menu-state" type="checkbox"/>
+<label class="main-menu-btn" for="main-menu-state">
+<span class="main-menu-btn-icon"></span> Toggle main menu visibility</label>
+<span id="searchBoxPos1" style="position:absolute;right:8px;top:8px;height:36px;"></span>
+</div>
+</div><!-- main-nav-mobile -->
+<div id="main-nav">
+  <ul class="sm sm-dox" id="main-menu">
+    <li id="searchBoxPos2" style="float:right">
+        <div id="MSearchBox" class="MSearchBoxInactive">
+        <span class="left">
+          <span id="MSearchSelect" class="search-icon" onmouseover="return searchBox.OnSearchSelectShow()" onmouseout="return searchBox.OnSearchSelectHide()"><span class="search-icon-dropdown"></span></span>
+          <input type="text" id="MSearchField" value="" placeholder="Поиск" accesskey="S"
+               onfocus="searchBox.OnSearchFieldFocus(true)" 
+               onblur="searchBox.OnSearchFieldFocus(false)" 
+               onkeyup="searchBox.OnSearchFieldChange(event)"/>
+          </span><span class="right">
+            <a id="MSearchClose" href="javascript:searchBox.CloseResultsWindow()"><div id="MSearchCloseImg" class="close-icon"></div></a>
+          </span>
+        </div>
+    </li>
+  </ul>
+</div><!-- main-nav -->
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded',() => { initNavTree('_closed_loop_8cpp_source.html','',''); });
+</script>
+<div id="container">
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Загрузка...</div>
+<div class="SRStatus" id="Searching">Поиск...</div>
+<div class="SRStatus" id="NoMatches">Не найдено</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="header">
+  <div class="headertitle"><div class="title">ClosedLoop.cpp</div></div>
+</div><!--header-->
+<div class="contents">
+<a href="_closed_loop_8cpp.html">См. документацию.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#include &quot;<a class="code" href="_closed_loop_8h.html">ClosedLoop.h</a>&quot;</span></div>
+<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span> </div>
+<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="preprocessor">#include &lt;algorithm&gt;</span></div>
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="preprocessor">#include &lt;cmath&gt;</span></div>
+<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="preprocessor">#include &lt;cstddef&gt;</span></div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="preprocessor">#include &lt;fstream&gt;</span></div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="preprocessor">#include &lt;iomanip&gt;</span></div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="preprocessor">#include &lt;ios&gt;</span></div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="preprocessor">#include &lt;ostream&gt;</span></div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="preprocessor">#include &lt;sstream&gt;</span></div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="preprocessor">#include &lt;stdexcept&gt;</span></div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span> </div>
+<div class="foldopen" id="foldopen00017" data-start="{" data-end="}">
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno"><a class="line" href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html">   17</a></span><span class="keyword">namespace </span>{</div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span> </div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno"><a class="line" href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html#aaf6fd2d65c06114f78544df6c9f7b3de">   19</a></span><span class="keyword">constexpr</span> <span class="keywordtype">int</span> <a class="code hl_variable" href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html#aaf6fd2d65c06114f78544df6c9f7b3de">kTableIndexWidth</a> = 5;     </div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno"><a class="line" href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html#a6b1458ed84c5faddc08bc341728227fd">   20</a></span><span class="keyword">constexpr</span> <span class="keywordtype">int</span> <a class="code hl_variable" href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html#a6b1458ed84c5faddc08bc341728227fd">kTableValueWidth</a> = 12;    </div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno"><a class="line" href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html#a2127f385426df0fdc075767ea0032be5">   21</a></span><span class="keyword">constexpr</span> <span class="keywordtype">int</span> <a class="code hl_variable" href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html#a2127f385426df0fdc075767ea0032be5">kTablePrecision</a> = 4;      </div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno"><a class="line" href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html#a46c425b990c7c3d34dd08b27b36dda50">   22</a></span><span class="keyword">constexpr</span> <span class="keywordtype">int</span> <a class="code hl_variable" href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html#a46c425b990c7c3d34dd08b27b36dda50">kCsvPrecision</a> = 6;        </div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno"><a class="line" href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html#a812208a67ae60ec536f2c8925e57ea94">   23</a></span><span class="keyword">constexpr</span> std::size_t <a class="code hl_variable" href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html#a812208a67ae60ec536f2c8925e57ea94">kReserveLimit</a> = 4096;  </div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span></div>
+<div class="foldopen" id="foldopen00026" data-start="{" data-end="}">
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno"><a class="line" href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html#a4eb1b1f365118f0f5089464219875a22">   26</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html#a4eb1b1f365118f0f5089464219875a22">validate</a>(<span class="keyword">const</span> <a class="code hl_struct" href="struct_sim_params.html">SimParams</a>&amp; p) {</div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>    <span class="keywordflow">if</span> (!std::isfinite(p.<a class="code hl_variable" href="struct_sim_params.html#a66d4949a14924cb48c3e34f4aee4c660">setpoint</a>) || !std::isfinite(p.<a class="code hl_variable" href="struct_sim_params.html#a479b851118081f11630d1e203c8e8522">initialOutput</a>)) {</div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>        <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;runClosedLoop: setpoint and initialOutput must be finite&quot;</span>);</div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>    }</div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>    <span class="keywordflow">if</span> (p.<a class="code hl_variable" href="struct_sim_params.html#afbbd0beb7ecbf37942fbfec9b1abdb21">mode</a> == <a class="code hl_enumvalue" href="_closed_loop_8h.html#a625c4eced5cd956404990e73f3950258a14dea9c73b8771143699cd59f2f7b4bc">SimMode::FixedSteps</a>) {</div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>        <span class="keywordflow">if</span> (p.<a class="code hl_variable" href="struct_sim_params.html#a20abf0f82dc6184c9373b433480c42dc">steps</a> &lt; 1) {</div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>            <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;runClosedLoop: steps must be &gt;= 1&quot;</span>);</div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>        }</div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>    } <span class="keywordflow">else</span> {</div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>        <span class="keywordflow">if</span> (!(p.<a class="code hl_variable" href="struct_sim_params.html#a3edd39db0a8cb41fd7a479789b2dd89b">eps</a> &gt; 0.0) || !std::isfinite(p.<a class="code hl_variable" href="struct_sim_params.html#a3edd39db0a8cb41fd7a479789b2dd89b">eps</a>)) {</div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>            <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;runClosedLoop: eps must be positive and finite&quot;</span>);</div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>        }</div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>        <span class="keywordflow">if</span> (p.<a class="code hl_variable" href="struct_sim_params.html#abe602bb85483dc8ebbe165202969ecb8">maxSteps</a> &lt; 1) {</div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>            <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;runClosedLoop: maxSteps must be &gt;= 1&quot;</span>);</div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>        }</div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>    }</div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>}</div>
+</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span> </div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>}  <span class="comment">// namespace</span></div>
+</div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span> </div>
+<div class="foldopen" id="foldopen00046" data-start="{" data-end="}">
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno"><a class="line" href="_closed_loop_8cpp.html#aac8f4c06ec82ac9d8c8c4d04c1152e40">   46</a></span><a class="code hl_struct" href="struct_sim_result.html">SimResult</a> <a class="code hl_function" href="_closed_loop_8cpp.html#aac8f4c06ec82ac9d8c8c4d04c1152e40">runClosedLoop</a>(<a class="code hl_class" href="class_model.html">Model</a>&amp; plant, <a class="code hl_class" href="class_pid_controller.html">PidController</a>&amp; pid, <span class="keyword">const</span> <a class="code hl_struct" href="struct_sim_params.html">SimParams</a>&amp; params) {</div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>    <a class="code hl_function" href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html#a4eb1b1f365118f0f5089464219875a22">validate</a>(params);</div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span> </div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>    plant.<a class="code hl_function" href="class_model.html#a6e2f20f21dccde450c3eb1b8eef3126b">reset</a>();</div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>    pid.<a class="code hl_function" href="class_pid_controller.html#a346fd3b2b88680781f8559e83aae9a7c">reset</a>();</div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span> </div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>    <span class="keyword">const</span> <span class="keywordtype">bool</span> untilSettled = (params.<a class="code hl_variable" href="struct_sim_params.html#afbbd0beb7ecbf37942fbfec9b1abdb21">mode</a> == <a class="code hl_enumvalue" href="_closed_loop_8h.html#a625c4eced5cd956404990e73f3950258af72c8d82921b238fdc90036aa9b4bf4d">SimMode::UntilSettled</a>);</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>    <span class="keyword">const</span> <span class="keywordtype">int</span> limit = untilSettled ? params.<a class="code hl_variable" href="struct_sim_params.html#abe602bb85483dc8ebbe165202969ecb8">maxSteps</a> : params.<a class="code hl_variable" href="struct_sim_params.html#a20abf0f82dc6184c9373b433480c42dc">steps</a>;</div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span> </div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>    <a class="code hl_struct" href="struct_sim_result.html">SimResult</a> result;</div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>    result.<a class="code hl_variable" href="struct_sim_result.html#a999b012245289832663b217ca7296f58">rows</a>.reserve(std::min(<span class="keyword">static_cast&lt;</span>std::size_t<span class="keyword">&gt;</span>(limit), <a class="code hl_variable" href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html#a812208a67ae60ec536f2c8925e57ea94">kReserveLimit</a>));</div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span> </div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>    <span class="keywordtype">double</span> y = params.<a class="code hl_variable" href="struct_sim_params.html#a479b851118081f11630d1e203c8e8522">initialOutput</a>;</div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> t = 0; t &lt; limit; ++t) {</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> e = params.<a class="code hl_variable" href="struct_sim_params.html#a66d4949a14924cb48c3e34f4aee4c660">setpoint</a> - y;</div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> u = pid.<a class="code hl_function" href="class_pid_controller.html#a7161f9b05c74224fe39436e2ecb9d27d">step</a>(params.<a class="code hl_variable" href="struct_sim_params.html#a66d4949a14924cb48c3e34f4aee4c660">setpoint</a>, y);</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>        y = plant.<a class="code hl_function" href="class_model.html#a21f5ef7c992495f0b52e52ccb1de3a52">next</a>(u);</div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>        result.<a class="code hl_variable" href="struct_sim_result.html#a999b012245289832663b217ca7296f58">rows</a>.push_back(<a class="code hl_struct" href="struct_sim_row.html">SimRow</a>{t, params.<a class="code hl_variable" href="struct_sim_params.html#a66d4949a14924cb48c3e34f4aee4c660">setpoint</a>, e, u, y});</div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span> </div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>        <span class="keywordflow">if</span> (!std::isfinite(y)) {</div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>            result.<a class="code hl_variable" href="struct_sim_result.html#a8aa5534be41e8c722b869251de0c9601">diverged</a> = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>            <span class="keywordflow">break</span>;</div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>        }</div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>        <span class="keywordflow">if</span> (untilSettled &amp;&amp; std::fabs(e) &lt; params.<a class="code hl_variable" href="struct_sim_params.html#a3edd39db0a8cb41fd7a479789b2dd89b">eps</a>) {</div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>            result.<a class="code hl_variable" href="struct_sim_result.html#a0043db0bc4d26a16930db3379d5a8a68">reached</a> = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>            <span class="keywordflow">break</span>;</div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>        }</div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>    }</div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>    <span class="keywordflow">return</span> result;</div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>}</div>
+</div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span> </div>
+<div class="foldopen" id="foldopen00077" data-start="{" data-end="}">
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno"><a class="line" href="_closed_loop_8cpp.html#a94b52f49dc4f14f2bdacca3594fa1f66">   77</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="_closed_loop_8cpp.html#a94b52f49dc4f14f2bdacca3594fa1f66">printTable</a>(std::ostream&amp; out, <span class="keyword">const</span> std::vector&lt;SimRow&gt;&amp; rows) {</div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>    <span class="keyword">const</span> std::ios_base::fmtflags savedFlags = out.flags();</div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>    <span class="keyword">const</span> std::streamsize savedPrecision = out.precision();</div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span> </div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>    out &lt;&lt; std::setw(<a class="code hl_variable" href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html#aaf6fd2d65c06114f78544df6c9f7b3de">kTableIndexWidth</a>) &lt;&lt; <span class="stringliteral">&quot;t&quot;</span></div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>        &lt;&lt; std::setw(<a class="code hl_variable" href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html#a6b1458ed84c5faddc08bc341728227fd">kTableValueWidth</a>) &lt;&lt; <span class="stringliteral">&quot;w&quot;</span></div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>        &lt;&lt; std::setw(<a class="code hl_variable" href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html#a6b1458ed84c5faddc08bc341728227fd">kTableValueWidth</a>) &lt;&lt; <span class="stringliteral">&quot;e(t)&quot;</span></div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>        &lt;&lt; std::setw(<a class="code hl_variable" href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html#a6b1458ed84c5faddc08bc341728227fd">kTableValueWidth</a>) &lt;&lt; <span class="stringliteral">&quot;u(t)&quot;</span></div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>        &lt;&lt; std::setw(<a class="code hl_variable" href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html#a6b1458ed84c5faddc08bc341728227fd">kTableValueWidth</a>) &lt;&lt; <span class="stringliteral">&quot;y(t)&quot;</span> &lt;&lt; <span class="charliteral">&#39;\n&#39;</span>;</div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>    out &lt;&lt; std::string(<a class="code hl_variable" href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html#aaf6fd2d65c06114f78544df6c9f7b3de">kTableIndexWidth</a> + 4 * <a class="code hl_variable" href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html#a6b1458ed84c5faddc08bc341728227fd">kTableValueWidth</a>, <span class="charliteral">&#39;-&#39;</span>) &lt;&lt; <span class="charliteral">&#39;\n&#39;</span>;</div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span> </div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>    out &lt;&lt; std::fixed &lt;&lt; std::setprecision(<a class="code hl_variable" href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html#a2127f385426df0fdc075767ea0032be5">kTablePrecision</a>);</div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <a class="code hl_struct" href="struct_sim_row.html">SimRow</a>&amp; r : rows) {</div>
+<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>        out &lt;&lt; std::setw(<a class="code hl_variable" href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html#aaf6fd2d65c06114f78544df6c9f7b3de">kTableIndexWidth</a>) &lt;&lt; r.t</div>
+<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>            &lt;&lt; std::setw(<a class="code hl_variable" href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html#a6b1458ed84c5faddc08bc341728227fd">kTableValueWidth</a>) &lt;&lt; r.w</div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>            &lt;&lt; std::setw(<a class="code hl_variable" href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html#a6b1458ed84c5faddc08bc341728227fd">kTableValueWidth</a>) &lt;&lt; r.e</div>
+<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>            &lt;&lt; std::setw(<a class="code hl_variable" href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html#a6b1458ed84c5faddc08bc341728227fd">kTableValueWidth</a>) &lt;&lt; r.u</div>
+<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>            &lt;&lt; std::setw(<a class="code hl_variable" href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html#a6b1458ed84c5faddc08bc341728227fd">kTableValueWidth</a>) &lt;&lt; r.y &lt;&lt; <span class="charliteral">&#39;\n&#39;</span>;</div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>    }</div>
+<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span> </div>
+<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>    out.flags(savedFlags);</div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>    out.precision(savedPrecision);</div>
+<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>}</div>
+</div>
+<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span> </div>
+<div class="foldopen" id="foldopen00101" data-start="{" data-end="}">
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno"><a class="line" href="_closed_loop_8cpp.html#af1dae5ea292feb1ff02c8dd7e99ce460">  101</a></span><span class="keywordtype">bool</span> <a class="code hl_function" href="_closed_loop_8cpp.html#af1dae5ea292feb1ff02c8dd7e99ce460">saveCsv</a>(<span class="keyword">const</span> std::string&amp; path, <span class="keyword">const</span> std::vector&lt;SimRow&gt;&amp; rows) {</div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>    std::ofstream file(path);</div>
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>    <span class="keywordflow">if</span> (!file.is_open()) {</div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>    }</div>
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>    file &lt;&lt; <span class="stringliteral">&quot;t;w;e;u;y\n&quot;</span>;</div>
+<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>    file &lt;&lt; std::fixed &lt;&lt; std::setprecision(<a class="code hl_variable" href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html#a46c425b990c7c3d34dd08b27b36dda50">kCsvPrecision</a>);</div>
+<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <a class="code hl_struct" href="struct_sim_row.html">SimRow</a>&amp; r : rows) {</div>
+<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>        file &lt;&lt; r.t &lt;&lt; <span class="charliteral">&#39;;&#39;</span> &lt;&lt; r.w &lt;&lt; <span class="charliteral">&#39;;&#39;</span> &lt;&lt; r.e &lt;&lt; <span class="charliteral">&#39;;&#39;</span> &lt;&lt; r.u &lt;&lt; <span class="charliteral">&#39;;&#39;</span> &lt;&lt; r.y &lt;&lt; <span class="charliteral">&#39;\n&#39;</span>;</div>
+<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>    }</div>
+<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>    file.flush(); file.close();</div>
+<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>    <span class="keywordflow">return</span> file.good();</div>
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>}</div>
+</div>
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span> </div>
+<div class="foldopen" id="foldopen00115" data-start="{" data-end="}">
+<div class="line"><a id="l00115" name="l00115"></a><span class="lineno"><a class="line" href="_closed_loop_8cpp.html#a4762ee749e705e339222f80131dbad7f">  115</a></span>std::string <a class="code hl_function" href="_closed_loop_8cpp.html#a4762ee749e705e339222f80131dbad7f">describeResult</a>(<span class="keyword">const</span> <a class="code hl_struct" href="struct_sim_params.html">SimParams</a>&amp; params, <span class="keyword">const</span> <a class="code hl_struct" href="struct_sim_result.html">SimResult</a>&amp; result) {</div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>    std::ostringstream text;</div>
+<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>    <span class="keywordflow">if</span> (result.<a class="code hl_variable" href="struct_sim_result.html#a8aa5534be41e8c722b869251de0c9601">diverged</a>) {</div>
+<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>        text &lt;&lt; <span class="stringliteral">&quot;WARNING: plant output is not finite - simulation stopped at step &quot;</span></div>
+<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>             &lt;&lt; (result.<a class="code hl_variable" href="struct_sim_result.html#a999b012245289832663b217ca7296f58">rows</a>.empty() ? 0 : result.<a class="code hl_variable" href="struct_sim_result.html#a999b012245289832663b217ca7296f58">rows</a>.back().t) &lt;&lt; <span class="stringliteral">&quot;.&quot;</span>;</div>
+<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>    } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (params.<a class="code hl_variable" href="struct_sim_params.html#afbbd0beb7ecbf37942fbfec9b1abdb21">mode</a> == <a class="code hl_enumvalue" href="_closed_loop_8h.html#a625c4eced5cd956404990e73f3950258a14dea9c73b8771143699cd59f2f7b4bc">SimMode::FixedSteps</a>) {</div>
+<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>        text &lt;&lt; <span class="stringliteral">&quot;Mode A finished: &quot;</span> &lt;&lt; result.<a class="code hl_variable" href="struct_sim_result.html#a999b012245289832663b217ca7296f58">rows</a>.size() &lt;&lt; <span class="stringliteral">&quot; steps.&quot;</span>;</div>
+<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>    } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (result.<a class="code hl_variable" href="struct_sim_result.html#a0043db0bc4d26a16930db3379d5a8a68">reached</a>) {</div>
+<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>        text &lt;&lt; <span class="stringliteral">&quot;Steady state reached: |e| &lt; eps after &quot;</span> &lt;&lt; result.<a class="code hl_variable" href="struct_sim_result.html#a999b012245289832663b217ca7296f58">rows</a>.size() &lt;&lt; <span class="stringliteral">&quot; steps.&quot;</span>;</div>
+<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>    } <span class="keywordflow">else</span> {</div>
+<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>        text &lt;&lt; <span class="stringliteral">&quot;WARNING: |e| &gt;= eps within the step limit (&quot;</span> &lt;&lt; params.<a class="code hl_variable" href="struct_sim_params.html#abe602bb85483dc8ebbe165202969ecb8">maxSteps</a> &lt;&lt; <span class="stringliteral">&quot;).&quot;</span>;</div>
+<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>    }</div>
+<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>    <span class="keywordflow">return</span> text.str();</div>
+<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>}</div>
+</div>
+<div class="ttc" id="a_closed_loop_8cpp_html_a4762ee749e705e339222f80131dbad7f"><div class="ttname"><a href="_closed_loop_8cpp.html#a4762ee749e705e339222f80131dbad7f">describeResult</a></div><div class="ttdeci">std::string describeResult(const SimParams &amp;params, const SimResult &amp;result)</div><div class="ttdoc">Формирует итоговое сообщение о завершении симуляции.</div><div class="ttdef"><b>Определения</b> <a href="#l00115">ClosedLoop.cpp:115</a></div></div>
+<div class="ttc" id="a_closed_loop_8cpp_html_a94b52f49dc4f14f2bdacca3594fa1f66"><div class="ttname"><a href="_closed_loop_8cpp.html#a94b52f49dc4f14f2bdacca3594fa1f66">printTable</a></div><div class="ttdeci">void printTable(std::ostream &amp;out, const std::vector&lt; SimRow &gt; &amp;rows)</div><div class="ttdoc">Печатает результат строгой таблицей t, w, e(t), u(t), y(t).</div><div class="ttdef"><b>Определения</b> <a href="#l00077">ClosedLoop.cpp:77</a></div></div>
+<div class="ttc" id="a_closed_loop_8cpp_html_aac8f4c06ec82ac9d8c8c4d04c1152e40"><div class="ttname"><a href="_closed_loop_8cpp.html#aac8f4c06ec82ac9d8c8c4d04c1152e40">runClosedLoop</a></div><div class="ttdeci">SimResult runClosedLoop(Model &amp;plant, PidController &amp;pid, const SimParams &amp;params)</div><div class="ttdoc">Проводит симуляцию замкнутого контура.</div><div class="ttdef"><b>Определения</b> <a href="#l00046">ClosedLoop.cpp:46</a></div></div>
+<div class="ttc" id="a_closed_loop_8cpp_html_af1dae5ea292feb1ff02c8dd7e99ce460"><div class="ttname"><a href="_closed_loop_8cpp.html#af1dae5ea292feb1ff02c8dd7e99ce460">saveCsv</a></div><div class="ttdeci">bool saveCsv(const std::string &amp;path, const std::vector&lt; SimRow &gt; &amp;rows)</div><div class="ttdoc">Сохраняет результат в CSV с разделителем «;» и заголовком t;w;e;u;y.</div><div class="ttdef"><b>Определения</b> <a href="#l00101">ClosedLoop.cpp:101</a></div></div>
+<div class="ttc" id="a_closed_loop_8h_html"><div class="ttname"><a href="_closed_loop_8h.html">ClosedLoop.h</a></div><div class="ttdoc">Замкнутая САУ «ПИД-регулятор + объект управления»: режимы А и Б, таблица результатов и экспорт в CSV.</div></div>
+<div class="ttc" id="a_closed_loop_8h_html_a625c4eced5cd956404990e73f3950258a14dea9c73b8771143699cd59f2f7b4bc"><div class="ttname"><a href="_closed_loop_8h.html#a625c4eced5cd956404990e73f3950258a14dea9c73b8771143699cd59f2f7b4bc">SimMode::FixedSteps</a></div><div class="ttdeci">@ FixedSteps</div><div class="ttdoc">Режим А: ровно steps тактов.</div><div class="ttdef"><b>Определения</b> <a href="_closed_loop_8h_source.html#l00027">ClosedLoop.h:27</a></div></div>
+<div class="ttc" id="a_closed_loop_8h_html_a625c4eced5cd956404990e73f3950258af72c8d82921b238fdc90036aa9b4bf4d"><div class="ttname"><a href="_closed_loop_8h.html#a625c4eced5cd956404990e73f3950258af72c8d82921b238fdc90036aa9b4bf4d">SimMode::UntilSettled</a></div><div class="ttdeci">@ UntilSettled</div><div class="ttdoc">Режим Б: до выполнения .</div><div class="ttdef"><b>Определения</b> <a href="_closed_loop_8h_source.html#l00028">ClosedLoop.h:28</a></div></div>
+<div class="ttc" id="aclass_model_html"><div class="ttname"><a href="class_model.html">Model</a></div><div class="ttdef"><b>Определения</b> <a href="_model_8h_source.html#l00006">Model.h:6</a></div></div>
+<div class="ttc" id="aclass_model_html_a21f5ef7c992495f0b52e52ccb1de3a52"><div class="ttname"><a href="class_model.html#a21f5ef7c992495f0b52e52ccb1de3a52">Model::next</a></div><div class="ttdeci">virtual StateValue next(ControlValue controlInput)=0</div></div>
+<div class="ttc" id="aclass_model_html_a6e2f20f21dccde450c3eb1b8eef3126b"><div class="ttname"><a href="class_model.html#a6e2f20f21dccde450c3eb1b8eef3126b">Model::reset</a></div><div class="ttdeci">virtual void reset()=0</div></div>
+<div class="ttc" id="aclass_pid_controller_html"><div class="ttname"><a href="class_pid_controller.html">PidController</a></div><div class="ttdoc">Дискретный ПИД-регулятор в рекуррентной (инкрементной) форме.</div><div class="ttdef"><b>Определения</b> <a href="_pid_controller_8h_source.html#l00027">PidController.h:27</a></div></div>
+<div class="ttc" id="aclass_pid_controller_html_a346fd3b2b88680781f8559e83aae9a7c"><div class="ttname"><a href="class_pid_controller.html#a346fd3b2b88680781f8559e83aae9a7c">PidController::reset</a></div><div class="ttdeci">void reset() noexcept</div><div class="ttdoc">Сбрасывает память регулятора ( ).</div><div class="ttdef"><b>Определения</b> <a href="_pid_controller_8cpp_source.html#l00047">PidController.cpp:47</a></div></div>
+<div class="ttc" id="aclass_pid_controller_html_a7161f9b05c74224fe39436e2ecb9d27d"><div class="ttname"><a href="class_pid_controller.html#a7161f9b05c74224fe39436e2ecb9d27d">PidController::step</a></div><div class="ttdeci">double step(double w, double y)</div><div class="ttdoc">Один такт регулирования.</div><div class="ttdef"><b>Определения</b> <a href="_pid_controller_8cpp_source.html#l00024">PidController.cpp:24</a></div></div>
+<div class="ttc" id="anamespaceanonymous__namespace_02_closed_loop_8cpp_03_html_a2127f385426df0fdc075767ea0032be5"><div class="ttname"><a href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html#a2127f385426df0fdc075767ea0032be5">anonymous_namespace{ClosedLoop.cpp}::kTablePrecision</a></div><div class="ttdeci">constexpr int kTablePrecision</div><div class="ttdoc">Знаков после запятой в таблице.</div><div class="ttdef"><b>Определения</b> <a href="#l00021">ClosedLoop.cpp:21</a></div></div>
+<div class="ttc" id="anamespaceanonymous__namespace_02_closed_loop_8cpp_03_html_a46c425b990c7c3d34dd08b27b36dda50"><div class="ttname"><a href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html#a46c425b990c7c3d34dd08b27b36dda50">anonymous_namespace{ClosedLoop.cpp}::kCsvPrecision</a></div><div class="ttdeci">constexpr int kCsvPrecision</div><div class="ttdoc">Знаков после запятой в CSV.</div><div class="ttdef"><b>Определения</b> <a href="#l00022">ClosedLoop.cpp:22</a></div></div>
+<div class="ttc" id="anamespaceanonymous__namespace_02_closed_loop_8cpp_03_html_a4eb1b1f365118f0f5089464219875a22"><div class="ttname"><a href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html#a4eb1b1f365118f0f5089464219875a22">anonymous_namespace{ClosedLoop.cpp}::validate</a></div><div class="ttdeci">void validate(const SimParams &amp;p)</div><div class="ttdoc">Проверяет параметры симуляции, при ошибке бросает исключение.</div><div class="ttdef"><b>Определения</b> <a href="#l00026">ClosedLoop.cpp:26</a></div></div>
+<div class="ttc" id="anamespaceanonymous__namespace_02_closed_loop_8cpp_03_html_a6b1458ed84c5faddc08bc341728227fd"><div class="ttname"><a href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html#a6b1458ed84c5faddc08bc341728227fd">anonymous_namespace{ClosedLoop.cpp}::kTableValueWidth</a></div><div class="ttdeci">constexpr int kTableValueWidth</div><div class="ttdoc">Ширина числовых колонок.</div><div class="ttdef"><b>Определения</b> <a href="#l00020">ClosedLoop.cpp:20</a></div></div>
+<div class="ttc" id="anamespaceanonymous__namespace_02_closed_loop_8cpp_03_html_a812208a67ae60ec536f2c8925e57ea94"><div class="ttname"><a href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html#a812208a67ae60ec536f2c8925e57ea94">anonymous_namespace{ClosedLoop.cpp}::kReserveLimit</a></div><div class="ttdeci">constexpr std::size_t kReserveLimit</div><div class="ttdoc">Предел предварительного резерва строк.</div><div class="ttdef"><b>Определения</b> <a href="#l00023">ClosedLoop.cpp:23</a></div></div>
+<div class="ttc" id="anamespaceanonymous__namespace_02_closed_loop_8cpp_03_html_aaf6fd2d65c06114f78544df6c9f7b3de"><div class="ttname"><a href="namespaceanonymous__namespace_02_closed_loop_8cpp_03.html#aaf6fd2d65c06114f78544df6c9f7b3de">anonymous_namespace{ClosedLoop.cpp}::kTableIndexWidth</a></div><div class="ttdeci">constexpr int kTableIndexWidth</div><div class="ttdoc">Ширина колонки t.</div><div class="ttdef"><b>Определения</b> <a href="#l00019">ClosedLoop.cpp:19</a></div></div>
+<div class="ttc" id="astruct_sim_params_html"><div class="ttname"><a href="struct_sim_params.html">SimParams</a></div><div class="ttdoc">Параметры симуляции.</div><div class="ttdef"><b>Определения</b> <a href="_closed_loop_8h_source.html#l00041">ClosedLoop.h:41</a></div></div>
+<div class="ttc" id="astruct_sim_params_html_a20abf0f82dc6184c9373b433480c42dc"><div class="ttname"><a href="struct_sim_params.html#a20abf0f82dc6184c9373b433480c42dc">SimParams::steps</a></div><div class="ttdeci">int steps</div><div class="ttdoc">Режим А: число тактов .</div><div class="ttdef"><b>Определения</b> <a href="_closed_loop_8h_source.html#l00045">ClosedLoop.h:45</a></div></div>
+<div class="ttc" id="astruct_sim_params_html_a3edd39db0a8cb41fd7a479789b2dd89b"><div class="ttname"><a href="struct_sim_params.html#a3edd39db0a8cb41fd7a479789b2dd89b">SimParams::eps</a></div><div class="ttdeci">double eps</div><div class="ttdoc">Режим Б: допуск .</div><div class="ttdef"><b>Определения</b> <a href="_closed_loop_8h_source.html#l00046">ClosedLoop.h:46</a></div></div>
+<div class="ttc" id="astruct_sim_params_html_a479b851118081f11630d1e203c8e8522"><div class="ttname"><a href="struct_sim_params.html#a479b851118081f11630d1e203c8e8522">SimParams::initialOutput</a></div><div class="ttdeci">double initialOutput</div><div class="ttdoc">Выход объекта до первого такта .</div><div class="ttdef"><b>Определения</b> <a href="_closed_loop_8h_source.html#l00044">ClosedLoop.h:44</a></div></div>
+<div class="ttc" id="astruct_sim_params_html_a66d4949a14924cb48c3e34f4aee4c660"><div class="ttname"><a href="struct_sim_params.html#a66d4949a14924cb48c3e34f4aee4c660">SimParams::setpoint</a></div><div class="ttdeci">double setpoint</div><div class="ttdoc">Уставка  (конечное число).</div><div class="ttdef"><b>Определения</b> <a href="_closed_loop_8h_source.html#l00043">ClosedLoop.h:43</a></div></div>
+<div class="ttc" id="astruct_sim_params_html_abe602bb85483dc8ebbe165202969ecb8"><div class="ttname"><a href="struct_sim_params.html#abe602bb85483dc8ebbe165202969ecb8">SimParams::maxSteps</a></div><div class="ttdeci">int maxSteps</div><div class="ttdoc">Режим Б: предельное число тактов (защита от зацикливания).</div><div class="ttdef"><b>Определения</b> <a href="_closed_loop_8h_source.html#l00047">ClosedLoop.h:47</a></div></div>
+<div class="ttc" id="astruct_sim_params_html_afbbd0beb7ecbf37942fbfec9b1abdb21"><div class="ttname"><a href="struct_sim_params.html#afbbd0beb7ecbf37942fbfec9b1abdb21">SimParams::mode</a></div><div class="ttdeci">SimMode mode</div><div class="ttdoc">Режим А или Б.</div><div class="ttdef"><b>Определения</b> <a href="_closed_loop_8h_source.html#l00042">ClosedLoop.h:42</a></div></div>
+<div class="ttc" id="astruct_sim_result_html"><div class="ttname"><a href="struct_sim_result.html">SimResult</a></div><div class="ttdoc">Результат симуляции.</div><div class="ttdef"><b>Определения</b> <a href="_closed_loop_8h_source.html#l00051">ClosedLoop.h:51</a></div></div>
+<div class="ttc" id="astruct_sim_result_html_a0043db0bc4d26a16930db3379d5a8a68"><div class="ttname"><a href="struct_sim_result.html#a0043db0bc4d26a16930db3379d5a8a68">SimResult::reached</a></div><div class="ttdeci">bool reached</div><div class="ttdoc">Режим Б: условие  выполнено.</div><div class="ttdef"><b>Определения</b> <a href="_closed_loop_8h_source.html#l00053">ClosedLoop.h:53</a></div></div>
+<div class="ttc" id="astruct_sim_result_html_a8aa5534be41e8c722b869251de0c9601"><div class="ttname"><a href="struct_sim_result.html#a8aa5534be41e8c722b869251de0c9601">SimResult::diverged</a></div><div class="ttdeci">bool diverged</div><div class="ttdoc">Выход объекта перестал быть конечным числом.</div><div class="ttdef"><b>Определения</b> <a href="_closed_loop_8h_source.html#l00054">ClosedLoop.h:54</a></div></div>
+<div class="ttc" id="astruct_sim_result_html_a999b012245289832663b217ca7296f58"><div class="ttname"><a href="struct_sim_result.html#a999b012245289832663b217ca7296f58">SimResult::rows</a></div><div class="ttdeci">std::vector&lt; SimRow &gt; rows</div><div class="ttdoc">Все выполненные такты по порядку.</div><div class="ttdef"><b>Определения</b> <a href="_closed_loop_8h_source.html#l00052">ClosedLoop.h:52</a></div></div>
+<div class="ttc" id="astruct_sim_row_html"><div class="ttname"><a href="struct_sim_row.html">SimRow</a></div><div class="ttdoc">Одна строка результата: такт и значения переменных контура.</div><div class="ttdef"><b>Определения</b> <a href="_closed_loop_8h_source.html#l00032">ClosedLoop.h:32</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+</div><!-- container -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a href="dir_3b8f5334fb64880bb41881ce5b78ecce.html">src</a></li><li class="navelem"><a href="_closed_loop_8cpp.html">ClosedLoop.cpp</a></li>
+    <li class="footer">Создано системой <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.17.0 </li>
+  </ul>
+</div>
+</body>
+</html>

@@ -1,0 +1,369 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.17.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>ii02926 task_03: PID controller: Класс Model</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="codefolding.js"></script>
+<script type="text/javascript" src="clipboard.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<script type="text/javascript" src="cookie.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<script type="text/x-mathjax-config">
+MathJax.Hub.Config({
+  extensions: ["tex2jax.js"],
+  jax: ["input/TeX","output/HTML-CSS"],
+});
+</script>
+<script type="text/javascript" async="async" src="https://cdn.jsdelivr.net/npm/mathjax@2/MathJax.js"></script>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default';
+mermaid.initialize({ startOnLoad: true, theme: theme });
+</script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr id="projectrow">
+  <td id="projectalign">
+   <div id="projectname">ii02926 task_03: PID controller<span id="projectnumber">&#160;1.0</span>
+   </div>
+   <div id="projectbrief">Дискретный ПИД-регулятор для объектов ЛР №1 (вариант 7)</div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Создано системой Doxygen 1.17.0 -->
+<script type="text/javascript">
+let searchBox = new SearchBox("searchBox", "search/",'.html');
+</script>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', codefold.init);
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', () => {
+  initMenu('',true);
+  init_search();
+});
+</script>
+<div id="main-nav-mobile">
+<div class="sm sm-dox"><input id="main-menu-state" type="checkbox"/>
+<label class="main-menu-btn" for="main-menu-state">
+<span class="main-menu-btn-icon"></span> Toggle main menu visibility</label>
+<span id="searchBoxPos1" style="position:absolute;right:8px;top:8px;height:36px;"></span>
+</div>
+</div><!-- main-nav-mobile -->
+<div id="main-nav">
+  <ul class="sm sm-dox" id="main-menu">
+    <li id="searchBoxPos2" style="float:right">
+        <div id="MSearchBox" class="MSearchBoxInactive">
+        <span class="left">
+          <span id="MSearchSelect" class="search-icon" onmouseover="return searchBox.OnSearchSelectShow()" onmouseout="return searchBox.OnSearchSelectHide()"><span class="search-icon-dropdown"></span></span>
+          <input type="text" id="MSearchField" value="" placeholder="Поиск" accesskey="S"
+               onfocus="searchBox.OnSearchFieldFocus(true)" 
+               onblur="searchBox.OnSearchFieldFocus(false)" 
+               onkeyup="searchBox.OnSearchFieldChange(event)"/>
+          </span><span class="right">
+            <a id="MSearchClose" href="javascript:searchBox.CloseResultsWindow()"><div id="MSearchCloseImg" class="close-icon"></div></a>
+          </span>
+        </div>
+    </li>
+  </ul>
+</div><!-- main-nav -->
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded',() => { initNavTree('class_model.html','','class_model-members'); });
+</script>
+<div id="container">
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Загрузка...</div>
+<div class="SRStatus" id="Searching">Поиск...</div>
+<div class="SRStatus" id="NoMatches">Не найдено</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="header">
+  <div class="headertitle"><div class="title">Класс Model<span class="mlabels"><span class="mlabel abstract">abstract</span></span></div></div>
+</div><!--header-->
+<div class="contents">
+
+<p><code>#include &lt;<a class="el" href="_model_8h_source.html">Model.h</a>&gt;</code></p>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-types" class="groupheader"><a id="pub-types" name="pub-types"></a>
+Открытые типы</h2></td></tr>
+<tr class="memitem:a14c069fd4869c69b1d430deb4e25325c" id="r_a14c069fd4869c69b1d430deb4e25325c"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a14c069fd4869c69b1d430deb4e25325c">StateValue</a> = double</td></tr>
+<tr class="memitem:a9942b0fc436b5c41fdbb583c478bae72" id="r_a9942b0fc436b5c41fdbb583c478bae72"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a9942b0fc436b5c41fdbb583c478bae72">ControlValue</a> = double</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
+Открытые члены</h2></td></tr>
+<tr class="memitem:ab8d881bff8cf052f08db77090e703c9e" id="r_ab8d881bff8cf052f08db77090e703c9e"><td class="memItemLeft">virtual&#160;</td><td class="memItemRight"><a class="el" href="#ab8d881bff8cf052f08db77090e703c9e">~Model</a> () noexcept=default</td></tr>
+<tr class="memitem:a21f5ef7c992495f0b52e52ccb1de3a52" id="r_a21f5ef7c992495f0b52e52ccb1de3a52"><td class="memItemLeft">virtual <a class="el" href="#a14c069fd4869c69b1d430deb4e25325c">StateValue</a>&#160;</td><td class="memItemRight"><a class="el" href="#a21f5ef7c992495f0b52e52ccb1de3a52">next</a> (<a class="el" href="#a9942b0fc436b5c41fdbb583c478bae72">ControlValue</a> controlInput)=0</td></tr>
+<tr class="memitem:a6e2f20f21dccde450c3eb1b8eef3126b" id="r_a6e2f20f21dccde450c3eb1b8eef3126b"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a6e2f20f21dccde450c3eb1b8eef3126b">reset</a> ()=0</td></tr>
+<tr class="memitem:a4a798ae484d2e9045e499c0e42837272" id="r_a4a798ae484d2e9045e499c0e42837272"><td class="memItemLeft">virtual std::string&#160;</td><td class="memItemRight"><a class="el" href="#a4a798ae484d2e9045e499c0e42837272">name</a> () const =0</td></tr>
+<tr class="memitem:a44967a859ee137c8df9f5ac8be343494" id="r_a44967a859ee137c8df9f5ac8be343494"><td class="memItemLeft">virtual bool&#160;</td><td class="memItemRight"><a class="el" href="#a44967a859ee137c8df9f5ac8be343494">isStable</a> () const</td></tr>
+<tr class="memitem:a1076ea48aa5213b6f5214fed04bf670d" id="r_a1076ea48aa5213b6f5214fed04bf670d"><td class="memItemLeft">virtual std::string&#160;</td><td class="memItemRight"><a class="el" href="#a1076ea48aa5213b6f5214fed04bf670d">stabilityWarning</a> () const</td></tr>
+</table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Подробное описание</h2>
+<div class="textblock">
+<p class="definition">См. определение в файле <a class="el" href="_model_8h_source.html">Model.h</a> строка <a class="el" href="_model_8h_source.html#l00006">6</a></p>
+</div><a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Определения типов</h2>
+<a id="a9942b0fc436b5c41fdbb583c478bae72" name="a9942b0fc436b5c41fdbb583c478bae72"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9942b0fc436b5c41fdbb583c478bae72">&#9670;&#160;</a></span>ControlValue</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#a9942b0fc436b5c41fdbb583c478bae72">Model::ControlValue</a> = double</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">См. определение в файле <a class="el" href="_model_8h_source.html">Model.h</a> строка <a class="el" href="_model_8h_source.html#l00009">9</a></p>
+
+</div>
+</div>
+<a id="a14c069fd4869c69b1d430deb4e25325c" name="a14c069fd4869c69b1d430deb4e25325c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a14c069fd4869c69b1d430deb4e25325c">&#9670;&#160;</a></span>StateValue</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#a14c069fd4869c69b1d430deb4e25325c">Model::StateValue</a> = double</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">См. определение в файле <a class="el" href="_model_8h_source.html">Model.h</a> строка <a class="el" href="_model_8h_source.html#l00008">8</a></p>
+
+</div>
+</div>
+<a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Конструктор(ы)</h2>
+<a id="ab8d881bff8cf052f08db77090e703c9e" name="ab8d881bff8cf052f08db77090e703c9e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab8d881bff8cf052f08db77090e703c9e">&#9670;&#160;</a></span>~Model()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual Model::~Model </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel virtual">virtual</span><span class="mlabel default">default</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Методы</h2>
+<a id="a44967a859ee137c8df9f5ac8be343494" name="a44967a859ee137c8df9f5ac8be343494"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a44967a859ee137c8df9f5ac8be343494">&#9670;&#160;</a></span>isStable()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool Model::isStable </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Переопределяется в <a class="el" href="class_model1__7.html#ac8033d6dfcddcd23a9abad87bac581e1">Model1_7</a>, <a class="el" href="class_model2__9.html#aac24dabc2f2c64a1404e727392c54c56">Model2_9</a> и <a class="el" href="class_model3__1.html#a724f635f42f16c4c9a590dd06a7045a9">Model3_1</a>.</p>
+
+<p class="definition">См. определение в файле <a class="el" href="_model_8h_source.html">Model.h</a> строка <a class="el" href="_model_8h_source.html#l00029">29</a></p>
+
+</div>
+</div>
+<a id="a4a798ae484d2e9045e499c0e42837272" name="a4a798ae484d2e9045e499c0e42837272"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4a798ae484d2e9045e499c0e42837272">&#9670;&#160;</a></span>name()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual std::string Model::name </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel pure-virtual">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Замещается в <a class="el" href="class_model1__7.html#adad2e4309f860b4c06d759d4e87e5278">Model1_7</a>, <a class="el" href="class_model2__9.html#ab11061d4063ee95af4c9a7b5919c66b8">Model2_9</a> и <a class="el" href="class_model3__1.html#ae9342433a50bd3f1a5fdbc3a53275615">Model3_1</a>.</p>
+
+</div>
+</div>
+<a id="a21f5ef7c992495f0b52e52ccb1de3a52" name="a21f5ef7c992495f0b52e52ccb1de3a52"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a21f5ef7c992495f0b52e52ccb1de3a52">&#9670;&#160;</a></span>next()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual <a class="el" href="#a14c069fd4869c69b1d430deb4e25325c">StateValue</a> Model::next </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#a9942b0fc436b5c41fdbb583c478bae72">ControlValue</a></td>          <td class="paramname"><span class="paramname"><em>controlInput</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel pure-virtual">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Замещается в <a class="el" href="class_model1__7.html#ad5f988f0fe32bcb94778a39adb6d193f">Model1_7</a>, <a class="el" href="class_model2__9.html#a7242403c06f208c92e9bdb5f0467946a">Model2_9</a> и <a class="el" href="class_model3__1.html#a8d08676ed806d41d7fe5cb78f6fbfb45">Model3_1</a>.</p>
+
+</div>
+</div>
+<a id="a6e2f20f21dccde450c3eb1b8eef3126b" name="a6e2f20f21dccde450c3eb1b8eef3126b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6e2f20f21dccde450c3eb1b8eef3126b">&#9670;&#160;</a></span>reset()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void Model::reset </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel pure-virtual">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Замещается в <a class="el" href="class_model1__7.html#a4faadd8242636540218ca18b79f65208">Model1_7</a>, <a class="el" href="class_model2__9.html#a5bbd3af632be6b9c42b965e9f44c0c39">Model2_9</a> и <a class="el" href="class_model3__1.html#a0abc6d96c762c1b2ab9c0f544aa76afd">Model3_1</a>.</p>
+
+</div>
+</div>
+<a id="a1076ea48aa5213b6f5214fed04bf670d" name="a1076ea48aa5213b6f5214fed04bf670d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1076ea48aa5213b6f5214fed04bf670d">&#9670;&#160;</a></span>stabilityWarning()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string Model::stabilityWarning </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Переопределяется в <a class="el" href="class_model1__7.html#af7c6b74f81cbc685e752e6385fa35851">Model1_7</a>, <a class="el" href="class_model2__9.html#abb67ba1dab0edba6edc5bfea4b3ab38c">Model2_9</a> и <a class="el" href="class_model3__1.html#a2a2e9d750e422a583e7a0648781fbe24">Model3_1</a>.</p>
+
+<p class="definition">См. определение в файле <a class="el" href="_model_8h_source.html">Model.h</a> строка <a class="el" href="_model_8h_source.html#l00033">33</a></p>
+
+</div>
+</div>
+<hr/>Объявления и описания членов класса находятся в файле:<ul>
+<li><a class="el" href="_model_8h_source.html">Model.h</a></li>
+</ul>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<div id="page-nav" class="page-nav-panel">
+<div id="page-nav-resize-handle"></div>
+<div id="page-nav-tree">
+<div id="page-nav-contents">
+</div><!-- page-nav-contents -->
+</div><!-- page-nav-tree -->
+</div><!-- page-nav -->
+</div><!-- container -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a href="class_model.html">Model</a></li>
+    <li class="footer">Создано системой <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.17.0 </li>
+  </ul>
+</div>
+</body>
+</html>
