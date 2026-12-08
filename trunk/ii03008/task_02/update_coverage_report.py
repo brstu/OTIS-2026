@@ -27,14 +27,9 @@ def read_text_file(path):
     return content.decode("utf-8-sig")
 
 
-def main():
-    coverage_path = BUILD / "coverage.json"
-    test_results_path = BUILD / "test_results.txt"
-    coverage = json.loads(coverage_path.read_text(encoding="utf-8"))
-    test_results = read_text_file(test_results_path)
-
+def parse_test_summary(test_results, test_results_path):
     test_match = re.search(
-        r"(\d+)% tests passed(?:,\s*(\d+) tests failed)? out of (\d+)",
+        r"(?m)^[ \t]*(\d+)% tests passed(?:, (\d+) tests failed)? out of (\d+)[ \t]*$",
         test_results,
     )
     if not test_match:
@@ -42,11 +37,25 @@ def main():
     failed = int(test_match.group(2) or 0)
     total_tests = int(test_match.group(3))
     passed = total_tests - failed
+    return passed, total_tests, failed
 
+
+def collect_coverage(coverage):
     files = []
     functions = []
+    application_function_count = 0
+    covered_application_functions = 0
+
     for item in coverage.get("files", []):
         source_path = item["file"].replace("\\", "/")
+        source_functions = item.get("functions", [])
+        if source_path.startswith("src/"):
+            application_function_count += len(source_functions)
+            covered_application_functions += sum(
+                function.get("execution_count", 0) > 0
+                for function in source_functions
+            )
+
         if not source_path.startswith(("src/", "test/")):
             continue
         if not source_path.endswith(".cpp"):
@@ -55,7 +64,6 @@ def main():
         lines = item.get("lines", [])
         covered_lines = sum(line.get("count", 0) > 0 for line in lines)
         total_lines = len(lines)
-        source_functions = item.get("functions", [])
         covered_functions = sum(
             function.get("execution_count", 0) > 0
             for function in source_functions
@@ -87,24 +95,27 @@ def main():
     if not functions:
         raise ValueError("No application functions found in gcovr JSON.")
 
-    files.sort()
-    functions.sort(key=lambda item: item[0])
+    return (
+        files,
+        functions,
+        application_function_count,
+        covered_application_functions,
+    )
 
+
+def build_report_lines(
+    files,
+    functions,
+    passed,
+    total_tests,
+    failed,
+    application_function_count,
+    covered_application_functions,
+):
     total_lines = sum(item[2] for item in files)
     covered_lines = sum(item[1] for item in files)
     total_functions = sum(item[4] for item in files)
     covered_functions = sum(item[3] for item in files)
-    application_function_count = sum(
-        len(item.get("functions", []))
-        for item in coverage["files"]
-        if item["file"].replace("\\", "/").startswith("src/")
-    )
-    covered_application_functions = sum(
-        function.get("execution_count", 0) > 0
-        for item in coverage["files"]
-        if item["file"].replace("\\", "/").startswith("src/")
-        for function in item.get("functions", [])
-    )
 
     report_lines = [
         f"- Модульных тестов пройдено: **{passed} из {total_tests}** "
@@ -153,8 +164,10 @@ def main():
             "Подробный HTML-отчет: [`build/coverage.html`](../build/coverage.html).",
         ]
     )
+    return report_lines
 
-    readme = README.read_text(encoding="utf-8")
+
+def update_readme_report(readme, report_lines):
     if readme.count(START_MARKER) != 1 or readme.count(END_MARKER) != 1:
         raise ValueError("Coverage report markers are missing or duplicated in readme.md.")
     start = readme.index(START_MARKER) + len(START_MARKER)
@@ -162,15 +175,22 @@ def main():
     if end < start:
         raise ValueError("Coverage report markers are in the wrong order.")
 
-    updated = (
+    return (
         readme[:start]
         + "\n"
         + "\n".join(report_lines)
         + "\n"
         + readme[end:]
     )
-    README.write_text(updated, encoding="utf-8")
 
+
+def print_application_coverage(
+    functions,
+    passed,
+    total_tests,
+    application_function_count,
+    covered_application_functions,
+):
     print()
     print("Покрытие функций приложения (gcovr)")
     print(f"{'Функция':<58} Покрытие")
@@ -183,6 +203,46 @@ def main():
         f"{covered_application_functions}/{application_function_count} "
         f"({format_percent(percent(covered_application_functions, application_function_count))}); "
         f"тестов пройдено: {passed}/{total_tests}."
+    )
+
+
+def main():
+    coverage_path = BUILD / "coverage.json"
+    test_results_path = BUILD / "test_results.txt"
+    coverage = json.loads(coverage_path.read_text(encoding="utf-8"))
+    test_results = read_text_file(test_results_path)
+
+    passed, total_tests, failed = parse_test_summary(test_results, test_results_path)
+    (
+        files,
+        functions,
+        application_function_count,
+        covered_application_functions,
+    ) = collect_coverage(coverage)
+
+    files.sort()
+    functions.sort(key=lambda item: item[0])
+
+    report_lines = build_report_lines(
+        files,
+        functions,
+        passed,
+        total_tests,
+        failed,
+        application_function_count,
+        covered_application_functions,
+    )
+
+    readme = README.read_text(encoding="utf-8")
+    updated = update_readme_report(readme, report_lines)
+    README.write_text(updated, encoding="utf-8")
+
+    print_application_coverage(
+        functions,
+        passed,
+        total_tests,
+        application_function_count,
+        covered_application_functions,
     )
 
 
