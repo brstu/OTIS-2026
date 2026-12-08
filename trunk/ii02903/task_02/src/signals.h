@@ -16,7 +16,7 @@ inline std::string format_number(double value) {
 
 class InputSignal {
 public:
-    virtual \~InputSignal() = default;
+    virtual ~InputSignal() = default;
     virtual double value(int step_index, double physical_time) const = 0;
     virtual std::string name() const = 0;
     virtual std::string tag() const = 0;
