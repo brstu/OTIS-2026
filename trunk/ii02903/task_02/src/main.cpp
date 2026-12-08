@@ -29,7 +29,9 @@ bool parse_real(const std::string& text, double& out) {
         if (pos != text.size() || !std::isfinite(v)) return false;
         out = v;
         return true;
-    } catch (...) {
+   } catch (const std::invalid_argument&) {
+        return false;
+    } catch (const std::out_of_range&) {
         return false;
     }
 }
@@ -41,7 +43,9 @@ bool parse_whole(const std::string& text, int lo, int hi, int& out) {
         if (pos != text.size() || v < lo || v > hi) return false;
         out = v;
         return true;
-    } catch (...) {
+   } catch (const std::invalid_argument&) {
+        return false;
+    } catch (const std::out_of_range&) {
         return false;
     }
 }
@@ -54,8 +58,7 @@ double ask_real(const char* prompt, double preset) {
         line = strip(line);
         if (line.empty()) return preset;
         for (char& c : line) if (c == ',') c = '.';
-        double value;
-        if (parse_real(line, value)) return value;
+        if (double value; parse_real(line, value)) return value;
         std::cout << "  Ошибка ввода числа\n";
     }
 }
@@ -67,8 +70,7 @@ int ask_whole(const char* prompt, int preset, int lo, int hi) {
         if (!std::getline(std::cin, line)) std::exit(0);
         line = strip(line);
         if (line.empty()) return preset;
-        int value;
-        if (parse_whole(line, lo, hi, value)) return value;
+        if (int value; parse_whole(line, lo, hi, value)) return value;
         std::cout << "  Нужно целое от " << lo << " до " << hi << "\n";
     }
 }
