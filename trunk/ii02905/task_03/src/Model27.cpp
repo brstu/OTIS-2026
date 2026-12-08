@@ -1,26 +1,40 @@
+
 #include "Model27.h"
 
-Model27::Model27(double y0, double a_, double b_, double epsilon_)
-    : y(y0), a(a_), b(b_), epsilon(epsilon_) {
+Model27::Model27(double initialValue, double multiplier,
+                 double inputGain, double deadZone)
+    : y(initialValue),
+      a(multiplier),
+      b(inputGain),
+      epsilon(deadZone)
+{
 }
 
-double Model27::relay(double u) {
-    if (u > epsilon)
+int Model27::evaluateRelay(double input)
+{
+    if (input >= epsilon) {
         relayState = 1;
-    else if (u < -epsilon)
+    }
+    else if (input <= -epsilon) {
         relayState = -1;
+    }
 
     return relayState;
 }
 
-double Model27::step(double u, int tau) {
-    (void)tau;
+double Model27::step(double input, int time)
+{
+    (void)time;
 
-    y = a * y + b * relay(u);
+    const int relayOutput = evaluateRelay(input);
+    const double previousOutput = y;
+
+    y = a * previousOutput + b * relayOutput;
 
     return y;
 }
 
-double Model27::getY() const {
+double Model27::getY() const
+{
     return y;
 }
