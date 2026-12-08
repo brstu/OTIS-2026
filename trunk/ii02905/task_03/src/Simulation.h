@@ -16,8 +16,7 @@
  * @struct SimulationResult
  * @brief Результаты одного шага моделирования.
  */
-struct SimulationResult
-{
+struct SimulationResult {
     int step;
     double time;
     double setpoint;
@@ -30,18 +29,16 @@ struct SimulationResult
  * @class Simulation
  * @brief Выполняет моделирование системы с ПИД-регулятором.
  */
-class Simulation
-{
+class Simulation {
 private:
     std::unique_ptr<Model> model;
     PIDController controller;
     double dt;
-
     std::vector<SimulationResult> results;
 
 public:
     Simulation(std::unique_ptr<Model> model,
-               PIDController controller,
+               PIDController&& controller,
                double dt);
 
     void runFixedSteps(double setpoint, int steps);
