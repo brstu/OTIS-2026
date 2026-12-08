@@ -1,20 +1,49 @@
+
 #include "Model15.h"
 
-Model15::Model15(double y0, double a1_, double a2_, double b_, int k_, int n)
-    : y(y0), a1(a1_), a2(a2_), b(b_), k(k_), history(n + k + 2, y0) {
+#include <stdexcept>
+
+Model15::Model15(double initialValue, double coefficient1,
+                 double coefficient2, double inputCoefficient,
+                 int delay, int steps)
+    : y(initialValue),
+      a1(coefficient1),
+      a2(coefficient2),
+      b(inputCoefficient),
+      k(delay),
+      history(steps + delay + 2, initialValue)
+{
+    if (delay < 0 || steps < 0) {
+        throw std::invalid_argument("Delay and steps must be non-negative");
+    }
 }
 
-double Model15::step(double u, int tau) {
-    double delayedY = (tau - k >= 0) ? history[tau - k] : history[0];
+double Model15::calculateNextValue(double input, int time) const
+{
+    const int delayedIndex = time - k;
 
-    double newY = a1 * y + a2 * delayedY + b * u;
+    const double delayedValue =
+        delayedIndex >= 0
+            ? history.at(static_cast<std::size_t>(delayedIndex))
+            : history.front();
 
-    history[tau + 1] = newY;
-    y = newY;
+    return a1 * y + a2 * delayedValue + b * input;
+}
+
+double Model15::step(double input, int time)
+{
+    if (time < 0 ||
+        static_cast<std::size_t>(time + 1) >= history.size()) {
+        throw std::out_of_range("Model15 time index is out of range");
+    }
+
+    y = calculateNextValue(input, time);
+    history[static_cast<std::size_t>(time + 1)] = y;
 
     return y;
 }
 
-double Model15::getY() const {
+double Model15::getY() const
+{
     return y;
 }
