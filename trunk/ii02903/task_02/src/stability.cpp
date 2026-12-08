@@ -6,8 +6,7 @@
 
 StabilityResult StabilityAnalyzer::analyze(double a1, double a2) {
     StabilityResult r{};
-    const double d = a1 * a1 + 4.0 * a2;  // discriminant of z^2 - a1*z - a2
-    if (d >= 0.0) {
+    if (const double d = a1 * a1 + 4.0 * a2; d >= 0.0) {
         const double s = std::sqrt(d);
         r.re1 = (a1 + s) / 2.0;
         r.re2 = (a1 - s) / 2.0;
@@ -15,7 +14,6 @@ StabilityResult StabilityAnalyzer::analyze(double a1, double a2) {
         r.im2 = 0.0;
         r.maxModulus = std::max(std::fabs(r.re1), std::fabs(r.re2));
     } else {
-        // complex conjugate pair: both roots have the same modulus
         r.re1 = a1 / 2.0;
         r.re2 = r.re1;
         r.im1 = std::sqrt(-d) / 2.0;
