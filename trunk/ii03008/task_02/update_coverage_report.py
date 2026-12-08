@@ -40,6 +40,49 @@ def parse_test_summary(test_results, test_results_path):
     return passed, total_tests, failed
 
 
+def count_covered_functions(source_functions):
+    return sum(
+        function.get("execution_count", 0) > 0
+        for function in source_functions
+    )
+
+
+def collect_function_coverage(source_functions):
+    functions = []
+    for function in source_functions:
+        blocks_percent = function.get("blocks_percent")
+        if blocks_percent is None:
+            raise ValueError(
+                f"Missing block coverage for {function.get('demangled_name')}"
+            )
+        functions.append(
+            (function["demangled_name"], float(blocks_percent))
+        )
+    return functions
+
+
+def collect_file_coverage(item, source_path, source_functions):
+    if not source_path.startswith(("src/", "test/")) or not source_path.endswith(".cpp"):
+        return None
+
+    lines = item.get("lines", [])
+    covered_lines = sum(line.get("count", 0) > 0 for line in lines)
+    total_lines = len(lines)
+    covered_functions = count_covered_functions(source_functions)
+    file_coverage = (
+        source_path,
+        covered_lines,
+        total_lines,
+        covered_functions,
+        len(source_functions),
+    )
+
+    function_coverage = []
+    if source_path.startswith("src/"):
+        function_coverage = collect_function_coverage(source_functions)
+    return file_coverage, function_coverage
+
+
 def collect_coverage(coverage):
     files = []
     functions = []
@@ -51,44 +94,15 @@ def collect_coverage(coverage):
         source_functions = item.get("functions", [])
         if source_path.startswith("src/"):
             application_function_count += len(source_functions)
-            covered_application_functions += sum(
-                function.get("execution_count", 0) > 0
-                for function in source_functions
-            )
+            covered_application_functions += count_covered_functions(source_functions)
 
-        if not source_path.startswith(("src/", "test/")):
-            continue
-        if not source_path.endswith(".cpp"):
+        file_coverage = collect_file_coverage(item, source_path, source_functions)
+        if file_coverage is None:
             continue
 
-        lines = item.get("lines", [])
-        covered_lines = sum(line.get("count", 0) > 0 for line in lines)
-        total_lines = len(lines)
-        covered_functions = sum(
-            function.get("execution_count", 0) > 0
-            for function in source_functions
-        )
-
-        files.append(
-            (
-                source_path,
-                covered_lines,
-                total_lines,
-                covered_functions,
-                len(source_functions),
-            )
-        )
-
-        if source_path.startswith("src/"):
-            for function in source_functions:
-                blocks_percent = function.get("blocks_percent")
-                if blocks_percent is None:
-                    raise ValueError(
-                        f"Missing block coverage for {function.get('demangled_name')}"
-                    )
-                functions.append(
-                    (function["demangled_name"], float(blocks_percent))
-                )
+        file_entry, function_entries = file_coverage
+        files.append(file_entry)
+        functions.extend(function_entries)
 
     if not files:
         raise ValueError("No project source files found in gcovr JSON.")
