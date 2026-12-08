@@ -1,7 +1,4 @@
-// Task 02, variant 3: Model 1.3 / Model 2.5 / Model 3.7
-// The user chooses ONE model, enters all parameters, the number of steps n and the input signal.
-// Results: table in console + separate CSV file for each run (modelXX_<input>.csv, columns t,u,y)
-// + automatic plot/table window (Python, plot.py).
+
 #include <cmath>
 #include <cstdlib>
 #include <fstream>
@@ -28,7 +25,6 @@ std::string trim(std::string_view s) {
     return std::string(s.substr(b, e - b + 1));
 }
 
-// Converts text to a finite real number. Returns false if the text is not a valid number.
 bool parseDouble(const std::string& s, double& out) {
     try {
         size_t pos = 0;
@@ -37,13 +33,11 @@ bool parseDouble(const std::string& s, double& out) {
         out = v;
         return true;
     } catch (const std::invalid_argument&) {
-        return false;  // not a number at all
+        return false;  
     } catch (const std::out_of_range&) {
-        return false;  // number is too large
+        return false;  
     }
 }
-
-// Converts text to an integer from lo to hi. Returns false if the text is not valid.
 bool parseInt(const std::string& s, int lo, int hi, int& out) {
     try {
         size_t pos = 0;
@@ -57,8 +51,6 @@ bool parseInt(const std::string& s, int lo, int hi, int& out) {
         return false;
     }
 }
-
-// Reads a real number. Enter = default value. Both '.' and ',' are accepted.
 double readDouble(const std::string& prompt, double def) {
     for (;;) {
         std::cout << prompt << " [" << def << "]: ";
@@ -159,8 +151,6 @@ void saveCsv(const std::string& file, const std::string& title, const std::vecto
     for (const Row& r : rows)
         f << csvNum(r.t) << "," << csvNum(r.u) << "," << csvNum(r.y) << "\n";
 }
-
-// Starts Python, which shows the plot and the table in a window by itself.
 void showPlot(const std::string& csv) {
 #ifdef _WIN32
     std::string cmd = "python plot.py " + csv + " || py plot.py " + csv;
@@ -175,7 +165,7 @@ void showPlot(const std::string& csv) {
                   << "(the data is still saved in " << csv << ")\n";
 }
 
-}  // namespace
+} 
 
 int main() {
     std::cout << std::setprecision(6);
@@ -194,12 +184,11 @@ int main() {
         std::unique_ptr<InputSignal> input = createInput();
         int n = readInt("\nNumber of simulation steps n", 30, 1, 100000);
 
-        // Stability analysis - before the simulation starts
         std::string info;
         const bool stable = model->isStable(info);
-        const std::string report = StabilityAnalyzer::report(stable, info);
-        if (!report.empty()) std::cout << "\n" << report << "\n";
-
+       if (const std::string report = StabilityAnalyzer::report(stable, info);  !report.empty()) {
+       std::cout << "\n" << report << "\n";
+       }
         const std::vector<Row> rows = simulate(*model, *input, n);
 
         printTable(rows);
@@ -212,7 +201,7 @@ int main() {
 
         std::string title = model->name() + " | " + model->params() + " | input: " + input->name() +
                             " | n=" + std::to_string(n);
-        // separate CSV file for every run, e.g. model13_step.csv
+       
         std::string csvName = model->tag() + "_" + input->tag() + ".csv";
         saveCsv(csvName, title, rows);
         std::cout << "\nResults saved to " << csvName << "\n";
