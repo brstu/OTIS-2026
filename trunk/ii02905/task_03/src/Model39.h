@@ -1,20 +1,54 @@
 
 #pragma once
 
+#include <memory>
+#include <vector>
+
 #include "Model.h"
+#include "PIDController.h"
 
-class Model39 : public Model
+/**
+ * @file Simulation.h
+ * @brief Объявление системы автоматического управления.
+ */
+
+/**
+ * @struct SimulationResult
+ * @brief Результаты одного шага моделирования.
+ */
+struct SimulationResult
 {
-public:
-    Model39(double initialValue, double gain, double timeStep);
+    int step;
+    double time;
+    double setpoint;
+    double output;
+    double error;
+    double control;
+};
 
-    double step(double input, int time) override;
-    double getY() const override;
-
+/**
+ * @class Simulation
+ * @brief Выполняет моделирование системы с ПИД-регулятором.
+ */
+class Simulation
+{
 private:
-    double calculateIncrement(double input) const;
-
-    double y;
-    double b;
+    std::unique_ptr<Model> model;
+    PIDController controller;
     double dt;
+
+    std::vector<SimulationResult> results;
+
+public:
+    Simulation(std::unique_ptr<Model> model,
+               PIDController controller,
+               double dt);
+
+    void runFixedSteps(double setpoint, int steps);
+
+    void runUntilError(double setpoint,
+                       double epsilon,
+                       int maxSteps);
+
+    const std::vector<SimulationResult>& getResults() const;
 };
