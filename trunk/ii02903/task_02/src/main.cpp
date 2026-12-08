@@ -38,7 +38,7 @@ bool parse_whole(const std::string& text, int lo, int hi, int& out) {
     try {
         size_t pos = 0;
         int v = std::stoi(text, &pos);
-        if (pos != text.size() || (v < lo)  || (v > hi) return false;
+        if (pos != text.size() || v < lo || v > hi) return false;
         out = v;
         return true;
     } catch (...) {
