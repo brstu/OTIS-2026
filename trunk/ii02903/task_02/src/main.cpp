@@ -1,12 +1,9 @@
-
 #include <cmath>
 #include <cstdlib>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <memory>
-#include <sstream>
-#include <stdexcept>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -18,196 +15,182 @@
 
 namespace {
 
-std::string trim(std::string_view s) {
-    size_t b = s.find_first_not_of(" \t\r\n");
-    if (b == std::string_view::npos) return "";
-    size_t e = s.find_last_not_of(" \t\r\n");
-    return std::string(s.substr(b, e - b + 1));
+std::string strip(std::string_view text) {
+    auto first = text.find_first_not_of(" \t\r\n");
+    if (first == std::string_view::npos) return {};
+    auto last = text.find_last_not_of(" \t\r\n");
+    return std::string(text.substr(first, last - first + 1));
 }
 
-bool parseDouble(const std::string& s, double& out) {
+bool parse_real(const std::string& text, double& out) {
     try {
         size_t pos = 0;
-        double v = std::stod(s, &pos);
-        if (pos != s.size() || !std::isfinite(v)) return false;
+        double v = std::stod(text, &pos);
+        if (pos != text.size() || !std::isfinite(v)) return false;
         out = v;
         return true;
-    } catch (const std::invalid_argument&) {
-        return false;  
-    } catch (const std::out_of_range&) {
-        return false;  
-    }
-}
-bool parseInt(const std::string& s, int lo, int hi, int& out) {
-    try {
-        size_t pos = 0;
-        int v = std::stoi(s, &pos);
-        if (pos != s.size() || v < lo || v > hi) return false;
-        out = v;
-        return true;
-    } catch (const std::invalid_argument&) {
-        return false;
-    } catch (const std::out_of_range&) {
+    } catch (...) {
         return false;
     }
 }
-double readDouble(const std::string& prompt, double def) {
+
+bool parse_whole(const std::string& text, int lo, int hi, int& out) {
+    try {
+        size_t pos = 0;
+        int v = std::stoi(text, &pos);
+        if (pos != text.size()  v < lo  v > hi) return false;
+        out = v;
+        return true;
+    } catch (...) {
+        return false;
+    }
+}
+
+double ask_real(const char* prompt, double preset) {
     for (;;) {
-        std::cout << prompt << " [" << def << "]: ";
-        std::string s;
-        if (!std::getline(std::cin, s)) std::exit(0);
-        s = trim(s);
-        if (s.empty()) return def;
-        for (char& c : s) if (c == ',') c = '.';
-        if (double v = 0.0; parseDouble(s, v)) return v;
-        std::cout << "  Invalid number, try again.\n";
+        std::cout << prompt << " [" << preset << "]: ";
+        std::string line;
+        if (!std::getline(std::cin, line)) std::exit(0);
+        line = strip(line);
+        if (line.empty()) return preset;
+        for (char& c : line) if (c == ',') c = '.';
+        double value;
+        if (parse_real(line, value)) return value;
+        std::cout << "  Ошибка ввода числа\n";
     }
 }
 
-int readInt(const std::string& prompt, int def, int lo, int hi) {
+int ask_whole(const char* prompt, int preset, int lo, int hi) {
     for (;;) {
-        std::cout << prompt << " [" << def << "]: ";
-        std::string s;
-        if (!std::getline(std::cin, s)) std::exit(0);
-        s = trim(s);
-        if (s.empty()) return def;
-        if (int v = 0; parseInt(s, lo, hi, v)) return v;
-        std::cout << "  Enter an integer from " << lo << " to " << hi << ".\n";
+        std::cout << prompt << " [" << preset << "]: ";
+        std::string line;
+        if (!std::getline(std::cin, line)) std::exit(0);
+        line = strip(line);
+        if (line.empty()) return preset;
+        int value;
+        if (parse_whole(line, lo, hi, value)) return value;
+        std::cout << "  Нужно целое от " << lo << " до " << hi << "\n";
     }
 }
 
-std::string csvNum(double v) {
-    if (!std::isfinite(v)) return "nan";
-    std::ostringstream os;
-    os << std::setprecision(10) << v;
-    return os.str();
-}
-
-std::unique_ptr<Model> createModel(int choice) {
-    std::cout << "\n--- Model parameters ---\n";
-    switch (choice) {
-        case 1: {
-            std::cout << "y(t+1) = a1*y(t) + a2*y(t-1) + b*u(t)\n";
-            double a1 = readDouble("a1", 0.9);
-            double a2 = readDouble("a2", -0.2);
-            double b = readDouble("b", 0.5);
-            double y0 = readDouble("initial value y(0)", 0.0);
-            return std::make_unique<LinearModel13>(a1, a2, b, y0);
-        }
-        case 2: {
-            std::cout << "y(t+1) = a*y(t) + b*sign(u(t))*(1 - exp(-|u(t)|))\n";
-            double a = readDouble("a", 0.8);
-            double b = readDouble("b", 1.0);
-            double y0 = readDouble("initial value y(0)", 0.0);
-            return std::make_unique<NonlinearModel25>(a, b, y0);
-        }
-        default: {
-            std::cout << "dy/dt = -exp(a*y) + b*u   (Euler method)\n";
-            double a = readDouble("a", 0.5);
-            double b = readDouble("b", 2.0);
-            double dt = readDouble("time step dt", 0.1);
-            while (dt <= 0.0) dt = readDouble("dt must be > 0, time step dt", 0.1);
-            double y0 = readDouble("initial value y(0)", 0.0);
-            return std::make_unique<DiffModel37>(a, b, dt, y0);
-        }
+std::unique_ptr<Model> create_plant(int id) {
+    if (id == 1) {
+        return std::make_unique<LinearModel13>(
+            ask_real("a1", 0.4),
+            ask_real("a2", 0.2),
+            ask_real("b", 1.0),
+            ask_real("y0", 0.0));
     }
+    if (id == 2) {
+        return std::make_unique<NonlinearModel25>(
+            ask_real("a", 0.6),
+            ask_real("b", 1.0),
+            ask_real("y0", 0.0));
+    }
+    return std::make_unique<DiffModel37>(
+        ask_real("a", 0.5),
+        ask_real("b", 1.0),
+        ask_real("dt", 0.1),
+        ask_real("y0", 0.0));
 }
 
-std::unique_ptr<InputSignal> createInput() {
-    std::cout << "\n--- Input signal ---\n"
-              << "  1 - step      (u = const)\n"
-              << "  2 - impulse   (u0 = 1, u>0 = 0)\n"
-              << "  3 - harmonic  (u = sin(tau))\n";
-    int c = readInt("Choose input signal", 1, 1, 3);
-    if (c == 1) return std::make_unique<StepInput>(readDouble("step value u", 1.0));
-    if (c == 2) return std::make_unique<ImpulseInput>();
+std::unique_ptr<InputSignal> create_drive() {
+    std::cout << "\nТип сигнала:\n"
+              << "  1 - постоянный\n"
+              << "  2 - импульсный\n"
+              << "  3 - гармонический\n";
+    int kind = ask_whole("Выбор", 1, 1, 3);
+
+    if (kind == 1)
+        return std::make_unique<StepInput>(ask_real("Амплитуда", 1.0));
+    if (kind == 2)
+        return std::make_unique<ImpulseInput>();
     return std::make_unique<HarmonicInput>();
 }
 
-void printRow(const Row& r) {
-    std::cout << std::setw(6) << r.tau << std::setw(12) << r.t << std::setw(14) << r.u
-              << std::setw(16) << r.y << "\n";
-}
-
-void printTable(const std::vector<Row>& rows) {
-    std::cout << "\n" << std::setw(6) << "tau" << std::setw(12) << "t" << std::setw(14) << "u"
-              << std::setw(16) << "y" << "\n"
-              << std::string(48, '-') << "\n";
-    std::cout << std::setprecision(6);
-    const size_t full = 40;
-    if (rows.size() <= full) {
-        for (const Row& r : rows) printRow(r);
-    } else {
-        for (size_t i = 0; i < 20; ++i) printRow(rows[i]);
-        std::cout << "   ... (" << rows.size() - 25 << " rows hidden, all of them are in the CSV file)\n";
-        for (size_t i = rows.size() - 5; i < rows.size(); ++i) printRow(rows[i]);
+void print_series(const std::vector<Row>& data) {
+    std::cout << "\n  tau      t          u          y\n";
+    std::cout << "------------------------------------\n";
+    for (const auto& r : data) {
+        std::cout << std::setw(5) << r.tau
+                  << std::setw(11) << r.t
+                  << std::setw(11) << r.u
+                  << std::setw(11) << r.y << "\n";
     }
 }
 
-void saveCsv(const std::string& file, const std::string& title, const std::vector<Row>& rows) {
-    std::ofstream f(file);
-    f << "# " << title << "\n";
-    f << "t,u,y\n";
-    for (const Row& r : rows)
-        f << csvNum(r.t) << "," << csvNum(r.u) << "," << csvNum(r.y) << "\n";
-}
-void showPlot(const std::string& csv) {
-#ifdef _WIN32
-    std::string cmd = "python plot.py " + csv + " || py plot.py " + csv;
-#else
-    std::string cmd = "python3 plot.py " + csv;
-#endif
-    std::cout << "\nOpening plot window (close it to continue)...\n";
-    int rc = std::system(cmd.c_str());
-    if (rc != 0)
-        std::cout << "Could not start the plot. Install Python and matplotlib:\n"
-                  << "    pip install matplotlib\n"
-                  << "(the data is still saved in " << csv << ")\n";
+void save_csv(const std::string& path, const std::string& title,
+              const std::vector<Row>& data) {
+    std::ofstream file(path);
+    if (!file) return;
+    file << "# " << title << "\n";
+    file << "t,u,y\n";
+    for (const auto& r : data)
+        file << r.t << "," << r.u << "," << r.y << "\n";
 }
 
-} 
+void try_plot(const std::string& csv) {
+
+#ifdef _WIN32
+    std::string cmd = "python plot.py \"" + csv + "\" || py plot.py \"" + csv + "\"";
+#else
+    std::string cmd = "python3 plot.py \"" + csv + "\"";
+#endif
+    std::cout << "\nОткрываю график...\n";
+    if (std::system(cmd.c_str()) != 0)
+        std::cout << "Не удалось открыть график. Файл: " << csv << "\n";
+}
+
+} // namespace
 
 int main() {
-    std::cout << std::setprecision(6);
+    std::cout << std::fixed << std::setprecision(5);
+
     for (;;) {
-        std::cout << "\n==============================================\n"
-                  << " Task 02, variant 3 - simulation of models\n"
-                  << "==============================================\n"
-                  << "  1 - Model 1.3  (linear, 2nd order)\n"
-                  << "  2 - Model 2.5  (non-linear, sign * (1 - exp(-|u|)))\n"
-                  << "  3 - Model 3.7  (differential equation, Euler method)\n"
-                  << "  0 - Exit\n";
-        int choice = readInt("Choose model", 1, 0, 3);
+        std::cout << "\n==============================\n"
+                  << "  ЛР2  Вариант 3  Моделирование\n"
+                  << "==============================\n"
+                  << "1  Модель 1.3 (линейная)\n"
+                  << "2  Модель 2.5 (нелинейная)\n"
+                  << "3  Модель 3.7 (Эйлер)\n"
+                  << "0  Выход\n";
+
+        int choice = ask_whole("Пункт", 1, 0, 3);
         if (choice == 0) break;
 
-        std::unique_ptr<Model> model = createModel(choice);
-        std::unique_ptr<InputSignal> input = createInput();
-        int n = readInt("\nNumber of simulation steps n", 30, 1, 100000);
+        auto plant = create_plant(choice);
+        auto drive = create_drive();
+        int steps = ask_whole("Число шагов", 40, 1, 100000);
 
         std::string info;
-        const bool stable = model->isStable(info);
-       if (const std::string report = StabilityAnalyzer::report(stable, info);  !report.empty()) {
-       std::cout << "\n" << report << "\n";
-       }
-        const std::vector<Row> rows = simulate(*model, *input, n);
+        bool stable = plant->isStable(info);
+        if (const std::string msg = StabilityAnalyzer::report(stable, info); !msg.empty()) {
+            std::cout << "\n" << msg << "\n";
+        }
 
-        printTable(rows);
+        auto history = simulate(*plant, *drive, steps);
+        print_series(history);
 
         bool diverged = false;
-        for (const Row& r : rows)
-            if (!std::isfinite(r.y) || std::fabs(r.y) > 1e6) diverged = true;
+        for (const auto& r : history) {
+            if (!std::isfinite(r.y) || std::fabs(r.y) > 1e6) {
+                diverged = true;
+                break;
+            }
+        }
         if (diverged)
-            std::cout << "\nNote: the values grew without limit (or overflowed) - the process diverges.\n";
+            std::cout << "\n[!] Процесс расходится\n";
 
-        std::string title = model->name() + " | " + model->params() + " | input: " + input->name() +
-                            " | n=" + std::to_string(n);
-       
-        std::string csvName = model->tag() + "_" + input->tag() + ".csv";
-        saveCsv(csvName, title, rows);
-        std::cout << "\nResults saved to " << csvName << "\n";
+        std::string title = plant->name() + " | " + plant->params() +
+                            " | " + drive->name() +
+                            " | n=" + std::to_string(steps);
+        std::string filename = plant->tag() + "_" + drive->tag() + ".csv";
+        save_csv(filename, title, history);
+        std::cout << "Сохранено: " << filename << "\n";
 
-        showPlot(csvName);
+        try_plot(filename);
     }
-    std::cout << "Bye!\n";
+
+    std::cout << "\nРабота завершена.\n";
     return 0;
 }
