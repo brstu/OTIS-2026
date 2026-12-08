@@ -257,9 +257,7 @@ int main()
 
     // Выполняем команду через системный вызов.
     // std::system возвращает 0, если команда завершилась успешно.
-    const int ret = std::system(cmd.c_str());
-
-    if (ret == 0) {
+    if (const int ret = std::system(cmd.c_str()); ret == 0) {
         std::cout << "График сохранён: " << png_name << "\n";
 
         // Открываем картинку стандартным просмотрщиком.
