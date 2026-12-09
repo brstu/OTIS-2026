@@ -28,3 +28,16 @@ if(OTIS03_BUILD_TESTS)
 
     add_subdirectory(test)
 endif()
+
+option(OTIS03_BUILD_DOCS "Build Doxygen documentation for task_03" ON)
+if(OTIS03_BUILD_DOCS)
+    find_package(Doxygen QUIET)
+    if(DOXYGEN_FOUND)
+        add_custom_target(ii02926_task_03_docs ALL
+            COMMAND ${DOXYGEN_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile
+            WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+            COMMENT "Generating Doxygen documentation for task_03"
+            VERBATIM
+        )
+    endif()
+endif()

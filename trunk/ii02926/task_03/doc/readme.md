@@ -64,7 +64,7 @@
 - два режима симуляции: **А** (ровно $n$ тактов) и **Б** (до выполнения $|e| < \varepsilon$);
 - переключение объекта управления (`Model 1.7`, `Model 2.9`, `Model 3.1`);
 - вывод результатов строгой таблицей в консоль и в файл `pid_result.csv`;
-- графики переходных процессов (Python / Matplotlib, `plot.py`);
+- совмещённые графики переходных процессов: выход $y(t)$, уставка $w(t)$, управление $u(t)$ и ошибка $e(t)$ на одном полотне (Python / Matplotlib, `plot.py`);
 - модульные тесты на Google Test (`test/test_pid.cpp`);
 - документацию в стиле Doxygen (`doc/html`) и командный файл полного цикла `run_all.bat`.
 
@@ -175,6 +175,7 @@ trunk/ii02926/task_03/
 | `ii02926_task_03_core` | статическая библиотека: ПИД, контур, меню + нужные `.cpp` из ЛР №2 |
 | `ii02926_task_03` | исполняемый файл программы |
 | `ii02926_task_03_tests` | модульные тесты (Google Test v1.15.2, подтягивается через `FetchContent`) |
+| `ii02926_task_03_docs` | автоматическая генерация документации Doxygen при сборке проекта (`cmake --build build`) |
 
 ---
 
@@ -386,7 +387,7 @@ $$y^* = \frac{g K_p}{1 + g K_p}\,w, \qquad e^* = \frac{1}{1 + g K_p}\,w \neq 0.$
 
 Все файлы `src/` и используемые файлы `../task_02/src/` снабжены комментариями Doxygen (`@file`, `@brief`, `@param`, `@return`, формулы `@f$ ... @f$`). Конфигурация - `Doxyfile`: вход `src` и `../task_02/src`, выход `doc/html/`, формулы через MathJax, Graphviz не требуется.
 
-Генерация: `doxygen Doxyfile` (выполняется автоматически шагом 3 `run_all.bat`, который также создаёт пустой `doc/html/.nojekyll`).
+Автоматическая генерация: цель `ii02926_task_03_docs` в `CMakeLists.txt` (через `find_package(Doxygen)`) автоматически собирает документацию по `Doxyfile` при каждом запуске `cmake --build build`, а также вызывается шагом 3 `run_all.bat` (который дополнительно создаёт `doc/html/.nojekyll`).
 
 Публикация: в настройках репозитория `Settings → Pages` источник - ветка с каталогом `doc/html`. Адрес опубликованной документации: `https://uglikstepa687-cell.github.io/OTIS-2026/trunk/ii02926/task_03/doc/html/index.html`.
 

@@ -1,10 +1,10 @@
 """
 @file plot.py
-@brief Графики переходного процесса по файлу pid_result.csv (ЛР №3, ii02926).
+@brief Совмещённый график переходного процесса по файлу pid_result.csv (ЛР №3, ii02926).
 
 Файл создаёт программа ii02926_task_03. Формат: разделитель ';', заголовок
-``t;w;e;u;y``. Сверху рисуется выход объекта y(t) и уставка w, снизу -
-управляющее воздействие u(t).
+``t;w;e;u;y``. На одном совмещённом графике строятся выход объекта y(t),
+уставка w(t), управляющее воздействие u(t) и ошибка регулирования e(t).
 
 Примеры запуска::
 
@@ -55,7 +55,7 @@ def load_csv(path):
             raise ValueError("ожидался заголовок t;w;e;u;y, получено: %r" % (header,))
         for row in reader:
             if len(row) != len(COLUMNS):
-                continue  # пустая или неполная строка
+                continue
             for name, cell in zip(COLUMNS, row):
                 data[name].append(to_float(cell))
     if not data["t"]:
@@ -77,17 +77,22 @@ def overshoot_percent(w, y):
 
 
 def build_figure(data, extra_title):
-    """Строит рисунок из двух панелей и возвращает его."""
+    """Строит совмещённый график: y(t), w(t), u(t) и ошибку e(t)."""
     import matplotlib.pyplot as plt
 
-    t, w, u, y = data["t"], data["w"], data["u"], data["y"]
-    fig, (ax_y, ax_u) = plt.subplots(2, 1, figsize=(8, 7), sharex=True)
+    t, w, e, u, y = data["t"], data["w"], data["e"], data["u"], data["y"]
+    fig, ax = plt.subplots(figsize=(9, 5.2))
 
-    ax_y.plot(t, y, "b-o", markersize=3, label="y(t) - выход объекта")
-    ax_y.plot(t, w, "k--", label="w - уставка")
-    ax_y.set_ylabel("выход")
-    ax_y.grid(True)
-    ax_y.legend(loc="best")
+    ax.plot(t, w, "k--", linewidth=1.5, label="w(t) - уставка")
+    ax.plot(t, y, "b-o", markersize=3.5, linewidth=1.8, label="y(t) - выход объекта")
+    ax.plot(t, u, "r-", linewidth=1.7, label="u(t) - управление ПИД")
+    ax.plot(t, e, "g-.", linewidth=1.6, label="e(t) - ошибка регулирования")
+
+    ax.axhline(0, color="gray", linewidth=0.8, alpha=0.6)
+    ax.set_xlabel("t (номер такта)")
+    ax.set_ylabel("значение сигнала")
+    ax.grid(True, alpha=0.6)
+    ax.legend(loc="best")
 
     title = "Переходный процесс (ПИД-регулятор)"
     sigma = overshoot_percent(w, y)
@@ -97,13 +102,7 @@ def build_figure(data, extra_title):
     title += "\n" + ", ".join(notes)
     if extra_title:
         title += "\n" + extra_title
-    ax_y.set_title(title)
-
-    ax_u.plot(t, u, "r-", label="u(t) - управление ПИД")
-    ax_u.set_xlabel("t (номер такта)")
-    ax_u.set_ylabel("управление")
-    ax_u.grid(True)
-    ax_u.legend(loc="best")
+    ax.set_title(title)
 
     fig.tight_layout()
     return fig
@@ -114,7 +113,7 @@ def main(argv=None):
     args = parse_args(sys.argv[1:] if argv is None else argv)
 
     if args.no_show:
-        matplotlib.use("Agg")  # без окна: для батников и автоматизации
+        matplotlib.use("Agg")
 
     try:
         data = load_csv(args.csv_path)
