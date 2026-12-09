@@ -21,27 +21,27 @@ public class Subject {
         // Пустой конструктор необходим для десериализации Jackson JSON
     }
 
-    // Конструктор на 9 параметров (для совместимости с ScheduleValidatorTest)
+    @SuppressWarnings("java:S107")
     public Subject(String id, String name, LessonType type, int totalLessons, int startWeek, int endWeek,
                    String teacherId, String groupId, String subgroupId) {
         this(id, null, name, type, ANY_CATEGORY, WeekType.BOTH, totalLessons, startWeek, endWeek, teacherId, groupId, subgroupId, null);
     }
 
-    // Конструктор на 10 параметров (с категорией аудитории)
+    @SuppressWarnings("java:S107")
     public Subject(String id, String name, LessonType type, String requiredRoomCategory,
                    int totalLessons, int startWeek, int endWeek,
                    String teacherId, String groupId, String subgroupId) {
         this(id, null, name, type, requiredRoomCategory, WeekType.BOTH, totalLessons, startWeek, endWeek, teacherId, groupId, subgroupId, null);
     }
 
-    // Конструктор на 11 параметров (с категорией аудитории и типом недели)
+    @SuppressWarnings("java:S107")
     public Subject(String id, String name, LessonType type, String requiredRoomCategory,
                    WeekType preferredWeekType, int totalLessons, int startWeek, int endWeek,
                    String teacherId, String groupId, String subgroupId) {
         this(id, null, name, type, requiredRoomCategory, preferredWeekType, totalLessons, startWeek, endWeek, teacherId, groupId, subgroupId, null);
     }
 
-    // Полный конструктор на 13 параметров (с привязкой к справочнику дисциплин и потоку)
+    @SuppressWarnings("java:S107")
     public Subject(String id, String disciplineId, String name, LessonType type, String requiredRoomCategory,
                    WeekType preferredWeekType, int totalLessons, int startWeek, int endWeek,
                    String teacherId, String groupId, String subgroupId, String streamId) {
