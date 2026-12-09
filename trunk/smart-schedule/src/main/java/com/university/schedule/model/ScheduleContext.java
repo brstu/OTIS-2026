@@ -11,7 +11,9 @@ public class ScheduleContext {
     private List<Lesson> lessons = new ArrayList<>();
     private List<AuditLogEntry> logs = new ArrayList<>();
 
-    public ScheduleContext() {}
+    public ScheduleContext() {
+        // Пустой конструктор необходим для десериализации Jackson JSON
+    }
 
     public List<Teacher> getTeachers() { return teachers; }
     public void setTeachers(List<Teacher> teachers) { this.teachers = teachers; }
