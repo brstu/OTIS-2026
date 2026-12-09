@@ -1,0 +1,20 @@
+# Сборка
+build/
+build_*/
+cmake-build-*/
+
+# Результаты прогона программы и тестов (картинки для отчёта лежат в doc/images/)
+pid_result.csv
+/graph.png
+test_report.txt
+test_pid_tmp.csv
+
+# Python
+__pycache__/
+*.pyc
+
+# Служебные файлы IDE и CMake
+.vs/
+.vscode/
+.idea/
+CMakeUserPresets.json

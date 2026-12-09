@@ -1,0 +1,318 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.17.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>ii02926 task_03: PID controller: Исходный файл PlantMenu.cpp</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="codefolding.js"></script>
+<script type="text/javascript" src="clipboard.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<script type="text/javascript" src="cookie.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default';
+mermaid.initialize({ startOnLoad: true, theme: theme });
+</script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr id="projectrow">
+  <td id="projectalign">
+   <div id="projectname">ii02926 task_03: PID controller<span id="projectnumber">&#160;1.0</span>
+   </div>
+   <div id="projectbrief">Дискретный ПИД-регулятор для объектов ЛР №1 (вариант 7)</div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Создано системой Doxygen 1.17.0 -->
+<script type="text/javascript">
+let searchBox = new SearchBox("searchBox", "search/",'.html');
+</script>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', codefold.init);
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', () => {
+  initMenu('',true);
+  init_search();
+});
+</script>
+<div id="main-nav-mobile">
+<div class="sm sm-dox"><input id="main-menu-state" type="checkbox"/>
+<label class="main-menu-btn" for="main-menu-state">
+<span class="main-menu-btn-icon"></span> Toggle main menu visibility</label>
+<span id="searchBoxPos1" style="position:absolute;right:8px;top:8px;height:36px;"></span>
+</div>
+</div><!-- main-nav-mobile -->
+<div id="main-nav">
+  <ul class="sm sm-dox" id="main-menu">
+    <li id="searchBoxPos2" style="float:right">
+        <div id="MSearchBox" class="MSearchBoxInactive">
+        <span class="left">
+          <span id="MSearchSelect" class="search-icon" onmouseover="return searchBox.OnSearchSelectShow()" onmouseout="return searchBox.OnSearchSelectHide()"><span class="search-icon-dropdown"></span></span>
+          <input type="text" id="MSearchField" value="" placeholder="Поиск" accesskey="S"
+               onfocus="searchBox.OnSearchFieldFocus(true)" 
+               onblur="searchBox.OnSearchFieldFocus(false)" 
+               onkeyup="searchBox.OnSearchFieldChange(event)"/>
+          </span><span class="right">
+            <a id="MSearchClose" href="javascript:searchBox.CloseResultsWindow()"><div id="MSearchCloseImg" class="close-icon"></div></a>
+          </span>
+        </div>
+    </li>
+  </ul>
+</div><!-- main-nav -->
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded',() => { initNavTree('_plant_menu_8cpp_source.html','',''); });
+</script>
+<div id="container">
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Загрузка...</div>
+<div class="SRStatus" id="Searching">Поиск...</div>
+<div class="SRStatus" id="NoMatches">Не найдено</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="header">
+  <div class="headertitle"><div class="title">PlantMenu.cpp</div></div>
+</div><!--header-->
+<div class="contents">
+<a href="_plant_menu_8cpp.html">См. документацию.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#include &quot;<a class="code" href="_plant_menu_8h.html">PlantMenu.h</a>&quot;</span></div>
+<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span> </div>
+<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="preprocessor">#include &lt;istream&gt;</span></div>
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="preprocessor">#include &lt;ostream&gt;</span></div>
+<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="preprocessor">#include &lt;string&gt;</span></div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span> </div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="preprocessor">#include &quot;<a class="code" href="_console_input_8h.html">ConsoleInput.h</a>&quot;</span></div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="preprocessor">#include &quot;<a class="code" href="_model1__7_8h.html">Model1_7.h</a>&quot;</span></div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="preprocessor">#include &quot;<a class="code" href="_model2__9_8h.html">Model2_9.h</a>&quot;</span></div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="preprocessor">#include &quot;<a class="code" href="_model3__1_8h.html">Model3_1.h</a>&quot;</span></div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span> </div>
+<div class="foldopen" id="foldopen00016" data-start="{" data-end="}">
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno"><a class="line" href="namespaceanonymous__namespace_02_plant_menu_8cpp_03.html">   16</a></span><span class="keyword">namespace </span>{</div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span> </div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno"><a class="line" href="namespaceanonymous__namespace_02_plant_menu_8cpp_03.html#a47e86b86ce5326787b09dc75646079c9">   18</a></span><span class="keyword">constexpr</span> <span class="keywordtype">int</span> <a class="code hl_variable" href="namespaceanonymous__namespace_02_plant_menu_8cpp_03.html#a47e86b86ce5326787b09dc75646079c9">kMaxSteps</a> = 100000;            </div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno"><a class="line" href="namespaceanonymous__namespace_02_plant_menu_8cpp_03.html#a147feabf460d0d83167928d95f4d2e55">   19</a></span><span class="keyword">constexpr</span> <span class="keywordtype">double</span> <a class="code hl_variable" href="namespaceanonymous__namespace_02_plant_menu_8cpp_03.html#a147feabf460d0d83167928d95f4d2e55">kModel31InitialY</a> = 1.0;     </div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno"><a class="line" href="namespaceanonymous__namespace_02_plant_menu_8cpp_03.html#a709c87ee11001608bd113f0d614ad939">   20</a></span><span class="keyword">constexpr</span> <span class="keywordtype">double</span> <a class="code hl_variable" href="namespaceanonymous__namespace_02_plant_menu_8cpp_03.html#a709c87ee11001608bd113f0d614ad939">kModel31DefaultDt</a> = 0.01;   </div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span></div>
+<div class="foldopen" id="foldopen00023" data-start="{" data-end="}">
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno"><a class="line" href="namespaceanonymous__namespace_02_plant_menu_8cpp_03.html#ad2a9a697b746e03fb9964dfaccfecb2b">   23</a></span><span class="keywordtype">double</span> <a class="code hl_function" href="namespaceanonymous__namespace_02_plant_menu_8cpp_03.html#ad2a9a697b746e03fb9964dfaccfecb2b">readPositive</a>(std::istream&amp; in, std::ostream&amp; out, <span class="keyword">const</span> std::string&amp; prompt, <span class="keywordtype">double</span> def) {</div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>    <span class="keywordflow">while</span> (<span class="keyword">true</span>) {</div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> v = <a class="code hl_function" href="_console_input_8cpp.html#ac8881a3125fff895b96aaf36a96a7aa2">readDouble</a>(in, out, prompt, def);</div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>        <span class="keywordflow">if</span> (v &gt; 0.0) {</div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>            <span class="keywordflow">return</span> v;</div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>        }</div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>        out &lt;&lt; <span class="stringliteral">&quot;  Value must be positive!\n&quot;</span>;</div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>    }</div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>}</div>
+</div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span></div>
+<div class="foldopen" id="foldopen00037" data-start="{" data-end="}">
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno"><a class="line" href="namespaceanonymous__namespace_02_plant_menu_8cpp_03.html#a808163c109dcddf273e22f0aa36e66ec">   37</a></span><span class="keywordtype">bool</span> <a class="code hl_function" href="namespaceanonymous__namespace_02_plant_menu_8cpp_03.html#a808163c109dcddf273e22f0aa36e66ec">confirmStability</a>(std::istream&amp; in, std::ostream&amp; out, <span class="keyword">const</span> <a class="code hl_class" href="class_model.html">Model</a>&amp; plant) {</div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>    <span class="keywordflow">if</span> (plant.<a class="code hl_function" href="class_model.html#a44967a859ee137c8df9f5ac8be343494">isStable</a>()) {</div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>        <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>    }</div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>    <span class="keyword">const</span> std::string warning = plant.<a class="code hl_function" href="class_model.html#a1076ea48aa5213b6f5214fed04bf670d">stabilityWarning</a>();</div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>    out &lt;&lt; <span class="charliteral">&#39;\n&#39;</span> &lt;&lt; (warning.empty() ? <span class="stringliteral">&quot;WARNING: plant is not asymptotically stable.&quot;</span> : warning)</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>        &lt;&lt; <span class="charliteral">&#39;\n&#39;</span>;</div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>    out &lt;&lt; <span class="stringliteral">&quot;Simulate unstable plant? (Y/N) [N]: &quot;</span>;</div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>    std::string answer;</div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>    <span class="keywordflow">if</span> (!std::getline(in, answer)) {</div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>        <span class="keywordflow">throw</span> <a class="code hl_class" href="class_input_closed.html">InputClosed</a>();</div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>    }</div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>    <span class="keywordflow">return</span> !answer.empty() &amp;&amp; (answer[0] == <span class="charliteral">&#39;y&#39;</span> || answer[0] == <span class="charliteral">&#39;Y&#39;</span>);</div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>}</div>
+</div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span> </div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>}  <span class="comment">// namespace</span></div>
+</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span> </div>
+<div class="foldopen" id="foldopen00054" data-start="{" data-end="}">
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno"><a class="line" href="_plant_menu_8cpp.html#ae1ae9c3193c4db0564efe2e1e40b9acd">   54</a></span><a class="code hl_struct" href="struct_plant_setup.html">PlantSetup</a> <a class="code hl_function" href="_plant_menu_8cpp.html#ae1ae9c3193c4db0564efe2e1e40b9acd">selectPlant</a>(std::istream&amp; in, std::ostream&amp; out) {</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>    out &lt;&lt; <span class="stringliteral">&quot;Choose controlled plant:\n&quot;</span></div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>        &lt;&lt; <span class="stringliteral">&quot; 1 - Model 1.7: y(t+1) = a*y(t) + b1*u(t) + b2*u(t-1) + b3*u(t-2)\n&quot;</span></div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>        &lt;&lt; <span class="stringliteral">&quot; 2 - Model 2.9: y(t+1) = a*y(t) + b*sqrt(|u(t)|)*sign(u(t))\n&quot;</span></div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>        &lt;&lt; <span class="stringliteral">&quot; 3 - Model 3.1: dy/dt = -a*y (Euler), output does not depend on u\n&quot;</span>;</div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>    <span class="keyword">const</span> <span class="keywordtype">int</span> choice = <a class="code hl_function" href="_console_input_8cpp.html#a178d4f2cc4dccb0d1af9abbe07071a13">readChoice</a>(in, out, <span class="stringliteral">&quot;Your choice: &quot;</span>, 1, 3);</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span> </div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>    <a class="code hl_struct" href="struct_plant_setup.html">PlantSetup</a> setup;</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>    <span class="keywordflow">switch</span> (choice) {</div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>        <span class="keywordflow">case</span> 1: {</div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>            <span class="keyword">const</span> <span class="keywordtype">double</span> a = <a class="code hl_function" href="_console_input_8cpp.html#ac8881a3125fff895b96aaf36a96a7aa2">readDouble</a>(in, out, <span class="stringliteral">&quot;a&quot;</span>, 0.5);</div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>            <span class="keyword">const</span> <span class="keywordtype">double</span> b1 = <a class="code hl_function" href="_console_input_8cpp.html#ac8881a3125fff895b96aaf36a96a7aa2">readDouble</a>(in, out, <span class="stringliteral">&quot;b1&quot;</span>, 0.4);</div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>            <span class="keyword">const</span> <span class="keywordtype">double</span> b2 = <a class="code hl_function" href="_console_input_8cpp.html#ac8881a3125fff895b96aaf36a96a7aa2">readDouble</a>(in, out, <span class="stringliteral">&quot;b2&quot;</span>, 0.2);</div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>            <span class="keyword">const</span> <span class="keywordtype">double</span> b3 = <a class="code hl_function" href="_console_input_8cpp.html#ac8881a3125fff895b96aaf36a96a7aa2">readDouble</a>(in, out, <span class="stringliteral">&quot;b3&quot;</span>, 0.1);</div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>            setup.<a class="code hl_variable" href="struct_plant_setup.html#a55059386568e4098bc5f568ffae7b8d6">model</a> = std::make_unique&lt;Model1_7&gt;(a, b1, b2, b3);</div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>            <span class="keywordflow">break</span>;</div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>        }</div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>        <span class="keywordflow">case</span> 2: {</div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>            <span class="keyword">const</span> <span class="keywordtype">double</span> a = <a class="code hl_function" href="_console_input_8cpp.html#ac8881a3125fff895b96aaf36a96a7aa2">readDouble</a>(in, out, <span class="stringliteral">&quot;a&quot;</span>, 0.5);</div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>            <span class="keyword">const</span> <span class="keywordtype">double</span> b = <a class="code hl_function" href="_console_input_8cpp.html#ac8881a3125fff895b96aaf36a96a7aa2">readDouble</a>(in, out, <span class="stringliteral">&quot;b&quot;</span>, 1.0);</div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>            setup.<a class="code hl_variable" href="struct_plant_setup.html#a55059386568e4098bc5f568ffae7b8d6">model</a> = std::make_unique&lt;Model2_9&gt;(a, b);</div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>            <span class="keywordflow">break</span>;</div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>        }</div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>        <span class="keywordflow">default</span>: {</div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>            <span class="keyword">const</span> <span class="keywordtype">double</span> a = <a class="code hl_function" href="_console_input_8cpp.html#ac8881a3125fff895b96aaf36a96a7aa2">readDouble</a>(in, out, <span class="stringliteral">&quot;a&quot;</span>, 0.5);</div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>            <span class="keyword">const</span> <span class="keywordtype">double</span> dt = <a class="code hl_function" href="namespaceanonymous__namespace_02_plant_menu_8cpp_03.html#ad2a9a697b746e03fb9964dfaccfecb2b">readPositive</a>(in, out, <span class="stringliteral">&quot;h (Euler step)&quot;</span>, <a class="code hl_variable" href="namespaceanonymous__namespace_02_plant_menu_8cpp_03.html#a709c87ee11001608bd113f0d614ad939">kModel31DefaultDt</a>);</div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>            setup.<a class="code hl_variable" href="struct_plant_setup.html#a55059386568e4098bc5f568ffae7b8d6">model</a> = std::make_unique&lt;Model3_1&gt;(a, dt);</div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>            setup.<a class="code hl_variable" href="struct_plant_setup.html#a05050504da1e87eb4d9e102f9ff6cc06">initialOutput</a> = <a class="code hl_variable" href="namespaceanonymous__namespace_02_plant_menu_8cpp_03.html#a147feabf460d0d83167928d95f4d2e55">kModel31InitialY</a>;</div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>            setup.<a class="code hl_variable" href="struct_plant_setup.html#a55e6baba8eee4230d58703b9158ff49a">controllable</a> = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>            out &lt;&lt; <span class="stringliteral">&quot;\nNOTE: Model 3.1 ignores the control input u, so the PID cannot &quot;</span></div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>                   <span class="stringliteral">&quot;influence y; u will only saturate.\n&quot;</span>;</div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>            <span class="keywordflow">break</span>;</div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>        }</div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>    }</div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span> </div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>    out &lt;&lt; <span class="stringliteral">&quot;\nPlant: &quot;</span> &lt;&lt; setup.<a class="code hl_variable" href="struct_plant_setup.html#a55059386568e4098bc5f568ffae7b8d6">model</a>-&gt;<a class="code hl_function" href="class_model.html#a4a798ae484d2e9045e499c0e42837272">name</a>() &lt;&lt; <span class="charliteral">&#39;\n&#39;</span>;</div>
+<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>    <span class="keywordflow">if</span> (!<a class="code hl_function" href="namespaceanonymous__namespace_02_plant_menu_8cpp_03.html#a808163c109dcddf273e22f0aa36e66ec">confirmStability</a>(in, out, *setup.<a class="code hl_variable" href="struct_plant_setup.html#a55059386568e4098bc5f568ffae7b8d6">model</a>)) {</div>
+<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>        out &lt;&lt; <span class="stringliteral">&quot;Simulation cancelled.\n&quot;</span>;</div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>        setup.<a class="code hl_variable" href="struct_plant_setup.html#a55059386568e4098bc5f568ffae7b8d6">model</a>.reset();</div>
+<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>    }</div>
+<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>    <span class="keywordflow">return</span> setup;</div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>}</div>
+</div>
+<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span> </div>
+<div class="foldopen" id="foldopen00097" data-start="{" data-end="}">
+<div class="line"><a id="l00097" name="l00097"></a><span class="lineno"><a class="line" href="_plant_menu_8cpp.html#ae42cd54d608d92ef28cd72a3312ab22a">   97</a></span><a class="code hl_struct" href="struct_pid_controller_1_1_config.html">PidController::Config</a> <a class="code hl_function" href="_plant_menu_8cpp.html#ae42cd54d608d92ef28cd72a3312ab22a">readPidConfig</a>(std::istream&amp; in, std::ostream&amp; out) {</div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>    out &lt;&lt; <span class="stringliteral">&quot;\nPID controller settings:\n&quot;</span>;</div>
+<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>    <a class="code hl_struct" href="struct_pid_controller_1_1_config.html">PidController::Config</a> cfg;</div>
+<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>    cfg.<a class="code hl_variable" href="struct_pid_controller_1_1_config.html#a30bf1f1e30ce6857e2f85b6a6482b8ea">kp</a> = <a class="code hl_function" href="_console_input_8cpp.html#ac8881a3125fff895b96aaf36a96a7aa2">readDouble</a>(in, out, <span class="stringliteral">&quot;Kp&quot;</span>, 0.5);</div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>    cfg.<a class="code hl_variable" href="struct_pid_controller_1_1_config.html#a85b98466f991acbae3ee5dccd9f68be9">ki</a> = <a class="code hl_function" href="_console_input_8cpp.html#ac8881a3125fff895b96aaf36a96a7aa2">readDouble</a>(in, out, <span class="stringliteral">&quot;Ki&quot;</span>, 0.5);</div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>    cfg.<a class="code hl_variable" href="struct_pid_controller_1_1_config.html#af11554f718ad533d861c0ac8c7873eae">kd</a> = <a class="code hl_function" href="_console_input_8cpp.html#ac8881a3125fff895b96aaf36a96a7aa2">readDouble</a>(in, out, <span class="stringliteral">&quot;Kd&quot;</span>, 0.2);</div>
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>    cfg.<a class="code hl_variable" href="struct_pid_controller_1_1_config.html#a73240471c8c696f34a6b6ab80599b7d1">dt</a> = <a class="code hl_function" href="namespaceanonymous__namespace_02_plant_menu_8cpp_03.html#ad2a9a697b746e03fb9964dfaccfecb2b">readPositive</a>(in, out, <span class="stringliteral">&quot;dt (sampling step)&quot;</span>, 1.0);</div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>    <span class="keywordflow">while</span> (<span class="keyword">true</span>) {</div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>        cfg.<a class="code hl_variable" href="struct_pid_controller_1_1_config.html#a0434ed94ca73e3cd79fa2b831ae1d5e9">uMin</a> = <a class="code hl_function" href="_console_input_8cpp.html#ac8881a3125fff895b96aaf36a96a7aa2">readDouble</a>(in, out, <span class="stringliteral">&quot;PID uMin&quot;</span>, -20.0);</div>
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>        cfg.<a class="code hl_variable" href="struct_pid_controller_1_1_config.html#abf0564044a7a18c3d2d3c946e10dbe06">uMax</a> = <a class="code hl_function" href="_console_input_8cpp.html#ac8881a3125fff895b96aaf36a96a7aa2">readDouble</a>(in, out, <span class="stringliteral">&quot;PID uMax&quot;</span>, 20.0);</div>
+<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>        <span class="keywordflow">if</span> (<a class="code hl_function" href="class_pid_controller.html#a1196d75c6411ffe140d12f8b0f8a632d">PidController::isValid</a>(cfg)) {</div>
+<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>            <span class="keywordflow">return</span> cfg;</div>
+<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>        }</div>
+<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>        out &lt;&lt; <span class="stringliteral">&quot;  uMin must be less than uMax! Enter other numbers.\n&quot;</span>;</div>
+<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>    }</div>
+<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>}</div>
+</div>
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span> </div>
+<div class="foldopen" id="foldopen00114" data-start="{" data-end="}">
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno"><a class="line" href="_plant_menu_8cpp.html#aed120fd72c5cd46f2974f5cee353b00c">  114</a></span><a class="code hl_struct" href="struct_sim_params.html">SimParams</a> <a class="code hl_function" href="_plant_menu_8cpp.html#aed120fd72c5cd46f2974f5cee353b00c">readSimParams</a>(std::istream&amp; in, std::ostream&amp; out, <span class="keywordtype">double</span> initialOutput) {</div>
+<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>    <a class="code hl_struct" href="struct_sim_params.html">SimParams</a> params;</div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>    params.<a class="code hl_variable" href="struct_sim_params.html#a479b851118081f11630d1e203c8e8522">initialOutput</a> = initialOutput;</div>
+<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>    params.<a class="code hl_variable" href="struct_sim_params.html#a66d4949a14924cb48c3e34f4aee4c660">setpoint</a> = <a class="code hl_function" href="_console_input_8cpp.html#ac8881a3125fff895b96aaf36a96a7aa2">readDouble</a>(in, out, <span class="stringliteral">&quot;\nSetpoint w&quot;</span>, 10.0);</div>
+<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span> </div>
+<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>    out &lt;&lt; <span class="stringliteral">&quot;Choose simulation mode:\n&quot;</span></div>
+<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>        &lt;&lt; <span class="stringliteral">&quot; 1 - Mode A: fixed number of steps n\n&quot;</span></div>
+<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>        &lt;&lt; <span class="stringliteral">&quot; 2 - Mode B: until |e| &lt; eps (steady state)\n&quot;</span>;</div>
+<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>    <span class="keyword">const</span> <span class="keywordtype">int</span> mode = <a class="code hl_function" href="_console_input_8cpp.html#a178d4f2cc4dccb0d1af9abbe07071a13">readChoice</a>(in, out, <span class="stringliteral">&quot;Your choice: &quot;</span>, 1, 2);</div>
+<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span> </div>
+<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>    <span class="keywordflow">if</span> (mode == 1) {</div>
+<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>        params.<a class="code hl_variable" href="struct_sim_params.html#afbbd0beb7ecbf37942fbfec9b1abdb21">mode</a> = <a class="code hl_enumvalue" href="_closed_loop_8h.html#a625c4eced5cd956404990e73f3950258a14dea9c73b8771143699cd59f2f7b4bc">SimMode::FixedSteps</a>;</div>
+<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>        <span class="keywordflow">while</span> (<span class="keyword">true</span>) {</div>
+<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>            params.<a class="code hl_variable" href="struct_sim_params.html#a20abf0f82dc6184c9373b433480c42dc">steps</a> = <a class="code hl_function" href="_console_input_8cpp.html#ad6ef448cc1d761ff0a9b5756c00d047a">readInt</a>(in, out, <span class="stringliteral">&quot;Number of steps n&quot;</span>, 20);</div>
+<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>            <span class="keywordflow">if</span> (params.<a class="code hl_variable" href="struct_sim_params.html#a20abf0f82dc6184c9373b433480c42dc">steps</a> &gt;= 1 &amp;&amp; params.<a class="code hl_variable" href="struct_sim_params.html#a20abf0f82dc6184c9373b433480c42dc">steps</a> &lt;= <a class="code hl_variable" href="namespaceanonymous__namespace_02_plant_menu_8cpp_03.html#a47e86b86ce5326787b09dc75646079c9">kMaxSteps</a>) {</div>
+<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>                <span class="keywordflow">break</span>;</div>
+<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>            }</div>
+<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>            out &lt;&lt; <span class="stringliteral">&quot;  Enter integer from 1 to &quot;</span> &lt;&lt; <a class="code hl_variable" href="namespaceanonymous__namespace_02_plant_menu_8cpp_03.html#a47e86b86ce5326787b09dc75646079c9">kMaxSteps</a> &lt;&lt; <span class="stringliteral">&quot;!\n&quot;</span>;</div>
+<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>        }</div>
+<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>    } <span class="keywordflow">else</span> {</div>
+<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>        params.<a class="code hl_variable" href="struct_sim_params.html#afbbd0beb7ecbf37942fbfec9b1abdb21">mode</a> = <a class="code hl_enumvalue" href="_closed_loop_8h.html#a625c4eced5cd956404990e73f3950258af72c8d82921b238fdc90036aa9b4bf4d">SimMode::UntilSettled</a>;</div>
+<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>        params.<a class="code hl_variable" href="struct_sim_params.html#a3edd39db0a8cb41fd7a479789b2dd89b">eps</a> = <a class="code hl_function" href="namespaceanonymous__namespace_02_plant_menu_8cpp_03.html#ad2a9a697b746e03fb9964dfaccfecb2b">readPositive</a>(in, out, <span class="stringliteral">&quot;eps (target accuracy)&quot;</span>, 0.05);</div>
+<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span>        params.<a class="code hl_variable" href="struct_sim_params.html#abe602bb85483dc8ebbe165202969ecb8">maxSteps</a> = <a class="code hl_variable" href="namespaceanonymous__namespace_02_plant_menu_8cpp_03.html#a47e86b86ce5326787b09dc75646079c9">kMaxSteps</a>;</div>
+<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span>    }</div>
+<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span>    <span class="keywordflow">return</span> params;</div>
+<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span>}</div>
+</div>
+<div class="ttc" id="a_closed_loop_8h_html_a625c4eced5cd956404990e73f3950258a14dea9c73b8771143699cd59f2f7b4bc"><div class="ttname"><a href="_closed_loop_8h.html#a625c4eced5cd956404990e73f3950258a14dea9c73b8771143699cd59f2f7b4bc">SimMode::FixedSteps</a></div><div class="ttdeci">@ FixedSteps</div><div class="ttdoc">Режим А: ровно steps тактов.</div><div class="ttdef"><b>Определения</b> <a href="_closed_loop_8h_source.html#l00027">ClosedLoop.h:27</a></div></div>
+<div class="ttc" id="a_closed_loop_8h_html_a625c4eced5cd956404990e73f3950258af72c8d82921b238fdc90036aa9b4bf4d"><div class="ttname"><a href="_closed_loop_8h.html#a625c4eced5cd956404990e73f3950258af72c8d82921b238fdc90036aa9b4bf4d">SimMode::UntilSettled</a></div><div class="ttdeci">@ UntilSettled</div><div class="ttdoc">Режим Б: до выполнения .</div><div class="ttdef"><b>Определения</b> <a href="_closed_loop_8h_source.html#l00028">ClosedLoop.h:28</a></div></div>
+<div class="ttc" id="a_console_input_8cpp_html_a178d4f2cc4dccb0d1af9abbe07071a13"><div class="ttname"><a href="_console_input_8cpp.html#a178d4f2cc4dccb0d1af9abbe07071a13">readChoice</a></div><div class="ttdeci">int readChoice(std::istream &amp;in, std::ostream &amp;out, const std::string &amp;prompt, int lo, int hi)</div><div class="ttdef"><b>Определения</b> <a href="_console_input_8cpp_source.html#l00068">ConsoleInput.cpp:68</a></div></div>
+<div class="ttc" id="a_console_input_8cpp_html_ac8881a3125fff895b96aaf36a96a7aa2"><div class="ttname"><a href="_console_input_8cpp.html#ac8881a3125fff895b96aaf36a96a7aa2">readDouble</a></div><div class="ttdeci">double readDouble(std::istream &amp;in, std::ostream &amp;out, const std::string &amp;prompt, double def)</div><div class="ttdef"><b>Определения</b> <a href="_console_input_8cpp_source.html#l00050">ConsoleInput.cpp:50</a></div></div>
+<div class="ttc" id="a_console_input_8cpp_html_ad6ef448cc1d761ff0a9b5756c00d047a"><div class="ttname"><a href="_console_input_8cpp.html#ad6ef448cc1d761ff0a9b5756c00d047a">readInt</a></div><div class="ttdeci">int readInt(std::istream &amp;in, std::ostream &amp;out, const std::string &amp;prompt, int def)</div><div class="ttdef"><b>Определения</b> <a href="_console_input_8cpp_source.html#l00059">ConsoleInput.cpp:59</a></div></div>
+<div class="ttc" id="a_console_input_8h_html"><div class="ttname"><a href="_console_input_8h.html">ConsoleInput.h</a></div></div>
+<div class="ttc" id="a_model1__7_8h_html"><div class="ttname"><a href="_model1__7_8h.html">Model1_7.h</a></div></div>
+<div class="ttc" id="a_model2__9_8h_html"><div class="ttname"><a href="_model2__9_8h.html">Model2_9.h</a></div></div>
+<div class="ttc" id="a_model3__1_8h_html"><div class="ttname"><a href="_model3__1_8h.html">Model3_1.h</a></div></div>
+<div class="ttc" id="a_plant_menu_8cpp_html_ae1ae9c3193c4db0564efe2e1e40b9acd"><div class="ttname"><a href="_plant_menu_8cpp.html#ae1ae9c3193c4db0564efe2e1e40b9acd">selectPlant</a></div><div class="ttdeci">PlantSetup selectPlant(std::istream &amp;in, std::ostream &amp;out)</div><div class="ttdoc">Меню выбора одной из трёх моделей варианта 7 и ввод её параметров.</div><div class="ttdef"><b>Определения</b> <a href="#l00054">PlantMenu.cpp:54</a></div></div>
+<div class="ttc" id="a_plant_menu_8cpp_html_ae42cd54d608d92ef28cd72a3312ab22a"><div class="ttname"><a href="_plant_menu_8cpp.html#ae42cd54d608d92ef28cd72a3312ab22a">readPidConfig</a></div><div class="ttdeci">PidController::Config readPidConfig(std::istream &amp;in, std::ostream &amp;out)</div><div class="ttdoc">Ввод параметров ПИД-регулятора .</div><div class="ttdef"><b>Определения</b> <a href="#l00097">PlantMenu.cpp:97</a></div></div>
+<div class="ttc" id="a_plant_menu_8cpp_html_aed120fd72c5cd46f2974f5cee353b00c"><div class="ttname"><a href="_plant_menu_8cpp.html#aed120fd72c5cd46f2974f5cee353b00c">readSimParams</a></div><div class="ttdeci">SimParams readSimParams(std::istream &amp;in, std::ostream &amp;out, double initialOutput)</div><div class="ttdoc">Ввод уставки и выбор режима симуляции.</div><div class="ttdef"><b>Определения</b> <a href="#l00114">PlantMenu.cpp:114</a></div></div>
+<div class="ttc" id="a_plant_menu_8h_html"><div class="ttname"><a href="_plant_menu_8h.html">PlantMenu.h</a></div><div class="ttdoc">Консольные диалоги: выбор объекта управления, настройка регулятора и параметров симуляции.</div></div>
+<div class="ttc" id="aclass_input_closed_html"><div class="ttname"><a href="class_input_closed.html">InputClosed</a></div><div class="ttdef"><b>Определения</b> <a href="_console_input_8h_source.html#l00008">ConsoleInput.h:8</a></div></div>
+<div class="ttc" id="aclass_model_html"><div class="ttname"><a href="class_model.html">Model</a></div><div class="ttdef"><b>Определения</b> <a href="_model_8h_source.html#l00006">Model.h:6</a></div></div>
+<div class="ttc" id="aclass_model_html_a1076ea48aa5213b6f5214fed04bf670d"><div class="ttname"><a href="class_model.html#a1076ea48aa5213b6f5214fed04bf670d">Model::stabilityWarning</a></div><div class="ttdeci">virtual std::string stabilityWarning() const</div><div class="ttdef"><b>Определения</b> <a href="_model_8h_source.html#l00033">Model.h:33</a></div></div>
+<div class="ttc" id="aclass_model_html_a44967a859ee137c8df9f5ac8be343494"><div class="ttname"><a href="class_model.html#a44967a859ee137c8df9f5ac8be343494">Model::isStable</a></div><div class="ttdeci">virtual bool isStable() const</div><div class="ttdef"><b>Определения</b> <a href="_model_8h_source.html#l00029">Model.h:29</a></div></div>
+<div class="ttc" id="aclass_model_html_a4a798ae484d2e9045e499c0e42837272"><div class="ttname"><a href="class_model.html#a4a798ae484d2e9045e499c0e42837272">Model::name</a></div><div class="ttdeci">virtual std::string name() const =0</div></div>
+<div class="ttc" id="aclass_pid_controller_html_a1196d75c6411ffe140d12f8b0f8a632d"><div class="ttname"><a href="class_pid_controller.html#a1196d75c6411ffe140d12f8b0f8a632d">PidController::isValid</a></div><div class="ttdeci">static bool isValid(const Config &amp;cfg) noexcept</div><div class="ttdoc">Проверяет параметры на корректность.</div><div class="ttdef"><b>Определения</b> <a href="_pid_controller_8cpp_source.html#l00010">PidController.cpp:10</a></div></div>
+<div class="ttc" id="anamespaceanonymous__namespace_02_plant_menu_8cpp_03_html_a147feabf460d0d83167928d95f4d2e55"><div class="ttname"><a href="namespaceanonymous__namespace_02_plant_menu_8cpp_03.html#a147feabf460d0d83167928d95f4d2e55">anonymous_namespace{PlantMenu.cpp}::kModel31InitialY</a></div><div class="ttdeci">constexpr double kModel31InitialY</div><div class="ttdoc">Начальное состояние Model3_1 (INITIAL_Y из ЛР №2).</div><div class="ttdef"><b>Определения</b> <a href="#l00019">PlantMenu.cpp:19</a></div></div>
+<div class="ttc" id="anamespaceanonymous__namespace_02_plant_menu_8cpp_03_html_a47e86b86ce5326787b09dc75646079c9"><div class="ttname"><a href="namespaceanonymous__namespace_02_plant_menu_8cpp_03.html#a47e86b86ce5326787b09dc75646079c9">anonymous_namespace{PlantMenu.cpp}::kMaxSteps</a></div><div class="ttdeci">constexpr int kMaxSteps</div><div class="ttdoc">Верхний предел числа тактов в режиме А и Б.</div><div class="ttdef"><b>Определения</b> <a href="#l00018">PlantMenu.cpp:18</a></div></div>
+<div class="ttc" id="anamespaceanonymous__namespace_02_plant_menu_8cpp_03_html_a709c87ee11001608bd113f0d614ad939"><div class="ttname"><a href="namespaceanonymous__namespace_02_plant_menu_8cpp_03.html#a709c87ee11001608bd113f0d614ad939">anonymous_namespace{PlantMenu.cpp}::kModel31DefaultDt</a></div><div class="ttdeci">constexpr double kModel31DefaultDt</div><div class="ttdoc">Шаг Эйлера по умолчанию для Model3_1.</div><div class="ttdef"><b>Определения</b> <a href="#l00020">PlantMenu.cpp:20</a></div></div>
+<div class="ttc" id="anamespaceanonymous__namespace_02_plant_menu_8cpp_03_html_a808163c109dcddf273e22f0aa36e66ec"><div class="ttname"><a href="namespaceanonymous__namespace_02_plant_menu_8cpp_03.html#a808163c109dcddf273e22f0aa36e66ec">anonymous_namespace{PlantMenu.cpp}::confirmStability</a></div><div class="ttdeci">bool confirmStability(std::istream &amp;in, std::ostream &amp;out, const Model &amp;plant)</div><div class="ttdoc">Печатает отчёт об устойчивости и при необходимости спрашивает подтверждение.</div><div class="ttdef"><b>Определения</b> <a href="#l00037">PlantMenu.cpp:37</a></div></div>
+<div class="ttc" id="anamespaceanonymous__namespace_02_plant_menu_8cpp_03_html_ad2a9a697b746e03fb9964dfaccfecb2b"><div class="ttname"><a href="namespaceanonymous__namespace_02_plant_menu_8cpp_03.html#ad2a9a697b746e03fb9964dfaccfecb2b">anonymous_namespace{PlantMenu.cpp}::readPositive</a></div><div class="ttdeci">double readPositive(std::istream &amp;in, std::ostream &amp;out, const std::string &amp;prompt, double def)</div><div class="ttdoc">Запрашивает число, пока оно не станет строго положительным.</div><div class="ttdef"><b>Определения</b> <a href="#l00023">PlantMenu.cpp:23</a></div></div>
+<div class="ttc" id="astruct_pid_controller_1_1_config_html"><div class="ttname"><a href="struct_pid_controller_1_1_config.html">PidController::Config</a></div><div class="ttdoc">Параметры регулятора.</div><div class="ttdef"><b>Определения</b> <a href="_pid_controller_8h_source.html#l00030">PidController.h:30</a></div></div>
+<div class="ttc" id="astruct_pid_controller_1_1_config_html_a0434ed94ca73e3cd79fa2b831ae1d5e9"><div class="ttname"><a href="struct_pid_controller_1_1_config.html#a0434ed94ca73e3cd79fa2b831ae1d5e9">PidController::Config::uMin</a></div><div class="ttdeci">double uMin</div><div class="ttdoc">Нижний предел управляющего воздействия.</div><div class="ttdef"><b>Определения</b> <a href="_pid_controller_8h_source.html#l00035">PidController.h:35</a></div></div>
+<div class="ttc" id="astruct_pid_controller_1_1_config_html_a30bf1f1e30ce6857e2f85b6a6482b8ea"><div class="ttname"><a href="struct_pid_controller_1_1_config.html#a30bf1f1e30ce6857e2f85b6a6482b8ea">PidController::Config::kp</a></div><div class="ttdeci">double kp</div><div class="ttdoc">Коэффициент пропорциональной части .</div><div class="ttdef"><b>Определения</b> <a href="_pid_controller_8h_source.html#l00031">PidController.h:31</a></div></div>
+<div class="ttc" id="astruct_pid_controller_1_1_config_html_a73240471c8c696f34a6b6ab80599b7d1"><div class="ttname"><a href="struct_pid_controller_1_1_config.html#a73240471c8c696f34a6b6ab80599b7d1">PidController::Config::dt</a></div><div class="ttdeci">double dt</div><div class="ttdoc">Шаг квантования , строго больше нуля.</div><div class="ttdef"><b>Определения</b> <a href="_pid_controller_8h_source.html#l00034">PidController.h:34</a></div></div>
+<div class="ttc" id="astruct_pid_controller_1_1_config_html_a85b98466f991acbae3ee5dccd9f68be9"><div class="ttname"><a href="struct_pid_controller_1_1_config.html#a85b98466f991acbae3ee5dccd9f68be9">PidController::Config::ki</a></div><div class="ttdeci">double ki</div><div class="ttdoc">Коэффициент интегральной части .</div><div class="ttdef"><b>Определения</b> <a href="_pid_controller_8h_source.html#l00032">PidController.h:32</a></div></div>
+<div class="ttc" id="astruct_pid_controller_1_1_config_html_abf0564044a7a18c3d2d3c946e10dbe06"><div class="ttname"><a href="struct_pid_controller_1_1_config.html#abf0564044a7a18c3d2d3c946e10dbe06">PidController::Config::uMax</a></div><div class="ttdeci">double uMax</div><div class="ttdoc">Верхний предел управляющего воздействия.</div><div class="ttdef"><b>Определения</b> <a href="_pid_controller_8h_source.html#l00036">PidController.h:36</a></div></div>
+<div class="ttc" id="astruct_pid_controller_1_1_config_html_af11554f718ad533d861c0ac8c7873eae"><div class="ttname"><a href="struct_pid_controller_1_1_config.html#af11554f718ad533d861c0ac8c7873eae">PidController::Config::kd</a></div><div class="ttdeci">double kd</div><div class="ttdoc">Коэффициент дифференциальной части .</div><div class="ttdef"><b>Определения</b> <a href="_pid_controller_8h_source.html#l00033">PidController.h:33</a></div></div>
+<div class="ttc" id="astruct_plant_setup_html"><div class="ttname"><a href="struct_plant_setup.html">PlantSetup</a></div><div class="ttdoc">Выбранный пользователем объект управления.</div><div class="ttdef"><b>Определения</b> <a href="_plant_menu_8h_source.html#l00021">PlantMenu.h:21</a></div></div>
+<div class="ttc" id="astruct_plant_setup_html_a05050504da1e87eb4d9e102f9ff6cc06"><div class="ttname"><a href="struct_plant_setup.html#a05050504da1e87eb4d9e102f9ff6cc06">PlantSetup::initialOutput</a></div><div class="ttdeci">double initialOutput</div><div class="ttdoc">Выход объекта до первого такта .</div><div class="ttdef"><b>Определения</b> <a href="_plant_menu_8h_source.html#l00023">PlantMenu.h:23</a></div></div>
+<div class="ttc" id="astruct_plant_setup_html_a55059386568e4098bc5f568ffae7b8d6"><div class="ttname"><a href="struct_plant_setup.html#a55059386568e4098bc5f568ffae7b8d6">PlantSetup::model</a></div><div class="ttdeci">std::unique_ptr&lt; Model &gt; model</div><div class="ttdoc">Объект; пустой указатель - пользователь отказался.</div><div class="ttdef"><b>Определения</b> <a href="_plant_menu_8h_source.html#l00022">PlantMenu.h:22</a></div></div>
+<div class="ttc" id="astruct_plant_setup_html_a55e6baba8eee4230d58703b9158ff49a"><div class="ttname"><a href="struct_plant_setup.html#a55e6baba8eee4230d58703b9158ff49a">PlantSetup::controllable</a></div><div class="ttdeci">bool controllable</div><div class="ttdoc">false, если выход не зависит от управления (модель 3.1).</div><div class="ttdef"><b>Определения</b> <a href="_plant_menu_8h_source.html#l00024">PlantMenu.h:24</a></div></div>
+<div class="ttc" id="astruct_sim_params_html"><div class="ttname"><a href="struct_sim_params.html">SimParams</a></div><div class="ttdoc">Параметры симуляции.</div><div class="ttdef"><b>Определения</b> <a href="_closed_loop_8h_source.html#l00041">ClosedLoop.h:41</a></div></div>
+<div class="ttc" id="astruct_sim_params_html_a20abf0f82dc6184c9373b433480c42dc"><div class="ttname"><a href="struct_sim_params.html#a20abf0f82dc6184c9373b433480c42dc">SimParams::steps</a></div><div class="ttdeci">int steps</div><div class="ttdoc">Режим А: число тактов .</div><div class="ttdef"><b>Определения</b> <a href="_closed_loop_8h_source.html#l00045">ClosedLoop.h:45</a></div></div>
+<div class="ttc" id="astruct_sim_params_html_a3edd39db0a8cb41fd7a479789b2dd89b"><div class="ttname"><a href="struct_sim_params.html#a3edd39db0a8cb41fd7a479789b2dd89b">SimParams::eps</a></div><div class="ttdeci">double eps</div><div class="ttdoc">Режим Б: допуск .</div><div class="ttdef"><b>Определения</b> <a href="_closed_loop_8h_source.html#l00046">ClosedLoop.h:46</a></div></div>
+<div class="ttc" id="astruct_sim_params_html_a479b851118081f11630d1e203c8e8522"><div class="ttname"><a href="struct_sim_params.html#a479b851118081f11630d1e203c8e8522">SimParams::initialOutput</a></div><div class="ttdeci">double initialOutput</div><div class="ttdoc">Выход объекта до первого такта .</div><div class="ttdef"><b>Определения</b> <a href="_closed_loop_8h_source.html#l00044">ClosedLoop.h:44</a></div></div>
+<div class="ttc" id="astruct_sim_params_html_a66d4949a14924cb48c3e34f4aee4c660"><div class="ttname"><a href="struct_sim_params.html#a66d4949a14924cb48c3e34f4aee4c660">SimParams::setpoint</a></div><div class="ttdeci">double setpoint</div><div class="ttdoc">Уставка  (конечное число).</div><div class="ttdef"><b>Определения</b> <a href="_closed_loop_8h_source.html#l00043">ClosedLoop.h:43</a></div></div>
+<div class="ttc" id="astruct_sim_params_html_abe602bb85483dc8ebbe165202969ecb8"><div class="ttname"><a href="struct_sim_params.html#abe602bb85483dc8ebbe165202969ecb8">SimParams::maxSteps</a></div><div class="ttdeci">int maxSteps</div><div class="ttdoc">Режим Б: предельное число тактов (защита от зацикливания).</div><div class="ttdef"><b>Определения</b> <a href="_closed_loop_8h_source.html#l00047">ClosedLoop.h:47</a></div></div>
+<div class="ttc" id="astruct_sim_params_html_afbbd0beb7ecbf37942fbfec9b1abdb21"><div class="ttname"><a href="struct_sim_params.html#afbbd0beb7ecbf37942fbfec9b1abdb21">SimParams::mode</a></div><div class="ttdeci">SimMode mode</div><div class="ttdoc">Режим А или Б.</div><div class="ttdef"><b>Определения</b> <a href="_closed_loop_8h_source.html#l00042">ClosedLoop.h:42</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+</div><!-- container -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a href="dir_3b8f5334fb64880bb41881ce5b78ecce.html">src</a></li><li class="navelem"><a href="_plant_menu_8cpp.html">PlantMenu.cpp</a></li>
+    <li class="footer">Создано системой <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.17.0 </li>
+  </ul>
+</div>
+</body>
+</html>
