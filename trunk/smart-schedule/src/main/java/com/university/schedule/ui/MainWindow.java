@@ -135,7 +135,7 @@ public class MainWindow extends JFrame {
     private transient Runnable refreshLogsAction;
 
     private double zoomFactor = 1.0;
-    private static final int currentFontSize = 12;
+    private static final int  CURRENT_FONT_SIZE = 12;
     private int gridGap = 4;
     private String universityTitle = "БрГТУ — Брестский государственный технический университет";
     private Color accentColor = new Color(124, 58, 237);
@@ -247,7 +247,7 @@ public class MainWindow extends JFrame {
         JPanel bar = new JPanel(new BorderLayout(12, 0));
         bar.setBorder(new EmptyBorder(6, 14, 6, 14));
         statusLabel = new JLabel("Готово к работе");
-        statusLabel.setFont(new Font(FONT_NAME, Font.BOLD, currentFontSize));
+        statusLabel.setFont(new Font(FONT_NAME, Font.BOLD,  CURRENT_FONT_SIZE));
         bar.add(statusLabel, BorderLayout.WEST);
         JPanel zoomPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
         JLabel zTitle = new JLabel("Масштаб сетки:");
@@ -317,7 +317,7 @@ public class MainWindow extends JFrame {
 
     private JLabel createWebLink(String text, boolean isCurrent, Runnable onClick) {
         JLabel link = new JLabel(text);
-        Font base = new Font(FONT_NAME, isCurrent ? Font.BOLD : Font.PLAIN, currentFontSize + 1);
+        Font base = new Font(FONT_NAME, isCurrent ? Font.BOLD : Font.PLAIN,  CURRENT_FONT_SIZE + 1);
         if (isCurrent || onClick == null) {
             link.setFont(base);
         } else {
@@ -379,7 +379,7 @@ public class MainWindow extends JFrame {
         JPanel topBox = new JPanel(new BorderLayout(0, 6));
         topBox.add(buildWebBreadcrumbs(CARD_FACULTIES), BorderLayout.NORTH);
         JLabel title = new JLabel(HTML_BOLD_OPEN + "Выберите факультет БрГТУ<br>Нажмите на раздел факультета, чтобы перейти к выбору курса и специальности" + HTML_CLOSE);
-        title.setFont(new Font(FONT_NAME, Font.PLAIN, currentFontSize + 2));
+        title.setFont(new Font(FONT_NAME, Font.PLAIN,  CURRENT_FONT_SIZE + 2));
         topBox.add(title, BorderLayout.CENTER);
         facultiesPanel.add(topBox, BorderLayout.NORTH);
         Set<String> allFacs = new LinkedHashSet<>(BRGTU_FACULTIES);
@@ -533,7 +533,7 @@ public class MainWindow extends JFrame {
         breadcrumbPanel.add(buildWebBreadcrumbs(CARD_GRID));
         JPanel topBar = buildScheduleTopBar();
         sheetHeaderLabel = new JLabel("РАСПИСАНИЕ ЗАНЯТИЙ", SwingConstants.CENTER);
-        sheetHeaderLabel.setFont(new Font(FONT_NAME, Font.BOLD, currentFontSize + 3));
+        sheetHeaderLabel.setFont(new Font(FONT_NAME, Font.BOLD,  CURRENT_FONT_SIZE + 3));
         sheetHeaderLabel.setBorder(new EmptyBorder(4, 0, 4, 0));
         JPanel northContainer = new JPanel(new BorderLayout());
         northContainer.add(breadcrumbPanel, BorderLayout.NORTH);
@@ -565,7 +565,7 @@ public class MainWindow extends JFrame {
         autoBtn = new JButton("Автосоставление");
         autoBtn.setBackground(accentColor);
         autoBtn.setForeground(Color.WHITE);
-        autoBtn.setFont(new Font(FONT_NAME, Font.BOLD, currentFontSize));
+        autoBtn.setFont(new Font(FONT_NAME, Font.BOLD,  CURRENT_FONT_SIZE));
         autoBtn.addActionListener(e -> runAutoGenerate());
         JButton clearUnpinnedBtn = new JButton("Очистить незакреплённые");
         clearUnpinnedBtn.setToolTipText("Удалить все пары, кроме жёстко закреплённых (📌)");
@@ -745,7 +745,7 @@ public class MainWindow extends JFrame {
         gbc.weightx = 1.0;
         gbc.weighty = 1.0;
         gbc.insets = new Insets(1, 1, 1, 1);
-        int scaledFontSize = Math.max(9, (int) Math.round(currentFontSize * zoomFactor));
+        int scaledFontSize = Math.max(9, (int) Math.round( CURRENT_FONT_SIZE * zoomFactor));
         int cellMinW = (int) Math.round(150 * zoomFactor);
         int cellMinH = (int) Math.round(64 * zoomFactor);
         addHeaderCell(gbc, 0, 0, "День", scaledFontSize, 55);
@@ -852,7 +852,7 @@ public class MainWindow extends JFrame {
         int daysCount = settings.isSaturdayEnabled() ? 6 : 5;
         int rowsCount = settings.getMaxLessonsPerDay();
         gridContainer.setLayout(new GridLayout(rowsCount + 1, daysCount + 1, gridGap, gridGap));
-        int scaledFontSize = Math.max(9, (int) Math.round(currentFontSize * zoomFactor));
+        int scaledFontSize = Math.max(9, (int) Math.round( CURRENT_FONT_SIZE * zoomFactor));
         Dimension cellDim = new Dimension((int) Math.round(165 * zoomFactor), (int) Math.round(86 * zoomFactor));
         String preselectedGroupId = context.getGroups().stream()
                 .filter(g -> g.getName().equals(selGroupName))
@@ -1179,7 +1179,7 @@ public class MainWindow extends JFrame {
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
         JLabel title = new JLabel("Экспорт расписания и формирование отчётов");
-        title.setFont(new Font(FONT_NAME, Font.BOLD, currentFontSize + 4));
+        title.setFont(new Font(FONT_NAME, Font.BOLD,  CURRENT_FONT_SIZE + 4));
         title.setForeground(accentColor);
 
         String[] scopes = {
@@ -1200,13 +1200,13 @@ public class MainWindow extends JFrame {
         JButton exportExcelBtn = new JButton("Выгрузить в Excel (.xlsx)");
         exportExcelBtn.setBackground(new Color(16, 185, 129));
         exportExcelBtn.setForeground(Color.WHITE);
-        exportExcelBtn.setFont(new Font(FONT_NAME, Font.BOLD, currentFontSize));
+        exportExcelBtn.setFont(new Font(FONT_NAME, Font.BOLD,  CURRENT_FONT_SIZE));
         exportExcelBtn.addActionListener(e -> runExport(true, scopeBox.getSelectedIndex(), targetEntityBox, docTitleField.getText().trim()));
 
         JButton exportPdfBtn = new JButton("Выгрузить в PDF (.pdf)");
         exportPdfBtn.setBackground(accentColor);
         exportPdfBtn.setForeground(Color.WHITE);
-        exportPdfBtn.setFont(new Font(FONT_NAME, Font.BOLD, currentFontSize));
+        exportPdfBtn.setFont(new Font(FONT_NAME, Font.BOLD,  CURRENT_FONT_SIZE));
         exportPdfBtn.addActionListener(e -> runExport(false, scopeBox.getSelectedIndex(), targetEntityBox, docTitleField.getText().trim()));
 
         int row = 0;
@@ -1378,37 +1378,47 @@ public class MainWindow extends JFrame {
         return p;
     }
 
-    private void openDisciplineDialog(Discipline existing, Runnable reload) {
+       private void openDisciplineDialog(Discipline existing, Runnable reload) {
         JTextField nameField = new JTextField(existing != null ? existing.getName() : "");
         JTextField shortField = new JTextField(existing != null ? existing.getShortName() : "");
         JComboBox<String> catBox = new JComboBox<>(SUBJECT_CATEGORIES);
-        if (existing != null) catBox.setSelectedItem(existing.getDefaultRoomCategory());
+        if (existing != null) {
+            catBox.setSelectedItem(existing.getDefaultRoomCategory());
+        }
+
         JPanel form = new JPanel(new GridLayout(3, 2, 6, 6));
         form.add(new JLabel("Название дисциплины:")); form.add(nameField);
         form.add(new JLabel("Краткое название:")); form.add(shortField);
         form.add(new JLabel("Категория ауд. по умолчанию:")); form.add(catBox);
+
         String dlgTitle = existing == null ? "Новая дисциплина в справочнике" : "Редактирование дисциплины";
         if (JOptionPane.showConfirmDialog(this, form, dlgTitle, JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION
                 && !nameField.getText().isBlank()) {
             String name = nameField.getText().trim();
             String sh = shortField.getText().isBlank() ? name : shortField.getText().trim();
-            String cat = (String) catBox.getSelectedItem();
-            if (existing == null) {
-                context.getDisciplines().add(new Discipline("d" + System.currentTimeMillis(), name, sh, cat));
-                context.addLog(LOG_DISCIPLINES, "Добавлена дисциплина: " + name);
-            } else {
-                existing.setName(name);
-                existing.setShortName(sh);
-                existing.setDefaultRoomCategory(cat);
-                for (Subject s : context.getSubjects()) {
-                    if (Objects.equals(s.getDisciplineId(), existing.getId())) s.setName(name);
-                }
-                context.addLog(LOG_DISCIPLINES, "Изменена дисциплина: " + name);
-                refreshGrid();
-            }
+            saveDiscipline(existing, name, sh, (String) catBox.getSelectedItem());
             reload.run();
         }
     }
+
+    private void saveDiscipline(Discipline existing, String name, String shortName, String category) {
+        if (existing == null) {
+            context.getDisciplines().add(new Discipline("d" + System.currentTimeMillis(), name, shortName, category));
+            context.addLog(LOG_DISCIPLINES, "Добавлена дисциплина: " + name);
+            return;
+        }
+        existing.setName(name);
+        existing.setShortName(shortName);
+        existing.setDefaultRoomCategory(category);
+        for (Subject s : context.getSubjects()) {
+            if (Objects.equals(s.getDisciplineId(), existing.getId())) {
+                s.setName(name);
+            }
+        }
+        context.addLog(LOG_DISCIPLINES, "Изменена дисциплина: " + name);
+        refreshGrid();
+    }
+
 
     private JPanel createTeachersPanel() {
         JPanel p = new JPanel(new BorderLayout(6, 6));
@@ -2277,7 +2287,7 @@ public class MainWindow extends JFrame {
         gbc.gridx = 0;
         gbc.gridy = row;
         JLabel lbl = new JLabel(labelText);
-        lbl.setFont(new Font(FONT_NAME, Font.BOLD, currentFontSize));
+        lbl.setFont(new Font(FONT_NAME, Font.BOLD,  CURRENT_FONT_SIZE));
         panel.add(lbl, gbc);
         gbc.gridx = 1;
         panel.add(comp, gbc);
