@@ -1,6 +1,7 @@
 package com.university.schedule.model;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 
 public class AuditLogEntry {
@@ -8,10 +9,13 @@ public class AuditLogEntry {
     private String category;
     private String action;
 
-    public AuditLogEntry() {}
+    public AuditLogEntry() {
+        // Пустой конструктор необходим для десериализации Jackson JSON
+    }
 
     public AuditLogEntry(String category, String action) {
-        this.timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss"));
+        this.timestamp = LocalDateTime.now(ZoneId.systemDefault())
+                .format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss"));
         this.category = category;
         this.action = action;
     }
