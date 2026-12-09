@@ -15,99 +15,124 @@ public class ScheduleValidator {
 
     private List<Conflict> validateInternal(ScheduleContext ctx, GlobalSettings settings, boolean checkWindows) {
         List<Conflict> conflicts = new ArrayList<>();
-
-        Map<String, Subject> subjectMap = new HashMap<>();
-        for (Subject s : ctx.getSubjects()) subjectMap.put(s.getId(), s);
-
-        Map<String, Room> roomMap = new HashMap<>();
-        for (Room r : settings.getRooms()) roomMap.put(r.getId(), r);
-
-        Map<String, Teacher> teacherMap = new HashMap<>();
-        for (Teacher t : ctx.getTeachers()) teacherMap.put(t.getId(), t);
-
-        Map<String, StudentGroup> groupMap = new HashMap<>();
-        for (StudentGroup g : ctx.getGroups()) groupMap.put(g.getId(), g);
+        Map<String, Subject> subjectMap = mapById(ctx.getSubjects(), Subject::getId);
+        Map<String, Room> roomMap = mapById(settings.getRooms(), Room::getId);
+        Map<String, Teacher> teacherMap = mapById(ctx.getTeachers(), Teacher::getId);
+        Map<String, StudentGroup> groupMap = mapById(ctx.getGroups(), StudentGroup::getId);
 
         List<Lesson> lessons = ctx.getLessons();
+        validateSingleLessons(lessons, settings, subjectMap, roomMap, teacherMap, groupMap, conflicts);
+        validatePairwiseConflicts(lessons, subjectMap, conflicts);
+        validateHoursLimit(lessons, subjectMap, conflicts);
 
-        // 1. Проверка одиночных пар (суббота, тип/категория аудитории, вместимость с учётом потока, доступность преподавателя)
+        if (checkWindows) {
+            checkWindowsForEntities(ctx, settings, subjectMap, conflicts);
+        }
+        return conflicts;
+    }
+
+    private <T> Map<String, T> mapById(List<T> items, java.util.function.Function<T, String> idExtractor) {
+        Map<String, T> map = new HashMap<>();
+        for (T item : items) {
+            map.put(idExtractor.apply(item), item);
+        }
+        return map;
+    }
+
+    private void validateSingleLessons(List<Lesson> lessons, GlobalSettings settings,
+                                       Map<String, Subject> subjectMap, Map<String, Room> roomMap,
+                                       Map<String, Teacher> teacherMap, Map<String, StudentGroup> groupMap,
+                                       List<Conflict> conflicts) {
         for (Lesson l : lessons) {
             if (!settings.isSaturdayEnabled() && l.getDayOfWeek() == 6) {
                 conflicts.add(new Conflict(l.getId(), "Занятия в субботу отключены в настройках"));
             }
-
             Subject subj = subjectMap.get(l.getSubjectId());
             Room room = roomMap.get(l.getRoomId());
             if (subj == null || room == null) continue;
 
-            if (!room.getAllowedTypes().contains(subj.getType())) {
-                conflicts.add(new Conflict(l.getId(), "Ауд. " + room.getNumber() + " не подходит для типа " + subj.getType()));
-            }
-
-            String reqCat = subj.getRequiredRoomCategory();
-            if (reqCat != null && !reqCat.equalsIgnoreCase("Любая") && !reqCat.equalsIgnoreCase(room.getCategory())) {
-                conflicts.add(new Conflict(l.getId(), "Нужна аудитория категории «" + reqCat + "», а выбрана «" + room.getCategory() + "»"));
-            }
-
-            // Расчёт требуемых мест (если поток — суммируем студентов всех групп потока в этом же слоте)
-            int neededSeats = getNeededSeatsForLesson(l, subj, lessons, subjectMap, groupMap);
-            if (neededSeats > room.getCapacity()) {
-                String streamNote = hasStream(subj) ? " (поток " + subj.getStreamId() + ")" : "";
-                conflicts.add(new Conflict(l.getId(), "Мало мест в ауд. " + room.getNumber() + streamNote + " (" + neededSeats + " > " + room.getCapacity() + ")"));
-            }
-
-            Teacher teacher = teacherMap.get(subj.getTeacherId());
-            if (teacher != null && teacher.getAvailableSlots() != null && !teacher.getAvailableSlots().isEmpty()) {
-                List<Integer> allowed = teacher.getAvailableSlots().get(l.getDayOfWeek());
-                if (allowed == null || !allowed.contains(l.getLessonNumber())) {
-                    conflicts.add(new Conflict(l.getId(), "Преподаватель " + teacher.getFullName() + " не может вести в это время"));
-                }
-            }
+            validateRoomConstraints(l, subj, room, lessons, subjectMap, groupMap, conflicts);
+            validateTeacherAvailability(l, subj, teacherMap, conflicts);
         }
+    }
 
-        // 2. Попарные конфликты в одном слоте (с учётом того, что группы одного потока могут сидеть в одной аудитории у одного преподавателя)
+    private void validateRoomConstraints(Lesson l, Subject subj, Room room, List<Lesson> lessons,
+                                         Map<String, Subject> subjectMap, Map<String, StudentGroup> groupMap,
+                                         List<Conflict> conflicts) {
+        if (!room.getAllowedTypes().contains(subj.getType())) {
+            conflicts.add(new Conflict(l.getId(), "Ауд. " + room.getNumber() + " не подходит для типа " + subj.getType()));
+        }
+        String reqCat = subj.getRequiredRoomCategory();
+        if (reqCat != null && !reqCat.equalsIgnoreCase("Любая") && !reqCat.equalsIgnoreCase(room.getCategory())) {
+            conflicts.add(new Conflict(l.getId(), "Нужна аудитория категории «" + reqCat + "», а выбрана «" + room.getCategory() + "»"));
+        }
+        int neededSeats = getNeededSeatsForLesson(l, subj, lessons, subjectMap, groupMap);
+        if (neededSeats > room.getCapacity()) {
+            String streamNote = hasStream(subj) ? " (поток " + subj.getStreamId() + ")" : "";
+            conflicts.add(new Conflict(l.getId(), "Мало мест в ауд. " + room.getNumber() + streamNote + " (" + neededSeats + " > " + room.getCapacity() + ")"));
+        }
+    }
+
+    private void validateTeacherAvailability(Lesson l, Subject subj, Map<String, Teacher> teacherMap, List<Conflict> conflicts) {
+        Teacher teacher = teacherMap.get(subj.getTeacherId());
+        if (teacher == null || teacher.getAvailableSlots() == null || teacher.getAvailableSlots().isEmpty()) {
+            return;
+        }
+        List<Integer> allowed = teacher.getAvailableSlots().get(l.getDayOfWeek());
+        if (allowed == null || !allowed.contains(l.getLessonNumber())) {
+            conflicts.add(new Conflict(l.getId(), "Преподаватель " + teacher.getFullName() + " не может вести в это время"));
+        }
+    }
+
+    private void validatePairwiseConflicts(List<Lesson> lessons, Map<String, Subject> subjectMap, List<Conflict> conflicts) {
         for (int i = 0; i < lessons.size(); i++) {
             for (int j = i + 1; j < lessons.size(); j++) {
-                Lesson l1 = lessons.get(i);
-                Lesson l2 = lessons.get(j);
-
-                if (l1.getDayOfWeek() != l2.getDayOfWeek() || l1.getLessonNumber() != l2.getLessonNumber()) continue;
-
-                boolean weekOverlap = (l1.getWeekType() == WeekType.BOTH || l2.getWeekType() == WeekType.BOTH || l1.getWeekType() == l2.getWeekType());
-                if (!weekOverlap) continue;
-
-                Subject s1 = subjectMap.get(l1.getSubjectId());
-                Subject s2 = subjectMap.get(l2.getSubjectId());
-                if (s1 == null || s2 == null) continue;
-
-                boolean semesterOverlap = Math.max(s1.getStartWeek(), s2.getStartWeek()) <= Math.min(s1.getEndWeek(), s2.getEndWeek());
-                if (!semesterOverlap) continue;
-
-                boolean sameStream = isSameStreamLesson(l1, s1, l2, s2);
-
-                // Конфликт аудитории (разрешено, если это один и тот же поток)
-                if (Objects.equals(l1.getRoomId(), l2.getRoomId()) && !sameStream) {
-                    conflicts.add(new Conflict(l1.getId(), "Аудитория занята другой парой"));
-                    conflicts.add(new Conflict(l2.getId(), "Аудитория занята другой парой"));
-                }
-
-                // Конфликт преподавателя (разрешено, если это один и тот же поток в той же аудитории)
-                if (Objects.equals(s1.getTeacherId(), s2.getTeacherId()) && !sameStream) {
-                    conflicts.add(new Conflict(l1.getId(), "Преподаватель уже ведет другую пару"));
-                    conflicts.add(new Conflict(l2.getId(), "Преподаватель уже ведет другую пару"));
-                }
-
-                // Конфликт группы/подгруппы (одна и та же группа не может быть на двух парах одновременно, даже в потоке)
-                if (Objects.equals(s1.getGroupId(), s2.getGroupId())) {
-                    if (s1.getSubgroupId() == null || s2.getSubgroupId() == null || Objects.equals(s1.getSubgroupId(), s2.getSubgroupId())) {
-                        conflicts.add(new Conflict(l1.getId(), "Накладка у группы/подгруппы"));
-                        conflicts.add(new Conflict(l2.getId(), "Накладка у группы/подгруппы"));
-                    }
-                }
+                checkPairConflict(lessons.get(i), lessons.get(j), subjectMap, conflicts);
             }
         }
+    }
 
-        // 3. Проверка превышения лимита часов по предмету
+    private void checkPairConflict(Lesson l1, Lesson l2, Map<String, Subject> subjectMap, List<Conflict> conflicts) {
+        if (!isSameTimeSlot(l1, l2)) return;
+
+        Subject s1 = subjectMap.get(l1.getSubjectId());
+        Subject s2 = subjectMap.get(l2.getSubjectId());
+        if (s1 == null || s2 == null || !hasSemesterOverlap(s1, s2)) return;
+
+        boolean sameStream = isSameStreamLesson(l1, s1, l2, s2);
+        if (Objects.equals(l1.getRoomId(), l2.getRoomId()) && !sameStream) {
+            addPairConflict(l1, l2, "Аудитория занята другой парой", conflicts);
+        }
+        if (Objects.equals(s1.getTeacherId(), s2.getTeacherId()) && !sameStream) {
+            addPairConflict(l1, l2, "Преподаватель уже ведет другую пару", conflicts);
+        }
+        if (hasGroupConflict(s1, s2)) {
+            addPairConflict(l1, l2, "Накладка у группы/подгруппы", conflicts);
+        }
+    }
+
+    private boolean isSameTimeSlot(Lesson l1, Lesson l2) {
+        if (l1.getDayOfWeek() != l2.getDayOfWeek() || l1.getLessonNumber() != l2.getLessonNumber()) {
+            return false;
+        }
+        return l1.getWeekType() == WeekType.BOTH || l2.getWeekType() == WeekType.BOTH || l1.getWeekType() == l2.getWeekType();
+    }
+
+    private boolean hasSemesterOverlap(Subject s1, Subject s2) {
+        return Math.max(s1.getStartWeek(), s2.getStartWeek()) <= Math.min(s1.getEndWeek(), s2.getEndWeek());
+    }
+
+    private boolean hasGroupConflict(Subject s1, Subject s2) {
+        if (!Objects.equals(s1.getGroupId(), s2.getGroupId())) return false;
+        return s1.getSubgroupId() == null || s2.getSubgroupId() == null || Objects.equals(s1.getSubgroupId(), s2.getSubgroupId());
+    }
+
+    private void addPairConflict(Lesson l1, Lesson l2, String message, List<Conflict> conflicts) {
+        conflicts.add(new Conflict(l1.getId(), message));
+        conflicts.add(new Conflict(l2.getId(), message));
+    }
+
+    private void validateHoursLimit(List<Lesson> lessons, Map<String, Subject> subjectMap, List<Conflict> conflicts) {
         Map<String, Integer> plannedHours = new HashMap<>();
         for (Lesson l : lessons) {
             Subject s = subjectMap.get(l.getSubjectId());
@@ -116,20 +141,12 @@ public class ScheduleValidator {
             int count = (l.getWeekType() == WeekType.BOTH) ? weeks : (weeks + 1) / 2;
             plannedHours.merge(s.getId(), count, Integer::sum);
         }
-
         for (Lesson l : lessons) {
             Subject s = subjectMap.get(l.getSubjectId());
             if (s != null && plannedHours.getOrDefault(s.getId(), 0) > s.getTotalLessons()) {
                 conflicts.add(new Conflict(l.getId(), "Превышен лимит пар по предмету " + s.getName()));
             }
         }
-
-        // 4. Проверка «форточек»
-        if (checkWindows) {
-            checkWindowsForEntities(ctx, settings, subjectMap, conflicts);
-        }
-
-        return conflicts;
     }
 
     private boolean hasStream(Subject s) {
@@ -167,54 +184,54 @@ public class ScheduleValidator {
     private int getSingleSubjectSeats(Subject subj, Map<String, StudentGroup> groupMap) {
         StudentGroup group = groupMap.get(subj.getGroupId());
         if (group == null) return 0;
-        int neededSeats = group.getTotalStudents();
-        if (subj.getSubgroupId() != null) {
-            for (Subgroup sg : group.getSubgroups()) {
-                if (sg.getId().equals(subj.getSubgroupId())) {
-                    neededSeats = sg.getStudentCount();
-                    break;
-                }
-            }
-        }
-        return neededSeats;
+        if (subj.getSubgroupId() == null) return group.getTotalStudents();
+        return group.getSubgroups().stream()
+                .filter(sg -> sg.getId().equals(subj.getSubgroupId()))
+                .mapToInt(Subgroup::getStudentCount)
+                .findFirst()
+                .orElse(group.getTotalStudents());
     }
 
     private void checkWindowsForEntities(ScheduleContext ctx, GlobalSettings settings, Map<String, Subject> subjectMap, List<Conflict> conflicts) {
         int maxDays = settings.isSaturdayEnabled() ? 6 : 5;
-
         for (StudentGroup g : ctx.getGroups()) {
-            if (g.isAllowWindows()) continue;
-            for (int day = 1; day <= maxDays; day++) {
-                for (WeekType wt : List.of(WeekType.UPPER, WeekType.LOWER)) {
-                    List<Lesson> dayLessons = new ArrayList<>();
-                    for (Lesson l : ctx.getLessons()) {
-                        Subject s = subjectMap.get(l.getSubjectId());
-                        if (s != null && Objects.equals(s.getGroupId(), g.getId()) && l.getDayOfWeek() == day
-                                && (l.getWeekType() == WeekType.BOTH || l.getWeekType() == wt)) {
-                            dayLessons.add(l);
-                        }
-                    }
-                    detectGap(dayLessons, "Обнаружена форточка у группы " + g.getName(), conflicts);
-                }
+            if (!g.isAllowWindows()) {
+                checkEntityWindows(ctx.getLessons(), subjectMap, maxDays,
+                        s -> Objects.equals(s.getGroupId(), g.getId()),
+                        "Обнаружена форточка у группы " + g.getName(), conflicts);
             }
         }
-
         for (Teacher t : ctx.getTeachers()) {
-            if (t.isAllowWindows()) continue;
-            for (int day = 1; day <= maxDays; day++) {
-                for (WeekType wt : List.of(WeekType.UPPER, WeekType.LOWER)) {
-                    List<Lesson> dayLessons = new ArrayList<>();
-                    for (Lesson l : ctx.getLessons()) {
-                        Subject s = subjectMap.get(l.getSubjectId());
-                        if (s != null && Objects.equals(s.getTeacherId(), t.getId()) && l.getDayOfWeek() == day
-                                && (l.getWeekType() == WeekType.BOTH || l.getWeekType() == wt)) {
-                            dayLessons.add(l);
-                        }
-                    }
-                    detectGap(dayLessons, "Обнаружена форточка у преподавателя " + t.getFullName(), conflicts);
-                }
+            if (!t.isAllowWindows()) {
+                checkEntityWindows(ctx.getLessons(), subjectMap, maxDays,
+                        s -> Objects.equals(s.getTeacherId(), t.getId()),
+                        "Обнаружена форточка у преподавателя " + t.getFullName(), conflicts);
             }
         }
+    }
+
+    private void checkEntityWindows(List<Lesson> lessons, Map<String, Subject> subjectMap, int maxDays,
+                                    java.util.function.Predicate<Subject> entityMatcher,
+                                    String msg, List<Conflict> conflicts) {
+        for (int day = 1; day <= maxDays; day++) {
+            for (WeekType wt : List.of(WeekType.UPPER, WeekType.LOWER)) {
+                List<Lesson> dayLessons = filterDayLessons(lessons, subjectMap, day, wt, entityMatcher);
+                detectGap(dayLessons, msg, conflicts);
+            }
+        }
+    }
+
+    private List<Lesson> filterDayLessons(List<Lesson> lessons, Map<String, Subject> subjectMap, int day, WeekType wt,
+                                          java.util.function.Predicate<Subject> entityMatcher) {
+        List<Lesson> dayLessons = new ArrayList<>();
+        for (Lesson l : lessons) {
+            Subject s = subjectMap.get(l.getSubjectId());
+            if (s != null && entityMatcher.test(s) && l.getDayOfWeek() == day
+                    && (l.getWeekType() == WeekType.BOTH || l.getWeekType() == wt)) {
+                dayLessons.add(l);
+            }
+        }
+        return dayLessons;
     }
 
     private void detectGap(List<Lesson> dayLessons, String msg, List<Conflict> conflicts) {
