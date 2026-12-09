@@ -1,11 +1,13 @@
 package com.university.schedule.model;
 
 public class Subject {
+    private static final String ANY_CATEGORY = "Любая";
+
     private String id;
     private String disciplineId;
     private String name;
     private LessonType type;
-    private String requiredRoomCategory = "Любая";
+    private String requiredRoomCategory = ANY_CATEGORY;
     private WeekType preferredWeekType = WeekType.BOTH;
     private int totalLessons;
     private int startWeek;
@@ -15,12 +17,14 @@ public class Subject {
     private String subgroupId;
     private String streamId;
 
-    public Subject() {}
+    public Subject() {
+        // Пустой конструктор необходим для десериализации Jackson JSON
+    }
 
     // Конструктор на 9 параметров (для совместимости с ScheduleValidatorTest)
     public Subject(String id, String name, LessonType type, int totalLessons, int startWeek, int endWeek,
                    String teacherId, String groupId, String subgroupId) {
-        this(id, null, name, type, "Любая", WeekType.BOTH, totalLessons, startWeek, endWeek, teacherId, groupId, subgroupId, null);
+        this(id, null, name, type, ANY_CATEGORY, WeekType.BOTH, totalLessons, startWeek, endWeek, teacherId, groupId, subgroupId, null);
     }
 
     // Конструктор на 10 параметров (с категорией аудитории)
@@ -45,7 +49,7 @@ public class Subject {
         this.disciplineId = disciplineId;
         this.name = name;
         this.type = type;
-        this.requiredRoomCategory = (requiredRoomCategory != null && !requiredRoomCategory.isBlank()) ? requiredRoomCategory : "Любая";
+        this.requiredRoomCategory = (requiredRoomCategory != null && !requiredRoomCategory.isBlank()) ? requiredRoomCategory : ANY_CATEGORY;
         this.preferredWeekType = preferredWeekType != null ? preferredWeekType : WeekType.BOTH;
         this.totalLessons = totalLessons;
         this.startWeek = startWeek;
