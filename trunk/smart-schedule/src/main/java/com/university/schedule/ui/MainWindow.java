@@ -135,7 +135,7 @@ public class MainWindow extends JFrame {
     private transient Runnable refreshLogsAction;
 
     private double zoomFactor = 1.0;
-    private final int currentFontSize = 12;
+    private static final int currentFontSize = 12;
     private int gridGap = 4;
     private String universityTitle = "БрГТУ — Брестский государственный технический университет";
     private Color accentColor = new Color(124, 58, 237);
@@ -758,9 +758,10 @@ public class MainWindow extends JFrame {
         int currentRow = 1;
         for (int day = 1; day <= daysCount; day++) {
             addVerticalDayCell(gbc, currentRow, lessonsPerDay, dayNamesShort[day], scaledFontSize);
-            for (int num = 1; num <= lessonsPerDay; num++) {
+                       for (int num = 1; num <= lessonsPerDay; num++) {
                 addMatrixTimeCell(gbc, currentRow, num, scaledFontSize);
-                addMatrixGroupCells(gbc, groups, visibleLessons, errorMap, day, num, currentRow, new Dimension(cellMinW, cellMinH), scaledFontSize);
+                SlotRenderOptions baseOpts = new SlotRenderOptions(day, num, null, scaledFontSize, true);
+                addMatrixGroupCells(gbc, groups, visibleLessons, errorMap, currentRow, new Dimension(cellMinW, cellMinH), baseOpts);
                 currentRow++;
             }
         }
@@ -803,21 +804,22 @@ public class MainWindow extends JFrame {
         gbc.weightx = 1.0;
     }
 
-    private void addMatrixGroupCells(GridBagConstraints gbc, List<StudentGroup> groups, List<Lesson> visibleLessons,
-                                     Map<String, String> errorMap, int day, int num, int currentRow,
-                                     Dimension cellDim, int scaledFontSize) {
+        private void addMatrixGroupCells(GridBagConstraints gbc, List<StudentGroup> groups, List<Lesson> visibleLessons,
+                                     Map<String, String> errorMap, int currentRow,
+                                     Dimension cellDim, SlotRenderOptions baseOpts) {
         for (int gIdx = 0; gIdx < groups.size(); gIdx++) {
             StudentGroup grp = groups.get(gIdx);
             gbc.gridx = 2 + gIdx;
             gbc.gridy = currentRow;
-            List<Lesson> slotLessons = filterSlotLessonsForGroup(visibleLessons, day, num, grp.getId());
-            SlotRenderOptions opts = new SlotRenderOptions(day, num, grp.getId(), scaledFontSize, true);
+            List<Lesson> slotLessons = filterSlotLessonsForGroup(visibleLessons, baseOpts.day, baseOpts.num, grp.getId());
+            SlotRenderOptions opts = new SlotRenderOptions(baseOpts.day, baseOpts.num, grp.getId(), baseOpts.fontSize, true);
             JPanel cell = buildSmartSlotCell(slotLessons, errorMap, opts);
             cell.setPreferredSize(cellDim);
             cell.setBorder(BorderFactory.createLineBorder(new Color(205, 205, 220)));
             gridContainer.add(cell, gbc);
         }
     }
+
 
     private List<Lesson> filterSlotLessonsForGroup(List<Lesson> visibleLessons, int day, int num, String groupId) {
         List<Lesson> slotLessons = new ArrayList<>();
@@ -948,9 +950,9 @@ public class MainWindow extends JFrame {
         Room r = findRoom(l.getRoomId());
         StudentGroup g = s != null ? findGroup(s.getGroupId()) : null;
         Teacher t = s != null ? findTeacher(s.getTeacherId()) : null;
-        String subgroupTag = resolveSubgroupTag(s, g);
-        String text = formatCardHtml(l, s, r, g, t, halfPrefix, subgroupTag, opts.compactMatrix);
-        String tooltip = formatCardTooltip(l, s, r, g, t, subgroupTag, errorMap.get(l.getId()));
+               String subgroupTag = resolveSubgroupTag(s, g);
+        String text = formatCardHtml(l, s, r, g, t, halfPrefix, opts.compactMatrix);
+        String tooltip = formatCardTooltip(l, s, r, g, t, errorMap.get(l.getId()));
         JLabel lbl = new JLabel(text);
         lbl.setFont(new Font(FONT_NAME, Font.PLAIN, Math.max(9, opts.fontSize - 1)));
         lbl.setBorder(new EmptyBorder(2, 5, 2, 5));
@@ -974,13 +976,15 @@ public class MainWindow extends JFrame {
         return " [" + sgName + "]";
     }
 
-    private String formatCardHtml(Lesson l, Subject s, Room r, StudentGroup g, Teacher t,
-                                  String halfPrefix, String subgroupTag, boolean compactMatrix) {
+       private String formatCardHtml(Lesson l, Subject s, Room r, StudentGroup g, Teacher t,
+                                  String halfPrefix, boolean compactMatrix) {
+        String subgroupTag = resolveSubgroupTag(s, g);
         String pinTag = l.isPinned() ? "📌 " : "";
         String streamTag = (s != null && s.getStreamId() != null) ? " [Поток: " + s.getStreamId() + "]" : "";
         String prefixHtml = (halfPrefix != null) ? "<i>" + halfPrefix + "</i> " : "";
         String subjTitle = s != null ? s.getName() : "?";
         String roomNum = r != null ? r.getNumber() : "?";
+
         if (compactMatrix) {
             String teacherName = t != null ? t.getFullName() : "";
             return HTML_OPEN + pinTag + prefixHtml + "<b>" + subjTitle + "</b>" + subgroupTag + streamTag + "<br>"
@@ -991,11 +995,11 @@ public class MainWindow extends JFrame {
                 + groupName + " • а." + roomNum + HTML_CLOSE;
     }
 
-    private String formatCardTooltip(Lesson l, Subject s, Room r, StudentGroup g, Teacher t,
-                                     String subgroupTag, String errorMsg) {
+    private String formatCardTooltip(Lesson l, Subject s, Room r, StudentGroup g, Teacher t, String errorMsg) {
+        String subgroupTag = resolveSubgroupTag(s, g);
         String weekMode = formatLessonWeekMode(l.getWeekType());
         StringBuilder tooltip = new StringBuilder(HTML_OPEN);
-        tooltip.append("<b>").append(s != null ? s.getName() : "?").append(" (").append(s != null ? s.getType() : "").append(")</b><br>")
+        tooltip.append("<b>").append(s != null ? s.getName() : "?").append("</b> (").append(s != null ? s.getType() : "").append(")<br>")
                 .append("Статус: ").append(l.isPinned() ? "Жёстко закреплена (📌)" : "Обычная (подвижная)").append("<br>")
                 .append("Режим: ").append(weekMode).append("<br>")
                 .append("Преподаватель: ").append(t != null ? t.getFullName() : "—").append("<br>")
@@ -1003,11 +1007,12 @@ public class MainWindow extends JFrame {
                 .append("Поток: ").append((s != null && s.getStreamId() != null) ? s.getStreamId() : "Нет").append("<br>")
                 .append("Аудитория: ").append(formatRoomTooltipInfo(r)).append("<br>");
         if (errorMsg != null) {
-            tooltip.append("<br><b style='color:red;'>КОНФЛИКТ:</b><br>• ").append(errorMsg).append("<br>");
+            tooltip.append("<br><span style='color:red'><b>КОНФЛИКТ:</b><br>• ").append(errorMsg).append("</span><br>");
         }
         tooltip.append("<br><i>Кликните, чтобы добавить, закрепить или удалить пару</i>").append(HTML_CLOSE);
         return tooltip.toString();
     }
+
 
     private String formatLessonWeekMode(WeekType wt) {
         if (wt == WeekType.UPPER) return "Верхняя неделя";
@@ -1082,47 +1087,27 @@ public class MainWindow extends JFrame {
     }
 
     private void addLessonToSlotDialog(int day, int num, String groupIdHint) {
-        List<Subject> candidateSubjects = new ArrayList<>();
-        for (Subject s : context.getSubjects()) {
-            if (groupIdHint == null || Objects.equals(s.getGroupId(), groupIdHint)) {
-                candidateSubjects.add(s);
-            }
-        }
-        if (candidateSubjects.isEmpty()) candidateSubjects.addAll(context.getSubjects());
-        JComboBox<String> subjBox = new JComboBox<>();
-        for (Subject s : candidateSubjects) {
-            StudentGroup g = findGroup(s.getGroupId());
-            String sgInfo = resolveSubgroupTag(s, g);
-            String streamInfo = s.getStreamId() != null ? " [Поток: " + s.getStreamId() + "]" : "";
-            subjBox.addItem(s.getName() + " (" + (g != null ? g.getName() : "?") + sgInfo + streamInfo + ")");
-        }
+        List<Subject> candidateSubjects = getCandidateSubjectsForGroup(groupIdHint);
+        JComboBox<String> subjBox = buildCandidateSubjectsCombo(candidateSubjects);
         List<Room> roomsList = new ArrayList<>(settings.getRooms());
-        JComboBox<String> roomBox = new JComboBox<>();
-        for (Room r : roomsList) {
-            roomBox.addItem("ауд. " + r.getNumber() + " [" + r.getCategory() + ", мест: " + r.getCapacity() + "]");
-        }
+        JComboBox<String> roomBox = buildRoomsCombo(roomsList);
+
         JComboBox<String> weekBox = new JComboBox<>(new String[]{
                 "BOTH: Каждую неделю (целая ячейка)",
                 "UPPER: Верхняя неделя (делит ячейку)",
                 "LOWER: Нижняя неделя (делит ячейку)"
         });
         JCheckBox pinCheck = new JCheckBox("Жёстко закрепить пару (не двигать при автосоставлении)", true);
-        Runnable syncWeekFromSubject = () -> {
-            int idx = subjBox.getSelectedIndex();
-            if (idx >= 0 && idx < candidateSubjects.size()) {
-                WeekType pref = candidateSubjects.get(idx).getPreferredWeekType();
-                if (pref == WeekType.UPPER) weekBox.setSelectedIndex(1);
-                else if (pref == WeekType.LOWER) weekBox.setSelectedIndex(2);
-                else weekBox.setSelectedIndex(0);
-            }
-        };
-        syncWeekFromSubject.run();
-        subjBox.addActionListener(ev -> syncWeekFromSubject.run());
+
+        syncWeekComboWithSubject(subjBox, candidateSubjects, weekBox);
+        subjBox.addActionListener(ev -> syncWeekComboWithSubject(subjBox, candidateSubjects, weekBox));
+
         JPanel form = new JPanel(new GridLayout(4, 2, 6, 6));
         form.add(new JLabel("Учебная нагрузка:")); form.add(subjBox);
         form.add(new JLabel("Аудитория:")); form.add(roomBox);
         form.add(new JLabel("Неделя:")); form.add(weekBox);
         form.add(new JLabel("Фиксация:")); form.add(pinCheck);
+
         if (JOptionPane.showConfirmDialog(this, form, "Новая пара в слот", JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION) {
             int sIdx = subjBox.getSelectedIndex();
             int rIdx = roomBox.getSelectedIndex();
@@ -1132,6 +1117,46 @@ public class MainWindow extends JFrame {
             refreshGrid();
         }
     }
+
+    private List<Subject> getCandidateSubjectsForGroup(String groupIdHint) {
+        List<Subject> candidateSubjects = new ArrayList<>();
+        for (Subject s : context.getSubjects()) {
+            if (groupIdHint == null || Objects.equals(s.getGroupId(), groupIdHint)) {
+                candidateSubjects.add(s);
+            }
+        }
+        if (candidateSubjects.isEmpty()) candidateSubjects.addAll(context.getSubjects());
+        return candidateSubjects;
+    }
+
+    private JComboBox<String> buildCandidateSubjectsCombo(List<Subject> candidateSubjects) {
+        JComboBox<String> subjBox = new JComboBox<>();
+        for (Subject s : candidateSubjects) {
+            StudentGroup g = findGroup(s.getGroupId());
+            String sgInfo = resolveSubgroupTag(s, g);
+            String streamInfo = s.getStreamId() != null ? " [Поток: " + s.getStreamId() + "]" : "";
+            subjBox.addItem(s.getName() + " (" + (g != null ? g.getName() : "?") + sgInfo + streamInfo + ")");
+        }
+        return subjBox;
+    }
+
+    private JComboBox<String> buildRoomsCombo(List<Room> roomsList) {
+        JComboBox<String> roomBox = new JComboBox<>();
+        for (Room r : roomsList) {
+            roomBox.addItem("ауд. " + r.getNumber() + " [" + r.getCategory() + ", мест: " + r.getCapacity() + "]");
+        }
+        return roomBox;
+    }
+
+    private void syncWeekComboWithSubject(JComboBox<String> subjBox, List<Subject> candidateSubjects, JComboBox<String> weekBox) {
+        int idx = subjBox.getSelectedIndex();
+        if (idx < 0 || idx >= candidateSubjects.size()) return;
+        WeekType pref = candidateSubjects.get(idx).getPreferredWeekType();
+        if (pref == WeekType.UPPER) weekBox.setSelectedIndex(1);
+        else if (pref == WeekType.LOWER) weekBox.setSelectedIndex(2);
+        else weekBox.setSelectedIndex(0);
+    }
+
 
     private void saveNewSlotLesson(Subject chosenSubj, String roomId, int day, int num, WeekType wt, boolean isPinned) {
         if (chosenSubj.getStreamId() != null && !chosenSubj.getStreamId().isBlank()) {
@@ -1555,7 +1580,17 @@ public class MainWindow extends JFrame {
         JTextField countField = new JTextField(existing != null ? String.valueOf(existing.getTotalStudents()) : "28");
         JCheckBox splitSubgroups = new JCheckBox("Разделить на Подгруппу А и Подгруппу Б", true);
         JCheckBox winBox = new JCheckBox("Разрешить форточки у группы", existing != null && existing.isAllowWindows());
-        JPanel form = buildGroupForm(existing == null, facBox, courseBox, specField, nameField, countField, splitSubgroups, winBox);
+        JPanel form = new JPanel(new GridLayout(existing == null ? 7 : 6, 2, 6, 6));
+form.add(new JLabel(LABEL_FACULTY)); form.add(facBox);
+form.add(new JLabel(LABEL_COURSE)); form.add(courseBox);
+form.add(new JLabel(LABEL_SPECIALTY)); form.add(specField);
+form.add(new JLabel(LABEL_GROUP_NAME)); form.add(nameField);
+form.add(new JLabel(LABEL_STUDENTS_COUNT)); form.add(countField);
+if (existing == null) {
+    form.add(new JLabel("Деление:")); form.add(splitSubgroups);
+}
+form.add(new JLabel(LABEL_WINDOWS)); form.add(winBox);
+
         String dlgTitle = existing == null ? "Новая группа" : "Редактирование группы";
         if (JOptionPane.showConfirmDialog(this, form, dlgTitle, JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION
                 && !nameField.getText().isBlank()) {
@@ -1571,22 +1606,6 @@ public class MainWindow extends JFrame {
             );
             applyGroupSave(existing, data, splitSubgroups.isSelected(), reload);
         }
-    }
-
-    private JPanel buildGroupForm(boolean isNew, JComboBox<String> facBox, JComboBox<Integer> courseBox,
-                                  JTextField specField, JTextField nameField, JTextField countField,
-                                  JCheckBox splitSubgroups, JCheckBox winBox) {
-        JPanel form = new JPanel(new GridLayout(isNew ? 7 : 6, 2, 6, 6));
-        form.add(new JLabel(LABEL_FACULTY)); form.add(facBox);
-        form.add(new JLabel(LABEL_COURSE)); form.add(courseBox);
-        form.add(new JLabel(LABEL_SPECIALTY)); form.add(specField);
-        form.add(new JLabel(LABEL_GROUP_NAME)); form.add(nameField);
-        form.add(new JLabel(LABEL_STUDENTS_COUNT)); form.add(countField);
-        if (isNew) {
-            form.add(new JLabel("Деление:")); form.add(splitSubgroups);
-        }
-        form.add(new JLabel(LABEL_WINDOWS)); form.add(winBox);
-        return form;
     }
 
     private void applyGroupSave(StudentGroup existing, StudentGroup data, boolean split, Runnable reload) {
@@ -1812,6 +1831,8 @@ public class MainWindow extends JFrame {
         return "Каждая";
     }
 
+    @SuppressWarnings("java:S107")
+
     private static class SubjectEditorControls {
         final JComboBox teacherBox;
         final JTextField teacherEditor;
@@ -2036,27 +2057,37 @@ public class MainWindow extends JFrame {
         }
     }
 
-    private void refreshSubgroupCombo(Subject existing, SubjectEditorControls ui) {
+       private void refreshSubgroupCombo(Subject existing, SubjectEditorControls ui) {
         ui.subgroupBox.removeAllItems();
         ui.filteredSubgroups.clear();
         ui.subgroupBox.addItem("Вся группа целиком");
         int gIdx = ui.groupBox.getSelectedIndex();
         if (gIdx >= 0 && gIdx < ui.filteredGroups.size()) {
-            for (Subgroup sg : ((StudentGroup) ui.filteredGroups.get(gIdx)).getSubgroups()) {
+            for (Subgroup sg : ui.filteredGroups.get(gIdx).getSubgroups()) {
                 ui.filteredSubgroups.add(sg);
                 ui.subgroupBox.addItem(sg.getName() + " (" + sg.getStudentCount() + " чел.)");
             }
         }
-        if (existing != null && existing.getSubgroupId() != null) {
-            for (int i = 0; i < ui.filteredSubgroups.size(); i++) {
-                if (Objects.equals(((Subgroup) ui.filteredSubgroups.get(i)).getId(), existing.getSubgroupId())) {
-                    ui.subgroupBox.setSelectedIndex(i + 1);
-                    return;
-                }
+        if (selectExistingSubgroup(existing, ui)) {
+            return;
+        }
+        boolean isLabWithSubgroups = ui.typeBox.getSelectedItem() == LessonType.LAB && ui.subgroupBox.getItemCount() > 1;
+        ui.subgroupBox.setSelectedIndex(isLabWithSubgroups ? 1 : 0);
+    }
+
+    private boolean selectExistingSubgroup(Subject existing, SubjectEditorControls ui) {
+        if (existing == null || existing.getSubgroupId() == null) {
+            return false;
+        }
+        for (int i = 0; i < ui.filteredSubgroups.size(); i++) {
+            if (Objects.equals(ui.filteredSubgroups.get(i).getId(), existing.getSubgroupId())) {
+                ui.subgroupBox.setSelectedIndex(i + 1);
+                return true;
             }
         }
-        ui.subgroupBox.setSelectedIndex(ui.typeBox.getSelectedItem() == LessonType.LAB && ui.subgroupBox.getItemCount() > 1 ? 1 : 0);
+        return false;
     }
+
 
     private JPanel buildSubjectEditorForm(SubjectEditorControls ui) {
         JPanel form = new JPanel(new GridLayout(13, 2, 6, 6));
