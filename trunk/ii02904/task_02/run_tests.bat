@@ -46,6 +46,7 @@ if errorlevel 1 goto failed
 
 echo Отчет покрытия: %BUILD_DIR%\coverage.xml
 echo HTML-отчет покрытия: %BUILD_DIR%\coverage.html
+start "" "%CD%\%BUILD_DIR%\coverage.html"
 goto succeeded
 
 :failed
