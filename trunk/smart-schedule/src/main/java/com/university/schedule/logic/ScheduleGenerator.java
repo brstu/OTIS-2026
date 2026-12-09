@@ -17,14 +17,28 @@ public class ScheduleGenerator {
         }
     }
 
+    private static class SearchContext {
+        final List<PlacementUnit> units;
+        final ScheduleContext ctx;
+        final GlobalSettings settings;
+        final long deadline;
+
+        SearchContext(List<PlacementUnit> units, ScheduleContext ctx, GlobalSettings settings, long deadline) {
+            this.units = units;
+            this.ctx = ctx;
+            this.settings = settings;
+            this.deadline = deadline;
+        }
+    }
+
     public boolean autoGenerate(ScheduleContext ctx, GlobalSettings settings) {
         ctx.getLessons().removeIf(l -> !l.isPinned());
 
         Map<String, Integer> alreadyPlacedSlots = countPinnedSlots(ctx.getLessons());
         List<PlacementUnit> unitsToPlace = buildPlacementUnits(ctx.getSubjects(), alreadyPlacedSlots);
 
-        long deadline = System.currentTimeMillis() + 12_000;
-        boolean success = backtrack(unitsToPlace, 0, ctx, settings, deadline);
+        SearchContext search = new SearchContext(unitsToPlace, ctx, settings, System.currentTimeMillis() + 12_000);
+        boolean success = backtrack(search, 0);
 
         int pinnedTotal = alreadyPlacedSlots.values().stream().mapToInt(Integer::intValue).sum();
         ctx.addLog("Автосоставление", success
@@ -93,16 +107,14 @@ public class ScheduleGenerator {
         return Math.max(1, (int) Math.ceil((double) s.getTotalLessons() / lessonsPerCycle));
     }
 
-    private boolean backtrack(List<PlacementUnit> units, int idx, ScheduleContext ctx, GlobalSettings settings, long deadline) {
-        if (System.currentTimeMillis() > deadline) return false;
-        if (idx == units.size()) return true;
+    private boolean backtrack(SearchContext search, int idx) {
+        if (System.currentTimeMillis() > search.deadline) return false;
+        if (idx == search.units.size()) return true;
 
-        PlacementUnit unit = units.get(idx);
-        int maxDays = settings.isSaturdayEnabled() ? 6 : 5;
-
+        int maxDays = search.settings.isSaturdayEnabled() ? 6 : 5;
         for (int day = 1; day <= maxDays; day++) {
-            for (int num = 1; num <= settings.getMaxLessonsPerDay(); num++) {
-                if (tryPlaceInSlot(units, idx, unit, day, num, ctx, settings, deadline)) {
+            for (int num = 1; num <= search.settings.getMaxLessonsPerDay(); num++) {
+                if (tryPlaceInSlot(search, idx, day, num)) {
                     return true;
                 }
             }
@@ -110,16 +122,16 @@ public class ScheduleGenerator {
         return false;
     }
 
-    private boolean tryPlaceInSlot(List<PlacementUnit> units, int idx, PlacementUnit unit, int day, int num,
-                                   ScheduleContext ctx, GlobalSettings settings, long deadline) {
-        for (Room room : settings.getRooms()) {
+    private boolean tryPlaceInSlot(SearchContext search, int idx, int day, int num) {
+        PlacementUnit unit = search.units.get(idx);
+        for (Room room : search.settings.getRooms()) {
             List<Lesson> batch = createLessonBatch(unit, room.getId(), day, num);
-            ctx.getLessons().addAll(batch);
-            if (validator.validateWithoutWindows(ctx, settings).isEmpty()
-                    && backtrack(units, idx + 1, ctx, settings, deadline)) {
+            search.ctx.getLessons().addAll(batch);
+            if (validator.validateWithoutWindows(search.ctx, search.settings).isEmpty()
+                    && backtrack(search, idx + 1)) {
                 return true;
             }
-            ctx.getLessons().removeAll(batch);
+            search.ctx.getLessons().removeAll(batch);
         }
         return false;
     }
