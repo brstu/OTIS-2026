@@ -2,7 +2,7 @@ package com.university.schedule.export;
 
 import com.university.schedule.model.*;
 import org.apache.poi.ss.usermodel.*;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook; //импортируем класс для работы с современным форматом
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -14,62 +14,99 @@ public class ExcelExporter {
     }
 
     public void exportFiltered(ScheduleContext ctx, GlobalSettings settings, List<Lesson> lessonsToExport, String title, File file) throws Exception {
-        try (Workbook wb = new XSSFWorkbook()) { //создаем пустоф файл 
-            Sheet sheet = wb.createSheet("Расписание"); //добавляем в книгу первую вкладку с расписанеим
+        try (Workbook wb = new XSSFWorkbook()) {
+            Sheet sheet = wb.createSheet("Расписание");
 
-            Row titleRow = sheet.createRow(0); //создаем самую верхнюю строку
+            Row titleRow = sheet.createRow(0);
             titleRow.createCell(0).setCellValue(title);
 
-            String[] days = {"Пара / Время", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"};
-            int maxDays = settings.isSaturdayEnabled() ? 6 : 5; //тернарный оператор, если суббота включена в настройки, то 6 столбцов иначе 5
+            int maxDays = settings.isSaturdayEnabled() ? 6 : 5;
+            createHeaderRow(sheet, maxDays);
+            fillScheduleRows(sheet, ctx, settings, lessonsToExport, maxDays);
 
-            Row header = sheet.createRow(1); //создаем вторую строку  заполянем шапку названиями дней недели 
             for (int c = 0; c <= maxDays; c++) {
-                header.createCell(c).setCellValue(days[c]);
+                sheet.autoSizeColumn(c);
             }
-
-            for (int num = 1; num <= settings.getMaxLessonsPerDay(); num++) { //для первой пары создаем строку с индексом 2
-                Row row = sheet.createRow(num + 1);
-                String time = settings.getBellSchedule().getOrDefault(num, ""); 
-                row.createCell(0).setCellValue(num + " пара (" + time + ")");
-
-                for (int day = 1; day <= maxDays; day++) {
-                    StringBuilder cellText = new StringBuilder();
-                    for (Lesson l : lessonsToExport) {
-                        if (l.getDayOfWeek() == day && l.getLessonNumber() == num) {
-                            //сборкипо верхним и нижним неделям
-                            Subject subj = ctx.getSubjects().stream().filter(s -> s.getId().equals(l.getSubjectId())).findFirst().orElse(null);
-                            String subjName = subj != null ? subj.getName() : "Предмет";
-                            String groupInfo = "";
-                            if (subj != null) {
-                                StudentGroup grp = ctx.getGroups().stream().filter(g -> g.getId().equals(subj.getGroupId())).findFirst().orElse(null);
-                                if (grp != null) {
-                                    groupInfo = grp.getName();
-                                    if (subj.getSubgroupId() != null) {
-                                        String sgName = grp.getSubgroups().stream()
-                                                .filter(sg -> sg.getId().equals(subj.getSubgroupId()))
-                                                .map(Subgroup::getName).findFirst().orElse("");
-                                        if (!sgName.isEmpty()) groupInfo += " [" + sgName + "]";
-                                    }
-                                }
-                            }
-                            String roomNum = settings.getRooms().stream()
-                                    .filter(r -> r.getId().equals(l.getRoomId()))
-                                    .map(Room::getNumber).findFirst().orElse("?");
-                            String weekTag = l.getWeekType() == WeekType.BOTH ? "" : (l.getWeekType() == WeekType.UPPER ? "[Верх. нед.] " : "[Нижн. нед.] ");
-                            cellText.append(weekTag).append(subjName) 
-                                    .append(" — ").append(groupInfo)
-                                    .append(" (а.").append(roomNum).append(")\n");
-                        }
-                    }
-                    row.createCell(day).setCellValue(cellText.toString().trim()); //превращаем буфер в обычную строку и обрезаем лишний перенос строки в конце ячейки
-                }
-            }
-
-            for (int c = 0; c <= maxDays; c++) sheet.autoSizeColumn(c); //автоматический подбор ширины
             try (FileOutputStream fos = new FileOutputStream(file)) {
-                wb.write(fos); //записываем сформированную книгу из оперативной памяти в реальный файл
+                wb.write(fos);
             }
         }
+    }
+
+    private void createHeaderRow(Sheet sheet, int maxDays) {
+        String[] days = {"Пара / Время", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"};
+        Row header = sheet.createRow(1);
+        for (int c = 0; c <= maxDays; c++) {
+            header.createCell(c).setCellValue(days[c]);
+        }
+    }
+
+    private void fillScheduleRows(Sheet sheet, ScheduleContext ctx, GlobalSettings settings, List<Lesson> lessonsToExport, int maxDays) {
+        for (int num = 1; num <= settings.getMaxLessonsPerDay(); num++) {
+            Row row = sheet.createRow(num + 1);
+            String time = settings.getBellSchedule().getOrDefault(num, "");
+            row.createCell(0).setCellValue(num + " пара (" + time + ")");
+
+            for (int day = 1; day <= maxDays; day++) {
+                String cellValue = buildCellContent(ctx, settings, lessonsToExport, day, num);
+                row.createCell(day).setCellValue(cellValue);
+            }
+        }
+    }
+
+    private String buildCellContent(ScheduleContext ctx, GlobalSettings settings, List<Lesson> lessonsToExport, int day, int num) {
+        StringBuilder cellText = new StringBuilder();
+        for (Lesson l : lessonsToExport) {
+            if (l.getDayOfWeek() == day && l.getLessonNumber() == num) {
+                cellText.append(formatLessonLine(ctx, settings, l));
+            }
+        }
+        return cellText.toString().trim();
+    }
+
+    private String formatLessonLine(ScheduleContext ctx, GlobalSettings settings, Lesson l) {
+        Subject subj = ctx.getSubjects().stream()
+                .filter(s -> s.getId().equals(l.getSubjectId()))
+                .findFirst()
+                .orElse(null);
+
+        String subjName = subj != null ? subj.getName() : "Предмет";
+        String groupInfo = resolveGroupInfo(ctx, subj);
+        String roomNum = settings.getRooms().stream()
+                .filter(r -> r.getId().equals(l.getRoomId()))
+                .map(Room::getNumber)
+                .findFirst()
+                .orElse("?");
+
+        String weekTag = formatWeekTag(l.getWeekType());
+        return weekTag + subjName + " — " + groupInfo + " (а." + roomNum + ")\n";
+    }
+
+    private String resolveGroupInfo(ScheduleContext ctx, Subject subj) {
+        if (subj == null) return "";
+        StudentGroup grp = ctx.getGroups().stream()
+                .filter(g -> g.getId().equals(subj.getGroupId()))
+                .findFirst()
+                .orElse(null);
+        if (grp == null) return "";
+
+        String groupInfo = grp.getName();
+        if (subj.getSubgroupId() != null) {
+            String sgName = grp.getSubgroups().stream()
+                    .filter(sg -> sg.getId().equals(subj.getSubgroupId()))
+                    .map(Subgroup::getName)
+                    .findFirst()
+                    .orElse("");
+            if (!sgName.isEmpty()) {
+                groupInfo += " [" + sgName + "]";
+            }
+        }
+        return groupInfo;
+    }
+
+    private String formatWeekTag(WeekType weekType) {
+        if (weekType == WeekType.UPPER) return "[Верх. нед.] ";
+        if (weekType == WeekType.LOWER) return "[Нижн. нед.] ";
+        return "";
     }
 }
