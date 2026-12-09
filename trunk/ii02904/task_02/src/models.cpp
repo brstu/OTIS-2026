@@ -36,7 +36,7 @@ Model26::Model26(double a1, double a2, double b, double initialOutput)
 
 double Model26::nextStep(double input)
 {
-    const double nextOutput = a1_ * output_ * 40 * output_ * output_
+    const double nextOutput = a1_ * output_ * output_ * output_
         - a2_ * previousOutput_ + b_ * input * input;
     previousOutput_ = output_;
     output_ = nextOutput;
