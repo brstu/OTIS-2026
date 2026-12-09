@@ -4,31 +4,36 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class StudentGroup {
+    private static final String DEFAULT_FACULTY = "Факультет электронно-информационных систем (ФЭИС)";
+    private static final String DEFAULT_SPECIALTY = "Общая специальность";
+
     private String id;
     private String name;
-    private String faculty = "Факультет электронно-информационных систем (ФЭИС)";
+    private String faculty = DEFAULT_FACULTY;
     private int course = 1;
     private String specialty = "Программное обеспечение информационных технологий";
     private int totalStudents;
     private boolean allowWindows;
     private List<Subgroup> subgroups = new ArrayList<>();
 
-    public StudentGroup() {}
+    public StudentGroup() {
+        // Пустой конструктор необходим для десериализации Jackson JSON
+    }
 
     public StudentGroup(String id, String name, int totalStudents, boolean allowWindows, List<Subgroup> subgroups) {
-        this(id, name, "Факультет электронно-информационных систем (ФЭИС)", 1, "Общая специальность", totalStudents, allowWindows, subgroups);
+        this(id, name, DEFAULT_FACULTY, 1, DEFAULT_SPECIALTY, totalStudents, allowWindows, subgroups);
     }
 
     public StudentGroup(String id, String name, String faculty, int course, int totalStudents, boolean allowWindows, List<Subgroup> subgroups) {
-        this(id, name, faculty, course, "Общая специальность", totalStudents, allowWindows, subgroups);
+        this(id, name, faculty, course, DEFAULT_SPECIALTY, totalStudents, allowWindows, subgroups);
     }
 
     public StudentGroup(String id, String name, String faculty, int course, String specialty, int totalStudents, boolean allowWindows, List<Subgroup> subgroups) {
         this.id = id;
         this.name = name;
-        this.faculty = (faculty != null && !faculty.isBlank()) ? faculty : "Факультет электронно-информационных систем (ФЭИС)";
+        this.faculty = (faculty != null && !faculty.isBlank()) ? faculty : DEFAULT_FACULTY;
         this.course = course > 0 ? course : 1;
-        this.specialty = (specialty != null && !specialty.isBlank()) ? specialty : "Общая специальность";
+        this.specialty = (specialty != null && !specialty.isBlank()) ? specialty : DEFAULT_SPECIALTY;
         this.totalStudents = totalStudents;
         this.allowWindows = allowWindows;
         if (subgroups != null) this.subgroups = subgroups;
