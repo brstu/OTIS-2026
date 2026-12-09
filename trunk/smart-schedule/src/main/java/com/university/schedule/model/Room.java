@@ -4,22 +4,26 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Room {
+    private static final String DEFAULT_CATEGORY = "Стандартная";
+
     private String id;
     private String number;
-    private String category = "Стандартная";
+    private String category = DEFAULT_CATEGORY;
     private int capacity;
     private List<LessonType> allowedTypes = new ArrayList<>();
 
-    public Room() {}
+    public Room() {
+        // Пустой конструктор необходим для десериализации Jackson JSON
+    }
 
     public Room(String id, String number, int capacity, List<LessonType> allowedTypes) {
-        this(id, number, "Стандартная", capacity, allowedTypes);
+        this(id, number, DEFAULT_CATEGORY, capacity, allowedTypes);
     }
 
     public Room(String id, String number, String category, int capacity, List<LessonType> allowedTypes) {
         this.id = id;
         this.number = number;
-        this.category = (category != null && !category.isBlank()) ? category : "Стандартная";
+        this.category = (category != null && !category.isBlank()) ? category : DEFAULT_CATEGORY;
         this.capacity = capacity;
         if (allowedTypes != null) this.allowedTypes = allowedTypes;
     }
