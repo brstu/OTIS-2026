@@ -28,6 +28,7 @@ public class StudentGroup {
         this(id, name, faculty, course, DEFAULT_SPECIALTY, totalStudents, allowWindows, subgroups);
     }
 
+    @SuppressWarnings("java:S107")
     public StudentGroup(String id, String name, String faculty, int course, String specialty, int totalStudents, boolean allowWindows, List<Subgroup> subgroups) {
         this.id = id;
         this.name = name;
