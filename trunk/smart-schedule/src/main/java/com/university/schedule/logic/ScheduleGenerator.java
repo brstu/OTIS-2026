@@ -8,7 +8,7 @@ public class ScheduleGenerator {
     private final ScheduleValidator validator = new ScheduleValidator();
 
     private static class PlacementUnit {
-        final List<Subject> subjects; // 1 предмет для обычной пары или N предметов для одного потока
+        final List<Subject> subjects;
         final WeekType weekType;
 
         PlacementUnit(List<Subject> subjects, WeekType weekType) {
@@ -18,20 +18,34 @@ public class ScheduleGenerator {
     }
 
     public boolean autoGenerate(ScheduleContext ctx, GlobalSettings settings) {
-        // 1. Оставляем только жёстко закреплённые (pinned) пары, остальные очищаем
         ctx.getLessons().removeIf(l -> !l.isPinned());
 
-        // Считаем, сколько пар уже закрыто закреплёнными слотами для каждого Subject
+        Map<String, Integer> alreadyPlacedSlots = countPinnedSlots(ctx.getLessons());
+        List<PlacementUnit> unitsToPlace = buildPlacementUnits(ctx.getSubjects(), alreadyPlacedSlots);
+
+        long deadline = System.currentTimeMillis() + 12_000;
+        boolean success = backtrack(unitsToPlace, 0, ctx, settings, deadline);
+
+        int pinnedTotal = alreadyPlacedSlots.values().stream().mapToInt(Integer::intValue).sum();
+        ctx.addLog("Автосоставление", success
+                ? "Расписание успешно сгенерировано (закреплённых пар сохранено: " + pinnedTotal + ")"
+                : "Автосоставление завершилось с неразмещёнными парами (проверьте ограничения)");
+        return success;
+    }
+
+    private Map<String, Integer> countPinnedSlots(List<Lesson> lessons) {
         Map<String, Integer> alreadyPlacedSlots = new HashMap<>();
-        for (Lesson pinned : ctx.getLessons()) {
+        for (Lesson pinned : lessons) {
             alreadyPlacedSlots.merge(pinned.getSubjectId(), 1, Integer::sum);
         }
+        return alreadyPlacedSlots;
+    }
 
-        // 2. Группируем предметы по потокам (streamId) или оставляем одиночными
+    private List<PlacementUnit> buildPlacementUnits(List<Subject> subjects, Map<String, Integer> alreadyPlacedSlots) {
         Map<String, List<Subject>> streamGroups = new LinkedHashMap<>();
         List<Subject> singleSubjects = new ArrayList<>();
 
-        for (Subject s : ctx.getSubjects()) {
+        for (Subject s : subjects) {
             if (s.getStreamId() != null && !s.getStreamId().isBlank()) {
                 streamGroups.computeIfAbsent(s.getStreamId().trim(), k -> new ArrayList<>()).add(s);
             } else {
@@ -40,8 +54,12 @@ public class ScheduleGenerator {
         }
 
         List<PlacementUnit> unitsToPlace = new ArrayList<>();
+        addStreamUnits(unitsToPlace, streamGroups, alreadyPlacedSlots);
+        addSingleUnits(unitsToPlace, singleSubjects, alreadyPlacedSlots);
+        return unitsToPlace;
+    }
 
-        // Потоковые единицы (ставим первыми, т.к. для них сложнее найти большую аудиторию и общее окно)
+    private void addStreamUnits(List<PlacementUnit> unitsToPlace, Map<String, List<Subject>> streamGroups, Map<String, Integer> alreadyPlacedSlots) {
         for (List<Subject> groupList : streamGroups.values()) {
             Subject sample = groupList.get(0);
             int totalSlotsNeeded = calcSlotsNeeded(sample);
@@ -54,8 +72,9 @@ public class ScheduleGenerator {
                 unitsToPlace.add(new PlacementUnit(groupList, wt));
             }
         }
+    }
 
-        // Обычные (одиночные) предметы
+    private void addSingleUnits(List<PlacementUnit> unitsToPlace, List<Subject> singleSubjects, Map<String, Integer> alreadyPlacedSlots) {
         for (Subject s : singleSubjects) {
             int totalSlotsNeeded = calcSlotsNeeded(s);
             int already = alreadyPlacedSlots.getOrDefault(s.getId(), 0);
@@ -65,13 +84,6 @@ public class ScheduleGenerator {
                 unitsToPlace.add(new PlacementUnit(List.of(s), wt));
             }
         }
-
-        long deadline = System.currentTimeMillis() + 12_000;
-        boolean success = backtrack(unitsToPlace, 0, ctx, settings, deadline);
-        ctx.addLog("Автосоставление", success
-                ? "Расписание успешно сгенерировано (закреплённых пар сохранено: " + alreadyPlacedSlots.values().stream().mapToInt(Integer::intValue).sum() + ")"
-                : "Автосоставление завершилось с неразмещёнными парами (проверьте ограничения)");
-        return success;
     }
 
     private int calcSlotsNeeded(Subject s) {
@@ -90,31 +102,41 @@ public class ScheduleGenerator {
 
         for (int day = 1; day <= maxDays; day++) {
             for (int num = 1; num <= settings.getMaxLessonsPerDay(); num++) {
-                for (Room room : settings.getRooms()) {
-                    List<Lesson> batch = new ArrayList<>();
-                    for (Subject s : unit.subjects) {
-                        Lesson l = new Lesson(
-                                UUID.randomUUID().toString(),
-                                s.getId(),
-                                room.getId(),
-                                day,
-                                num,
-                                unit.weekType,
-                                false
-                        );
-                        batch.add(l);
-                    }
-
-                    ctx.getLessons().addAll(batch);
-                    if (validator.validateWithoutWindows(ctx, settings).isEmpty()) {
-                        if (backtrack(units, idx + 1, ctx, settings, deadline)) {
-                            return true;
-                        }
-                    }
-                    ctx.getLessons().removeAll(batch);
+                if (tryPlaceInSlot(units, idx, unit, day, num, ctx, settings, deadline)) {
+                    return true;
                 }
             }
         }
         return false;
+    }
+
+    private boolean tryPlaceInSlot(List<PlacementUnit> units, int idx, PlacementUnit unit, int day, int num,
+                                   ScheduleContext ctx, GlobalSettings settings, long deadline) {
+        for (Room room : settings.getRooms()) {
+            List<Lesson> batch = createLessonBatch(unit, room.getId(), day, num);
+            ctx.getLessons().addAll(batch);
+            if (validator.validateWithoutWindows(ctx, settings).isEmpty()
+                    && backtrack(units, idx + 1, ctx, settings, deadline)) {
+                return true;
+            }
+            ctx.getLessons().removeAll(batch);
+        }
+        return false;
+    }
+
+    private List<Lesson> createLessonBatch(PlacementUnit unit, String roomId, int day, int num) {
+        List<Lesson> batch = new ArrayList<>();
+        for (Subject s : unit.subjects) {
+            batch.add(new Lesson(
+                    UUID.randomUUID().toString(),
+                    s.getId(),
+                    roomId,
+                    day,
+                    num,
+                    unit.weekType,
+                    false
+            ));
+        }
+        return batch;
     }
 }
