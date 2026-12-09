@@ -1,5 +1,7 @@
 package com.university.schedule;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import com.formdev.flatlaf.FlatLightLaf;
 import com.university.schedule.model.*;
 import com.university.schedule.storage.JsonStorageService;
@@ -12,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 public class Main {
+    private static final Logger LOGGER = Logger.getLogger(Main.class.getName());
     public static void main(String[] args) { //стандартная точка входа любой джава программы 
         FlatLightLaf.setup(); //светлая тема для создания окна 
         SwingUtilities.invokeLater(() -> {
@@ -31,8 +34,10 @@ public class Main {
 
                 MainWindow window = new MainWindow(settings, context, storage); //собирает окно на экран 
                 window.setVisible(true);
-            } catch (Exception e) {
-                e.printStackTrace();
+            } } catch (Exception e) {
+    LOGGER.log(Level.SEVERE, "Ошибка запуска приложения", e);
+}
+
             }
         });
     }
