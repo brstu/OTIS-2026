@@ -163,6 +163,7 @@
 
 Запуск выполняется скриптом `run_tests.bat` из корня проекта.
 
+```bat
 [==========] Running 18 tests from 7 test suites.
 [----------] Global test environment set-up.
 [----------] 3 tests from StepCalculations/Model1_1StepTest
@@ -218,6 +219,7 @@
 [----------] Global test environment tear-down
 [==========] 18 tests from 7 test suites ran. (2 ms total)
 [  PASSED  ] 18 tests.
+```
 
 **100% тестов пройдено, 0 тестов не пройдено из 18**
 
