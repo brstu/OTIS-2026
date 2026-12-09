@@ -1,0 +1,106 @@
+\doxysection{Класс PIDController}
+\hypertarget{class_p_i_d_controller}{}\label{class_p_i_d_controller}\index{PIDController@{PIDController}}
+
+
+Реализует пропорционально-\/интегрально-\/дифференциальный регулятор.  
+
+
+
+
+{\ttfamily \+\#include $<$PIDController.\+h$>$}
+
+\doxysubsubsection*{Открытые члены}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_p_i_d_controller_a9b47ba6c66f83ed44d0d151b45685be6}{PIDController}} (double kp, double ki, double kd, double output\+Min=-\/10.\+0, double output\+Max=10.\+0)
+\begin{DoxyCompactList}\small\item\em Создаёт ПИД-\/регулятор. \end{DoxyCompactList}\item 
+double \doxymbox{\hyperlink{class_p_i_d_controller_a8dbbcffb98b3e82c192b24b03d06853c}{calculate}} (double setpoint, double current\+Value, double dt)
+\begin{DoxyCompactList}\small\item\em Рассчитывает управляющее воздействие. \end{DoxyCompactList}\item 
+void \doxymbox{\hyperlink{class_p_i_d_controller_ab6adfbffa30414f0a83b95ba999a2fea}{reset}} ()
+\begin{DoxyCompactList}\small\item\em Сбрасывает внутреннее состояние регулятора. \end{DoxyCompactList}\item 
+double \doxymbox{\hyperlink{class_p_i_d_controller_acf28bdea51c7120df7d66bee2e69fc50}{get\+Integral}} () const
+\begin{DoxyCompactList}\small\item\em Возвращает текущую интегральную составляющую. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Подробное описание}
+Реализует пропорционально-\/интегрально-\/дифференциальный регулятор. 
+
+\label{class_p_i_d_controller_doc-constructors}
+\Hypertarget{class_p_i_d_controller_doc-constructors}
+\doxysubsection{Конструктор(ы)}
+\Hypertarget{class_p_i_d_controller_a9b47ba6c66f83ed44d0d151b45685be6}\index{PIDController@{PIDController}!PIDController@{PIDController}}
+\index{PIDController@{PIDController}!PIDController@{PIDController}}
+\doxysubsubsection{\texorpdfstring{PIDController()}{PIDController()}}
+{\footnotesize\ttfamily \label{class_p_i_d_controller_a9b47ba6c66f83ed44d0d151b45685be6} 
+PIDController::\+\+PIDController (\begin{DoxyParamCaption}\item[{double}]{kp}{, }\item[{double}]{ki}{, }\item[{double}]{kd}{, }\item[{double}]{output\+Min}{ = {\ttfamily -\/10.0}, }\item[{double}]{output\+Max}{ = {\ttfamily 10.0}}\end{DoxyParamCaption})}
+
+
+
+Создаёт ПИД-\/регулятор. 
+
+
+\begin{DoxyParams}{Аргументы}
+{\em kp} & Пропорциональный коэффициент. \\
+\hline
+{\em ki} & Интегральный коэффициент. \\
+\hline
+{\em kd} & Дифференциальный коэффициент. \\
+\hline
+{\em output\+Min} & Минимальное управляющее воздействие. \\
+\hline
+{\em output\+Max} & Максимальное управляющее воздействие. \\
+\hline
+\end{DoxyParams}
+
+
+\label{class_p_i_d_controller_doc-func-members}
+\Hypertarget{class_p_i_d_controller_doc-func-members}
+\doxysubsection{Методы}
+\Hypertarget{class_p_i_d_controller_a8dbbcffb98b3e82c192b24b03d06853c}\index{PIDController@{PIDController}!calculate@{calculate}}
+\index{calculate@{calculate}!PIDController@{PIDController}}
+\doxysubsubsection{\texorpdfstring{calculate()}{calculate()}}
+{\footnotesize\ttfamily \label{class_p_i_d_controller_a8dbbcffb98b3e82c192b24b03d06853c} 
+double PIDController::\+calculate (\begin{DoxyParamCaption}\item[{double}]{setpoint}{, }\item[{double}]{current\+Value}{, }\item[{double}]{dt}{}\end{DoxyParamCaption})}
+
+
+
+Рассчитывает управляющее воздействие. 
+
+
+\begin{DoxyParams}{Аргументы}
+{\em setpoint} & Заданное значение. \\
+\hline
+{\em current\+Value} & Текущее значение объекта. \\
+\hline
+{\em dt} & Шаг времени. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Возвращает}
+Управляющее воздействие. 
+\end{DoxyReturn}
+\Hypertarget{class_p_i_d_controller_acf28bdea51c7120df7d66bee2e69fc50}\index{PIDController@{PIDController}!getIntegral@{getIntegral}}
+\index{getIntegral@{getIntegral}!PIDController@{PIDController}}
+\doxysubsubsection{\texorpdfstring{getIntegral()}{getIntegral()}}
+{\footnotesize\ttfamily \label{class_p_i_d_controller_acf28bdea51c7120df7d66bee2e69fc50} 
+double PIDController::\+get\+Integral (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const}
+
+
+
+Возвращает текущую интегральную составляющую. 
+
+\Hypertarget{class_p_i_d_controller_ab6adfbffa30414f0a83b95ba999a2fea}\index{PIDController@{PIDController}!reset@{reset}}
+\index{reset@{reset}!PIDController@{PIDController}}
+\doxysubsubsection{\texorpdfstring{reset()}{reset()}}
+{\footnotesize\ttfamily \label{class_p_i_d_controller_ab6adfbffa30414f0a83b95ba999a2fea} 
+void PIDController::\+reset (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+Сбрасывает внутреннее состояние регулятора. 
+
+
+
+Объявления и описания членов классов находятся в файлах:\begin{DoxyCompactItemize}
+\item 
+src/\doxymbox{\hyperlink{_p_i_d_controller_8h}{PIDController.\+h}}\item 
+src/\doxymbox{\hyperlink{_p_i_d_controller_8cpp}{PIDController.\+cpp}}\end{DoxyCompactItemize}
