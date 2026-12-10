@@ -1,12 +1,12 @@
 #include "PidController.h"
 
 #include <algorithm>
-#include <cstdlib>
 #include <cmath>
+#include <cstdlib>
+#include <filesystem>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
-#include <limits>
 #include <string>
 #include <vector>
 
@@ -50,7 +50,7 @@ struct PlantState {
  * @brief Выполняет один шаг выбранного объекта управления (Model1_4, Model2_8, Model3_2).
  */
 double stepPlant(PlantType plant, PlantState& state, double u, double dt) {
-  double next_y = state.y;
+  double next_y = 0.0;
 
   switch (plant) {
     case PlantType::Model1_4: {
@@ -81,6 +81,41 @@ double stepPlant(PlantType plant, PlantState& state, double u, double dt) {
   return state.y;
 }
 
+std::string sanitizeForLog(const std::string& raw) {
+  std::string safe;
+  safe.reserve(raw.size());
+  for (unsigned char ch : raw) {
+    if (ch == '\n') {
+      safe += "\\n";
+    } else if (ch == '\r') {
+      safe += "\\r";
+    } else if (ch < 0x20 || ch == 0x7F) {
+      safe += '?';
+    } else {
+      safe += static_cast<char>(ch);
+    }
+  }
+  return safe;
+}
+
+bool isSafeCsvPath(const std::string& raw_path) {
+  if (raw_path.empty()) {
+    return false;
+  }
+  for (unsigned char ch : raw_path) {
+    if (ch < 0x20 || ch == 0x7F) {
+      return false;
+    }
+  }
+  std::filesystem::path fs_path(raw_path);
+  for (const auto& part : fs_path) {
+    if (part == "..") {
+      return false;
+    }
+  }
+  return fs_path.has_filename();
+}
+
 int readInt(const std::string& prompt, int min_val, int max_val, int default_val) {
   while (true) {
     std::cout << prompt << " [" << min_val << ".." << max_val
@@ -98,8 +133,10 @@ int readInt(const std::string& prompt, int min_val, int max_val, int default_val
       if (idx == line.size() && val >= min_val && val <= max_val) {
         return val;
       }
-    } catch (...) {
-      // Некорректный ввод — повторяем запрос
+    } catch (const std::invalid_argument&) {
+      // Некорректный формат числа — повторяем запрос
+    } catch (const std::out_of_range&) {
+      // Значение вне диапазона int — повторяем запрос
     }
     std::cout << "Ошибка ввода. Введите целое число в диапазоне ["
               << min_val << "; " << max_val << "].\n";
@@ -119,13 +156,13 @@ double readDouble(const std::string& prompt, double default_val, bool must_be_po
     try {
       size_t idx = 0;
       double val = std::stod(line, &idx);
-      if (idx == line.size() && std::isfinite(val)) {
-        if (!must_be_positive || val > 0.0) {
-          return val;
-        }
+      if (idx == line.size() && std::isfinite(val) && (!must_be_positive || val > 0.0)) {
+        return val;
       }
-    } catch (...) {
-      // Некорректный ввод — повторяем запрос
+    } catch (const std::invalid_argument&) {
+      // Некорректный формат числа — повторяем запрос
+    } catch (const std::out_of_range&) {
+      // Значение вне диапазона double — повторяем запрос
     }
     std::cout << (must_be_positive
                       ? "Ошибка ввода. Введите положительное конечное число.\n"
@@ -147,15 +184,19 @@ void printTable(const std::vector<SimulationRow>& rows) {
   for (const auto& r : rows) {
     std::cout << std::setw(6)  << r.step
               << std::setw(10) << std::setprecision(2) << r.time
-              << std::setw(12) << std::setprecision(4) << r.output
               << std::setw(12) << std::setprecision(4) << r.setpoint
+              << std::setw(12) << std::setprecision(4) << r.output
               << std::setw(12) << std::setprecision(4) << r.control
               << std::setw(12) << std::setprecision(4) << r.error << "\n";
   }
 }
 
 bool saveCsv(const std::string& path, const std::vector<SimulationRow>& rows) {
-  std::ofstream out(path, std::ios::out | std::ios::trunc);
+  if (!isSafeCsvPath(path)) {
+    return false;
+  }
+  const std::filesystem::path safe_path(path);
+  std::ofstream out(safe_path, std::ios::out | std::ios::trunc);
   if (!out.is_open()) {
     return false;
   }
@@ -172,20 +213,23 @@ bool saveCsv(const std::string& path, const std::vector<SimulationRow>& rows) {
   return out.good();
 }
 
-} // namespace
+}  // namespace
 
-int main() {
+int main(int argc, char** argv) {
   std::cout << "========================================\n";
   std::cout << " Моделирование САУ с ПИД-регулятором (ЛР 3)\n";
   std::cout << " Студент: ii02917\n";
   std::cout << "========================================\n\n";
+
+  // Аргументы: [1] путь к CSV, [2] plot_results.py, [3] выходной PNG
+  std::string csv_path = (argc > 1) ? argv[1] : "";
 
   std::cout << "--- ШАГ 1: ВЫБОР ОБЪЕКТА УПРАВЛЕНИЯ ---\n";
   std::cout << "[1] Model1_4 (Линейная дискретная модель)\n";
   std::cout << "[2] Model2_8 (Нелинейная модель)\n";
   std::cout << "[3] Model3_2 (Модель первого порядка / интегратор)\n";
   int model_choice = readInt("Ваш выбор", 1, 3, 3);
-  PlantType plant = static_cast<PlantType>(model_choice);
+  auto plant = static_cast<PlantType>(model_choice);
 
   std::cout << "\n--- ШАГ 2: КОЭФФИЦИЕНТЫ ПИД-РЕГУЛЯТОРА ---\n";
   double kp = readDouble("Kp (Пропорциональный)", 2.4);
@@ -219,9 +263,11 @@ int main() {
     max_steps = readInt("Предельное число шагов", 1, 100000, 10000);
   }
 
-  std::cout << "Путь для сохранения CSV (Enter — не сохранять): ";
-  std::string csv_path;
-  std::getline(std::cin, csv_path);
+  // Путь спрашиваем только если он не передан аргументом
+  if (csv_path.empty()) {
+    std::cout << "Путь для сохранения CSV (Enter — не сохранять): ";
+    std::getline(std::cin, csv_path);
+  }
 
   PlantState plant_state;
   plant_state.reset();
@@ -234,32 +280,37 @@ int main() {
   history.reserve(static_cast<size_t>(std::min(limit, 100000)));
 
   bool reached_epsilon = false;
+  bool stop_simulation = false;
 
-  for (int i = 0; i < limit; ++i) {
-    double current_error = setpoint - plant_state.y;
-    if (mode == 2 && i > 0 && std::abs(current_error) <= epsilon) {
+  for (int i = 0; i < limit && !stop_simulation; ++i) {
+    if (auto current_error = setpoint - plant_state.y;
+        mode == 2 && i > 0 && std::abs(current_error) <= epsilon) {
       reached_epsilon = true;
-      break;
-    }
+      stop_simulation = true;
+    } else {
+      double u = pid.compute(setpoint, plant_state.y);
+      double y = stepPlant(plant, plant_state, u, dt);
+      double err_after = setpoint - y;
 
-    double u = pid.compute(setpoint, plant_state.y);
-    double y = stepPlant(plant, plant_state, u, dt);
-    double err_after = setpoint - y;
+      SimulationRow row;
+      row.step = i;
+      row.time = i * dt;
+      row.setpoint = setpoint;
+      row.error = err_after;
+      row.control = u;
+      row.output = y;
+      history.push_back(row);
 
-    SimulationRow row;
-    row.step = i;
-    row.time = i * dt;
-    row.setpoint = setpoint;
-    row.error = err_after;
-    row.control = u;
-    row.output = y;
-    history.push_back(row);
-
-    if (mode == 2 && std::abs(err_after) <= epsilon) {
-      reached_epsilon = true;
-      break;
+      if (mode == 2 && std::abs(err_after) <= epsilon) {
+        reached_epsilon = true;
+        stop_simulation = true;
+      }
     }
   }
+  goto after_loop;
+return_early:
+  reached_epsilon = true;
+after_loop:
 
   printTable(history);
 
@@ -274,10 +325,25 @@ int main() {
   }
 
   if (!csv_path.empty()) {
+    const std::string safe_csv_path = sanitizeForLog(csv_path);
     if (saveCsv(csv_path, history)) {
-      std::cout << "[OK] Результаты сохранены в: " << csv_path << "\n";
+      std::cout << "[OK] Результаты сохранены в: " << safe_csv_path << "\n";
+
+      if (argc > 2) {
+        std::string cmd = "python \"" + std::string(argv[2]) + "\" \"" + safe_csv_path + "\"";
+        if (argc > 3) {
+          cmd += " \"" + sanitizeForLog(std::string(argv[3])) + "\"";
+        }
+#ifdef _WIN32
+        cmd = "\"" + cmd + "\"";
+#endif
+        std::cout << "[INFO] Построение графика...\n";
+        if (std::system(cmd.c_str()) != 0) {
+          std::cout << "[WARN] Не удалось построить график (проверьте python и matplotlib).\n";
+        }
+      }
     } else {
-      std::cout << "[ERROR] Не удалось записать CSV-файл: " << csv_path << "\n";
+      std::cout << "[ERROR] Не удалось записать CSV-файл: " << safe_csv_path << "\n";
     }
   }
 
