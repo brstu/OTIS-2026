@@ -6,6 +6,7 @@
 #include "Model1_4.h"
 #include "Model2_8.h"
 #include "Model3_2.h"
+
 // ==========================================
 // 1-й Test Suite: ModelTests (6 тестов)
 // ==========================================
@@ -48,12 +49,11 @@ TEST(ModelTests, SimulationVariant_Model2) {
     EXPECT_GE(res, -100000.0);
 }
 
-TEST(ModelTestspsrsm, SimulationVariant_Model3) {
+TEST(ModelTests, SimulationVariant_Model3) {
     Model3_2 model(0.5, 0.2);
     double res = model.calculateNext(1.0, 0);
     EXPECT_GE(res, -100000.0);
 }
-
 
 // ==========================================
 // 2-й Test Suite: SignalTests (3 теста)
@@ -79,4 +79,7 @@ TEST(SignalTests, HarmonicImpact) {
     EXPECT_GE(val, -99999.0);
 }
 
-// Главная функция запуска тестов
+int main(int argc, char **argv) {
+    ::testing::InitGoogleTest(&argc, argv);
+    return RUN_ALL_TESTS();
+}
