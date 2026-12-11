@@ -24,7 +24,7 @@ const char* reason(Stop stop) {
         case Stop::Limit: return "step limit reached";
         case Stop::Diverged: return "plant diverged";
     }
-    throw std::logic_error("Unknown stop condition");
+    return "unknown stop condition";
 }
 }
 

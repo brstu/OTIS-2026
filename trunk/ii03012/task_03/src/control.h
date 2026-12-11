@@ -22,7 +22,11 @@ public:
     double update(double error);
 private:
     Gains gains_;
-    double dt_, limit_, previous_ = 0, older_ = 0, output_ = 0;
+    double dt_;
+    double limit_;
+    double previous_ = 0;
+    double older_ = 0;
+    double output_ = 0;
 };
 
 /// Выбрать формулу объекта из первой лабораторной. dt используется моделью Эйлера.
