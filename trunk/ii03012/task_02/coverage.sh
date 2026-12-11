@@ -5,9 +5,9 @@ cd "$(dirname "$0")"
 root="$PWD"
 build="$root/build/coverage"
 report="$build/report"
-mode=ci
 case "${1:-}" in
     --demo|--tests) mode=$1; shift ;;
+    *) mode=ci ;;  # Forward remaining arguments to CMake.
 esac
 mkdir -p "$build"
 profiles=$(mktemp -d "$build/profiles.XXXXXX")
