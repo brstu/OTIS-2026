@@ -72,6 +72,14 @@ static ExperimentConfig configureExperiment(int argc, char* argv[]) {
     return cfg;
 }
 
+static void printSingleLine(std::string_view text) {
+    for (char ch : text) {
+        const auto byte = static_cast<unsigned char>(ch);
+        std::cout.put(byte < 0x20 || byte == 0x7f ? ' ' : ch);
+    }
+    std::cout.put('\n');
+}
+
 int main(int argc, char* argv[]) {
     const ExperimentConfig cfg = configureExperiment(argc, argv);
     std::unique_ptr<Model> system;
@@ -106,7 +114,8 @@ int main(int argc, char* argv[]) {
         system_tag = "Model 1.8";
     }
 
-    std::cout << "\n=== Stability analysis ===\n" << stability.explanation << '\n';
+    std::cout << "\n=== Stability analysis ===\n";
+    printSingleLine(stability.explanation);
     if (!stability.asymptotically_stable) {
         std::cout << "WARNING: selected parameters may produce a non-decaying or "
                      "divergent response. Simulation will continue by user request/default.\n";

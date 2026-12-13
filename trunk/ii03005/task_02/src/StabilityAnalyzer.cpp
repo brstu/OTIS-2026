@@ -1,8 +1,8 @@
 #include "StabilityAnalyzer.h"
 
 #include <cmath>
-#include <limits>
 #include <sstream>
+#include <string_view>
 
 namespace {
 constexpr double kTolerance = 1e-12;
@@ -11,15 +11,15 @@ bool isFiniteValue(double value) {
     return std::isfinite(value);
 }
 
-StabilityReport makeScalarReport(double pole, const std::string& criterion,
-                                 const std::string& model_name) {
+StabilityReport makeScalarReport(double pole, std::string_view criterion,
+                                 std::string_view model_name) {
     StabilityReport report;
     report.characteristic_roots.emplace_back(pole, 0.0);
     report.criterion = criterion;
 
     if (!isFiniteValue(pole)) {
         report.asymptotically_stable = false;
-        report.explanation = model_name + ": коэффициенты должны быть конечными числами.";
+        report.explanation = std::string(model_name) + ": коэффициенты должны быть конечными числами.";
         return report;
     }
 
@@ -61,7 +61,8 @@ StabilityReport StabilityAnalyzer::analyzeModel18(double a1, double a2) {
         isInsideUnitCircle(root1) && isInsideUnitCircle(root2);
 
     std::ostringstream message;
-    message << "Model 1.8: корни z1 = " << root1 << ", z2 = " << root2
+    message << "Model 1.8: корни z1 = (" << root1.real() << ',' << root1.imag()
+            << "), z2 = (" << root2.real() << ',' << root2.imag() << ')'
             << (report.asymptotically_stable
                     ? "; оба корня внутри единичного круга — система устойчива."
                     : "; хотя бы один корень не внутри единичного круга — система неустойчива.");
