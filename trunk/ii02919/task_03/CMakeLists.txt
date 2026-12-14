@@ -28,4 +28,4 @@ target_include_directories(unit_tests PRIVATE src)
 target_link_libraries(unit_tests PRIVATE GTest::gtest_main)
 
 include(GoogleTest)
-gtest_discover_tests(unit_tests)
+gtest_discover_tests(unit_tests DISCOVERY_TIMEOUT 30)
