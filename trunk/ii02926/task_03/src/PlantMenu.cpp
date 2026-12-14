@@ -22,8 +22,7 @@ constexpr double kModel31DefaultDt = 0.01;   ///< Шаг Эйлера по ум�
 /** @brief Запрашивает число, пока оно не станет строго положительным. */
 double readPositive(std::istream& in, std::ostream& out, const std::string& prompt, double def) {
     while (true) {
-        const double v = readDouble(in, out, prompt, def);
-        if (v > 0.0) {
+        if (const double v = readDouble(in, out, prompt, def); v > 0.0) {
             return v;
         }
         out << "  Value must be positive!\n";
@@ -119,9 +118,7 @@ SimParams readSimParams(std::istream& in, std::ostream& out, double initialOutpu
     out << "Choose simulation mode:\n"
         << " 1 - Mode A: fixed number of steps n\n"
         << " 2 - Mode B: until |e| < eps (steady state)\n";
-    const int mode = readChoice(in, out, "Your choice: ", 1, 2);
-
-    if (mode == 1) {
+    if (const int mode = readChoice(in, out, "Your choice: ", 1, 2); mode == 1) {
         params.mode = SimMode::FixedSteps;
         while (true) {
             params.steps = readInt(in, out, "Number of steps n", 20);

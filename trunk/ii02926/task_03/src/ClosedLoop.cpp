@@ -68,7 +68,7 @@ SimResult runClosedLoop(Model& plant, PidController& pid, const SimParams& param
         }
         if (untilSettled && std::fabs(e) < params.eps) {
             result.reached = true;
-            break;
+            return result;
         }
     }
     return result;
