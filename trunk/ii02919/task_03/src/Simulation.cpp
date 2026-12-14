@@ -3,13 +3,12 @@
 
 std::vector<Sample> runSimulation(Plant& plant, PIDController& pid,
                                   double setpoint, double dt,
-                                  int mode, int n, double eps,
-                                  int maxSteps) {
+                                  const SimulationOptions& options) {
     std::vector<Sample> out;
     plant.reset();
     pid.reset();
 
-    const int limit = (mode == 0) ? n : maxSteps;
+    const int limit = (options.mode == 0) ? options.steps : options.maxSteps;
     double y = 0.0;
     double t = 0.0;
 
@@ -18,7 +17,7 @@ std::vector<Sample> runSimulation(Plant& plant, PIDController& pid,
         const double e = setpoint - y;
         out.push_back({k, t, setpoint, y, u, e});
 
-        if (mode == 1 && std::fabs(e) < eps && k > 0) break;
+        if (options.mode == 1 && std::fabs(e) < options.tolerance && k > 0) break;
 
         y = plant.step(u);
         t += dt;

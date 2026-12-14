@@ -26,5 +26,7 @@ double PIDController::compute(double setpoint, double measured) {
 }
 
 void PIDController::reset() {
-    e1_ = e2_ = u_ = 0.0;
+    e1_ = 0.0;
+    e2_ = 0.0;
+    u_ = 0.0;
 }

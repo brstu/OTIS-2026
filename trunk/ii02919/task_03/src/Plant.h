@@ -31,9 +31,13 @@ public:
     void reset() override;
     const char* name() const override { return "Model 1.7 (Linear)"; }
 private:
-    double a_ = 0.7, b1_ = 0.5, b2_ = 0.2, b3_ = 0.1;
+    double a_ = 0.7;
+    double b1_ = 0.5;
+    double b2_ = 0.2;
+    double b3_ = 0.1;
     double y_ = 0.0;
-    double u1_ = 0.0, u2_ = 0.0;
+    double u1_ = 0.0;
+    double u2_ = 0.0;
 };
 
 /**
@@ -48,8 +52,13 @@ public:
     void reset() override;
     const char* name() const override { return "Model 2.1 (Nonlinear)"; }
 private:
-    double a_ = 0.8, b_ = 0.1, c_ = 0.3, d_ = 0.2;
-    double y_ = 0.0, y1_ = 0.0, u1_ = 0.0;
+    double a_ = 0.8;
+    double b_ = 0.1;
+    double c_ = 0.3;
+    double d_ = 0.2;
+    double y_ = 0.0;
+    double y1_ = 0.0;
+    double u1_ = 0.0;
 };
 
 /**

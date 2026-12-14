@@ -12,7 +12,11 @@ double LinearPlant::step(double u) {
     return y_;
 }
 
-void LinearPlant::reset() { y_ = u1_ = u2_ = 0.0; }
+void LinearPlant::reset() {
+    y_ = 0.0;
+    u1_ = 0.0;
+    u2_ = 0.0;
+}
 
 NonlinearPlant::NonlinearPlant() = default;
 
@@ -26,12 +30,15 @@ double NonlinearPlant::step(double u) {
     return y_;
 }
 
-void NonlinearPlant::reset() { y_ = y1_ = u1_ = 0.0; }
+void NonlinearPlant::reset() {
+    y_ = 0.0;
+    y1_ = 0.0;
+    u1_ = 0.0;
+}
 
 ODEPlant::ODEPlant(double dt) : dt_(dt) {}
 
 double ODEPlant::step(double u) {
-    // Model 3.5: dy/dt = b*sin(u)
     y_ += dt_ * b_ * std::sin(u);
     return y_;
 }

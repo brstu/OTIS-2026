@@ -30,13 +30,13 @@ TEST(PlantTest, LinearStep) {
 TEST(SimulationTest, ModeAStopsAtN) {
     LinearPlant plant;
     PIDController pid(1.0, 0.1, 0.0, 0.1, -100, 100);
-    auto data = runSimulation(plant, pid, 10.0, 0.1, 0, 50, 0.1);
+    auto data = runSimulation(plant, pid, 10.0, 0.1, {0, 50, 0.1});
     EXPECT_EQ(data.size(), 50u);
 }
 
 TEST(SimulationTest, ModeBConverges) {
     LinearPlant plant;
     PIDController pid(2.0, 0.5, 0.0, 0.1, -100, 100);
-    auto data = runSimulation(plant, pid, 10.0, 0.1, 1, 1000, 0.5);
+    auto data = runSimulation(plant, pid, 10.0, 0.1, {1, 1000, 0.5});
     EXPECT_LT(data.size(), 1000u);
 }

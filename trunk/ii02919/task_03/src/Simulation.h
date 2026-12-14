@@ -17,19 +17,23 @@ struct Sample {
     double error;
 };
 
+/// Parameters controlling the simulation loop.
+struct SimulationOptions {
+    int mode = 0;
+    int steps = 200;
+    double tolerance = 0.1;
+    int maxSteps = 10000;
+};
+
 /**
  * @brief Запуск симуляции.
  * @param plant объект управления
  * @param pid регулятор
  * @param setpoint задание
  * @param dt шаг
- * @param mode 0 = режим А (по шагам), 1 = режим Б (до |e|<eps)
- * @param n число шагов (для режима А)
- * @param eps порог ошибки (для режима Б)
- * @param maxSteps защита от бесконечного цикла
+ * @param options настройки режима
  * @return вектор отсчётов
  */
 std::vector<Sample> runSimulation(Plant& plant, PIDController& pid,
                                   double setpoint, double dt,
-                                  int mode, int n, double eps,
-                                  int maxSteps = 10000);
+                                  const SimulationOptions& options);

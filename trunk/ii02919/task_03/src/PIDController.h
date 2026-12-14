@@ -33,7 +33,12 @@ public:
     void reset();
 
 private:
-    double Kp_, Ki_, Kd_, dt_, uMin_, uMax_;
+    double Kp_;
+    double Ki_;
+    double Kd_;
+    double dt_;
+    double uMin_;
+    double uMax_;
     double e1_ = 0.0;   ///< ошибка на предыдущем шаге
     double e2_ = 0.0;   ///< ошибка на позапрошлом шаге
     double u_ = 0.0;    ///< текущее управляющее воздействие

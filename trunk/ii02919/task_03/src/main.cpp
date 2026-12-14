@@ -14,8 +14,11 @@
 int main() {
     const double dt = 0.1;
     const double setpoint = 100.0;
-    const double Kp = 2.0, Ki = 0.5, Kd = 0.1;
-    const double uMin = -100.0, uMax = 100.0;
+    const double Kp = 2.0;
+    const double Ki = 0.5;
+    const double Kd = 0.1;
+    const double uMin = -100.0;
+    const double uMax = 100.0;
 
     int plantChoice = 1;
     int mode = 0;
@@ -35,7 +38,8 @@ int main() {
     else plant = std::make_unique<ODEPlant>(dt);
 
     PIDController pid(Kp, Ki, Kd, dt, uMin, uMax);
-    auto data = runSimulation(*plant, pid, setpoint, dt, mode, n, eps);
+    const SimulationOptions options{mode, n, eps};
+    auto data = runSimulation(*plant, pid, setpoint, dt, options);
 
     // Табличный вывод
     std::cout << "\n step | time | setpoint | output | control | error\n";
