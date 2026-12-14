@@ -1,0 +1,6 @@
+build/
+cmake-build-*/
+.DS_Store
+*.csv
+__pycache__/
+doc/html/
