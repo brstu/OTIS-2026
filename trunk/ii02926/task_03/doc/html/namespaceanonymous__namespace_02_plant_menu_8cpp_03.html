@@ -1,0 +1,310 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.17.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>ii02926 task_03: PID controller: Пространство имен anonymous_namespace{PlantMenu.cpp}</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="codefolding.js"></script>
+<script type="text/javascript" src="clipboard.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<script type="text/javascript" src="cookie.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<script type="text/x-mathjax-config">
+MathJax.Hub.Config({
+  extensions: ["tex2jax.js"],
+  jax: ["input/TeX","output/HTML-CSS"],
+});
+</script>
+<script type="text/javascript" async="async" src="https://cdn.jsdelivr.net/npm/mathjax@2/MathJax.js"></script>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default';
+mermaid.initialize({ startOnLoad: true, theme: theme });
+</script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr id="projectrow">
+  <td id="projectalign">
+   <div id="projectname">ii02926 task_03: PID controller<span id="projectnumber">&#160;1.0</span>
+   </div>
+   <div id="projectbrief">Дискретный ПИД-регулятор для объектов ЛР №1 (вариант 7)</div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Создано системой Doxygen 1.17.0 -->
+<script type="text/javascript">
+let searchBox = new SearchBox("searchBox", "search/",'.html');
+</script>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', codefold.init);
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', () => {
+  initMenu('',true);
+  init_search();
+});
+</script>
+<div id="main-nav-mobile">
+<div class="sm sm-dox"><input id="main-menu-state" type="checkbox"/>
+<label class="main-menu-btn" for="main-menu-state">
+<span class="main-menu-btn-icon"></span> Toggle main menu visibility</label>
+<span id="searchBoxPos1" style="position:absolute;right:8px;top:8px;height:36px;"></span>
+</div>
+</div><!-- main-nav-mobile -->
+<div id="main-nav">
+  <ul class="sm sm-dox" id="main-menu">
+    <li id="searchBoxPos2" style="float:right">
+        <div id="MSearchBox" class="MSearchBoxInactive">
+        <span class="left">
+          <span id="MSearchSelect" class="search-icon" onmouseover="return searchBox.OnSearchSelectShow()" onmouseout="return searchBox.OnSearchSelectHide()"><span class="search-icon-dropdown"></span></span>
+          <input type="text" id="MSearchField" value="" placeholder="Поиск" accesskey="S"
+               onfocus="searchBox.OnSearchFieldFocus(true)" 
+               onblur="searchBox.OnSearchFieldFocus(false)" 
+               onkeyup="searchBox.OnSearchFieldChange(event)"/>
+          </span><span class="right">
+            <a id="MSearchClose" href="javascript:searchBox.CloseResultsWindow()"><div id="MSearchCloseImg" class="close-icon"></div></a>
+          </span>
+        </div>
+    </li>
+  </ul>
+</div><!-- main-nav -->
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded',() => { initNavTree('namespaceanonymous__namespace_02_plant_menu_8cpp_03.html','',''); });
+</script>
+<div id="container">
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Загрузка...</div>
+<div class="SRStatus" id="Searching">Поиск...</div>
+<div class="SRStatus" id="NoMatches">Не найдено</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="header">
+  <div class="headertitle"><div class="title">Пространство имен anonymous_namespace{PlantMenu.cpp}</div></div>
+</div><!--header-->
+<div class="contents">
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
+Функции</h2></td></tr>
+<tr class="memitem:ad2a9a697b746e03fb9964dfaccfecb2b" id="r_ad2a9a697b746e03fb9964dfaccfecb2b"><td class="memItemLeft">double&#160;</td><td class="memItemRight"><a class="el" href="#ad2a9a697b746e03fb9964dfaccfecb2b">readPositive</a> (std::istream &amp;in, std::ostream &amp;out, const std::string &amp;prompt, double def)</td></tr>
+<tr class="memdesc:ad2a9a697b746e03fb9964dfaccfecb2b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Запрашивает число, пока оно не станет строго положительным.  <br /></td></tr>
+<tr class="memitem:a808163c109dcddf273e22f0aa36e66ec" id="r_a808163c109dcddf273e22f0aa36e66ec"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a808163c109dcddf273e22f0aa36e66ec">confirmStability</a> (std::istream &amp;in, std::ostream &amp;out, const <a class="el" href="class_model.html">Model</a> &amp;plant)</td></tr>
+<tr class="memdesc:a808163c109dcddf273e22f0aa36e66ec"><td class="mdescLeft">&#160;</td><td class="mdescRight">Печатает отчёт об устойчивости и при необходимости спрашивает подтверждение.  <br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
+Переменные</h2></td></tr>
+<tr class="memitem:a47e86b86ce5326787b09dc75646079c9" id="r_a47e86b86ce5326787b09dc75646079c9"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="#a47e86b86ce5326787b09dc75646079c9">kMaxSteps</a> = 100000</td></tr>
+<tr class="memdesc:a47e86b86ce5326787b09dc75646079c9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Верхний предел числа тактов в режиме А и Б.  <br /></td></tr>
+<tr class="memitem:a147feabf460d0d83167928d95f4d2e55" id="r_a147feabf460d0d83167928d95f4d2e55"><td class="memItemLeft">constexpr double&#160;</td><td class="memItemRight"><a class="el" href="#a147feabf460d0d83167928d95f4d2e55">kModel31InitialY</a> = 1.0</td></tr>
+<tr class="memdesc:a147feabf460d0d83167928d95f4d2e55"><td class="mdescLeft">&#160;</td><td class="mdescRight">Начальное состояние <a class="el" href="class_model3__1.html">Model3_1</a> (INITIAL_Y из ЛР №2).  <br /></td></tr>
+<tr class="memitem:a709c87ee11001608bd113f0d614ad939" id="r_a709c87ee11001608bd113f0d614ad939"><td class="memItemLeft">constexpr double&#160;</td><td class="memItemRight"><a class="el" href="#a709c87ee11001608bd113f0d614ad939">kModel31DefaultDt</a> = 0.01</td></tr>
+<tr class="memdesc:a709c87ee11001608bd113f0d614ad939"><td class="mdescLeft">&#160;</td><td class="mdescRight">Шаг Эйлера по умолчанию для <a class="el" href="class_model3__1.html">Model3_1</a>.  <br /></td></tr>
+</table>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Функции</h2>
+<a id="a808163c109dcddf273e22f0aa36e66ec" name="a808163c109dcddf273e22f0aa36e66ec"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a808163c109dcddf273e22f0aa36e66ec">&#9670;&#160;</a></span>confirmStability()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool anonymous_namespace{PlantMenu.cpp}::confirmStability </td>
+          <td>(</td>
+          <td class="paramtype">std::istream &amp;</td>          <td class="paramname"><span class="paramname"><em>in</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::ostream &amp;</td>          <td class="paramname"><span class="paramname"><em>out</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="class_model.html">Model</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>plant</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Печатает отчёт об устойчивости и при необходимости спрашивает подтверждение. </p>
+<dl class="section return"><dt>Возвращает</dt><dd>true, если объект устойчив или пользователь согласился его использовать. </dd></dl>
+
+<p class="definition">См. определение в файле <a class="el" href="_plant_menu_8cpp_source.html">PlantMenu.cpp</a> строка <a class="el" href="_plant_menu_8cpp_source.html#l00037">37</a></p>
+
+</div>
+</div>
+<a id="ad2a9a697b746e03fb9964dfaccfecb2b" name="ad2a9a697b746e03fb9964dfaccfecb2b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad2a9a697b746e03fb9964dfaccfecb2b">&#9670;&#160;</a></span>readPositive()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">double anonymous_namespace{PlantMenu.cpp}::readPositive </td>
+          <td>(</td>
+          <td class="paramtype">std::istream &amp;</td>          <td class="paramname"><span class="paramname"><em>in</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::ostream &amp;</td>          <td class="paramname"><span class="paramname"><em>out</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>prompt</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>def</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Запрашивает число, пока оно не станет строго положительным. </p>
+
+<p class="definition">См. определение в файле <a class="el" href="_plant_menu_8cpp_source.html">PlantMenu.cpp</a> строка <a class="el" href="_plant_menu_8cpp_source.html#l00023">23</a></p>
+
+</div>
+</div>
+<a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Переменные</h2>
+<a id="a47e86b86ce5326787b09dc75646079c9" name="a47e86b86ce5326787b09dc75646079c9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a47e86b86ce5326787b09dc75646079c9">&#9670;&#160;</a></span>kMaxSteps</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int anonymous_namespace{PlantMenu.cpp}::kMaxSteps = 100000</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Верхний предел числа тактов в режиме А и Б. </p>
+
+<p class="definition">См. определение в файле <a class="el" href="_plant_menu_8cpp_source.html">PlantMenu.cpp</a> строка <a class="el" href="_plant_menu_8cpp_source.html#l00018">18</a></p>
+
+</div>
+</div>
+<a id="a709c87ee11001608bd113f0d614ad939" name="a709c87ee11001608bd113f0d614ad939"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a709c87ee11001608bd113f0d614ad939">&#9670;&#160;</a></span>kModel31DefaultDt</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">double anonymous_namespace{PlantMenu.cpp}::kModel31DefaultDt = 0.01</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Шаг Эйлера по умолчанию для <a class="el" href="class_model3__1.html">Model3_1</a>. </p>
+
+<p class="definition">См. определение в файле <a class="el" href="_plant_menu_8cpp_source.html">PlantMenu.cpp</a> строка <a class="el" href="_plant_menu_8cpp_source.html#l00020">20</a></p>
+
+</div>
+</div>
+<a id="a147feabf460d0d83167928d95f4d2e55" name="a147feabf460d0d83167928d95f4d2e55"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a147feabf460d0d83167928d95f4d2e55">&#9670;&#160;</a></span>kModel31InitialY</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">double anonymous_namespace{PlantMenu.cpp}::kModel31InitialY = 1.0</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Начальное состояние <a class="el" href="class_model3__1.html">Model3_1</a> (INITIAL_Y из ЛР №2). </p>
+
+<p class="definition">См. определение в файле <a class="el" href="_plant_menu_8cpp_source.html">PlantMenu.cpp</a> строка <a class="el" href="_plant_menu_8cpp_source.html#l00019">19</a></p>
+
+</div>
+</div>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<div id="page-nav" class="page-nav-panel">
+<div id="page-nav-resize-handle"></div>
+<div id="page-nav-tree">
+<div id="page-nav-contents">
+</div><!-- page-nav-contents -->
+</div><!-- page-nav-tree -->
+</div><!-- page-nav -->
+</div><!-- container -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a href="namespaceanonymous__namespace_02_plant_menu_8cpp_03.html">anonymous_namespace{PlantMenu.cpp}</a></li>
+    <li class="footer">Создано системой <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.17.0 </li>
+  </ul>
+</div>
+</body>
+</html>
