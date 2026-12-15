@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <stdexcept>
 
-PidController::PidController(PidConfig config) : config_(config)
+PidController::PidController(const PidConfig& config) : config_(config)
 {
     if (config.dt <= 0.0)
     {

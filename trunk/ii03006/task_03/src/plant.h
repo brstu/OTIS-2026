@@ -28,7 +28,7 @@ private:
     double a2_;
     double b_;
     std::size_t delay_;
-    std::vector<double> outputs_;
+    std::vector<double> outputs_{0.0};
 };
 
 /** Nonlinear variant 2.7 with a relay hysteresis element. */

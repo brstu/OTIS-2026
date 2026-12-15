@@ -4,7 +4,7 @@
 #include <stdexcept>
 
 LinearPlant::LinearPlant(double a1, double a2, double b, std::size_t delay)
-    : a1_(a1), a2_(a2), b_(b), delay_(delay), outputs_{0.0}
+    : a1_(a1), a2_(a2), b_(b), delay_(delay)
 {
     if (delay == 0)
     {

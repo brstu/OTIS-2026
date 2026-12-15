@@ -22,7 +22,7 @@ struct PidConfig
 class PidController
 {
 public:
-    explicit PidController(PidConfig config);
+    explicit PidController(const PidConfig& config);
 
     double update(double setpoint, double measurement);
     void reset();

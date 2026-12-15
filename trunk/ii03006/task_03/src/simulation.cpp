@@ -9,13 +9,14 @@ namespace
 {
 double inputAt(std::size_t step, const InputConfig& config)
 {
+    using enum InputType;
     switch (config.type)
     {
-    case InputType::Step:
+    case Step:
         return config.stepValue;
-    case InputType::Impulse:
+    case Impulse:
         return step == 0 ? 1.0 : 0.0;
-    case InputType::Harmonic:
+    case Harmonic:
         return std::sin(static_cast<double>(step));
     }
     throw std::invalid_argument("Unknown input type.");
@@ -48,28 +49,21 @@ std::vector<Sample> simulate(
     for (std::size_t step = 0; step < limit; ++step)
     {
         const double currentOutput = plant.output();
-        const double error = config.setpoint - currentOutput;
-        if (config.mode == SimulationMode::UntilTolerance
-            && step > 0 && std::abs(error) <= config.tolerance)
-        {
-            break;
-        }
-
         const double pidOutput = controller.update(config.setpoint, currentOutput);
         const double input = inputAt(step, config.input);
         const double output = plant.step(input, pidOutput);
-        samples.push_back({
+        samples.emplace_back(
             step + 1,
             static_cast<double>(step + 1) * config.dt,
             config.setpoint,
             output,
             config.setpoint - output,
             pidOutput,
-            input
-        });
+            input);
 
-        if (config.mode == SimulationMode::UntilTolerance
-            && std::abs(samples.back().error) <= config.tolerance)
+        if (const double error = samples.back().error;
+            config.mode == SimulationMode::UntilTolerance
+            && std::abs(error) <= config.tolerance)
         {
             break;
         }

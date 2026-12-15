@@ -3,11 +3,12 @@
 
 #include <cstdlib>
 #include <filesystem>
-#include <iomanip>
+#include <format>
 #include <iostream>
 #include <limits>
 #include <memory>
 #include <string>
+#include <string_view>
 
 namespace fs = std::filesystem;
 
@@ -160,21 +161,23 @@ InputConfig chooseInput()
 
 void printTable(const std::vector<Sample>& samples)
 {
-    const std::string border = "+--------+----------+--------------+--------------+--------------+--------------+--------------+";
+    constexpr std::string_view border =
+        "+--------+----------+--------------+--------------+--------------+--------------+--------------+";
     std::cout << '\n' << border << '\n';
     std::cout << "| step   | time     | setpoint     | output       | error        | PID z(k)     | input u(k)    |\n";
     std::cout << border << '\n';
 
-    std::cout << std::fixed << std::setprecision(4);
     for (const auto& sample : samples)
     {
-        std::cout << "| " << std::setw(6) << std::right << sample.step << " "
-                  << "| " << std::setw(8) << sample.time << " "
-                  << "| " << std::setw(12) << sample.setpoint << " "
-                  << "| " << std::setw(12) << sample.output << " "
-                  << "| " << std::setw(12) << sample.error << " "
-                  << "| " << std::setw(12) << sample.pidOutput << " "
-                  << "| " << std::setw(12) << sample.input << " |\n";
+        std::cout << std::format(
+            "| {:>6} | {:>8.4f} | {:>12.4f} | {:>12.4f} | {:>12.4f} | {:>12.4f} | {:>12.4f} |\n",
+            sample.step,
+            sample.time,
+            sample.setpoint,
+            sample.output,
+            sample.error,
+            sample.pidOutput,
+            sample.input);
     }
 
     std::cout << border << '\n';
@@ -246,9 +249,9 @@ int runSimulation(int plantChoice)
     printSeparator();
     std::cout << "Simulation mode:\n";
     printSeparator();
-    const int mode = readChoice(
-        "Mode: 1 - fixed steps, 2 - until tolerance: ", 1, 2);
-    if (mode == 1)
+    if (const int mode = readChoice(
+            "Mode: 1 - fixed steps, 2 - until tolerance: ", 1, 2);
+        mode == 1)
     {
         config.steps = static_cast<std::size_t>(
             readValue<int>("Number of steps: ", 1));
@@ -315,7 +318,7 @@ int runDemo(const fs::path& outputDirectory)
             plant, controller,
             {setpoint, 0.1, SimulationMode::FixedSteps, 120, 0.0, 0});
         const auto path = outputDirectory
-            / ("results_" + std::to_string(static_cast<int>(setpoint)) + ".csv");
+            / std::format("results_{}.csv", static_cast<int>(setpoint));
         if (!saveCsv(samples, path.string()))
         {
             std::cerr << "Failed to save " << path << '\n';
