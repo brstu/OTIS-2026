@@ -25,6 +25,15 @@ TEST(PidControllerTest, ClampsActuatorOutput)
     EXPECT_DOUBLE_EQ(controller.output(), 2.0);
 }
 
+TEST(PidControllerTest, ProducesIntermediateValuesWithinLimits)
+{
+    PidController controller({0.25, 0.0, 0.0, 1.0, -5.0, 5.0});
+
+    EXPECT_DOUBLE_EQ(controller.update(4.0, 0.0), 1.0);
+    EXPECT_DOUBLE_EQ(controller.update(4.0, 2.0), 0.5);
+    EXPECT_DOUBLE_EQ(controller.update(4.0, 5.0), -0.25);
+}
+
 TEST(PlantTest, LinearModelUsesStateDelay)
 {
     LinearPlant plant(0.5, 0.25, 1.0, 2);
@@ -54,7 +63,7 @@ TEST(PlantTest, SaturationRateUsesEulerStep)
     EXPECT_NEAR(plant.step(1.0), 0.2 * std::tanh(1.0), 1e-12);
 }
 
-TEST(PlantTest, SaturationRateAddsDisturbanceToDerivative)
+TEST(PlantTest, SaturationRateAddsPidOutputToDerivative)
 {
     SaturationRatePlant plant(2.0, 0.1);
     EXPECT_NEAR(
@@ -79,43 +88,71 @@ TEST(SimulationTest, FixedModeRunsRequestedNumberOfSteps)
     {
         EXPECT_EQ(samples[index].step, index + 1);
         EXPECT_NEAR(samples[index].error, 10.0 - samples[index].output, 1e-12);
-        EXPECT_GE(samples[index].control, -100.0);
-        EXPECT_LE(samples[index].control, 100.0);
+        EXPECT_GE(samples[index].pidOutput, -100.0);
+        EXPECT_LE(samples[index].pidOutput, 100.0);
     }
 }
 
-TEST(SimulationTest, GeneratesTaskOneDisturbanceProfiles)
+TEST(SimulationTest, GeneratesConfiguredInputProfiles)
 {
-    const auto runSignal = [](DisturbanceConfig disturbance)
+    const auto runSignal = [](InputConfig input)
     {
-        LinearPlant plant(0.0, 0.0, 0.0, 1);
+        LinearPlant plant(0.0, 0.0, 1.0, 1);
         PidController controller({0.0, 0.0, 0.0, 1.0, -10.0, 10.0});
         return simulate(
             plant, controller,
             {0.0, 1.0, SimulationMode::FixedSteps, 4, 0.0, 0,
-             disturbance});
+             input});
     };
 
-    const auto step = runSignal({DisturbanceType::Step, 2.5});
-    const auto impulse = runSignal({DisturbanceType::Impulse, 0.0});
-    const auto harmonic = runSignal({DisturbanceType::Harmonic, 0.0});
+    const auto step = runSignal({InputType::Step, 2.5});
+    const auto impulse = runSignal({InputType::Impulse, 0.0});
+    const auto harmonic = runSignal({InputType::Harmonic, 0.0});
 
     ASSERT_EQ(step.size(), 4U);
     ASSERT_EQ(impulse.size(), 4U);
     ASSERT_EQ(harmonic.size(), 4U);
     for (std::size_t index = 0; index < 4; ++index)
     {
-        EXPECT_DOUBLE_EQ(step[index].disturbance, 2.5);
+        EXPECT_DOUBLE_EQ(step[index].input, 2.5);
         EXPECT_DOUBLE_EQ(step[index].output, 2.5);
 
         const double expectedImpulse = index == 0 ? 1.0 : 0.0;
-        EXPECT_DOUBLE_EQ(impulse[index].disturbance, expectedImpulse);
+        EXPECT_DOUBLE_EQ(impulse[index].input, expectedImpulse);
         EXPECT_DOUBLE_EQ(impulse[index].output, expectedImpulse);
 
         const double expectedHarmonic = std::sin(static_cast<double>(index));
-        EXPECT_DOUBLE_EQ(harmonic[index].disturbance, expectedHarmonic);
+        EXPECT_DOUBLE_EQ(harmonic[index].input, expectedHarmonic);
         EXPECT_DOUBLE_EQ(harmonic[index].output, expectedHarmonic);
     }
+}
+
+TEST(SimulationTest, OutputUsesGainOnInputAndAddsPidBeforeSaving)
+{
+    LinearPlant plant(0.0, 0.0, 2.0, 1);
+    PidController controller({1.0, 0.0, 0.0, 1.0, -10.0, 10.0});
+    const auto samples = simulate(
+        plant, controller,
+        {3.0, 1.0, SimulationMode::FixedSteps, 1, 0.0, 0,
+         {InputType::Step, 5.0}});
+
+    ASSERT_EQ(samples.size(), 1U);
+    EXPECT_DOUBLE_EQ(samples.front().pidOutput, 3.0);
+    EXPECT_DOUBLE_EQ(samples.front().input, 5.0);
+    EXPECT_DOUBLE_EQ(samples.front().output, 13.0);
+
+    const std::string path = "task03-combined-input-results.csv";
+    ASSERT_TRUE(saveCsv(samples, path));
+    std::ifstream file(path);
+    ASSERT_TRUE(file.good());
+    std::string header;
+    std::string row;
+    std::getline(file, header);
+    std::getline(file, row);
+    EXPECT_EQ(
+        row, "1;1.000000;3.000000;13.000000;-10.000000;3.000000;5.000000");
+    file.close();
+    std::remove(path.c_str());
 }
 
 TEST(SimulationTest, ToleranceModeStopsAtSettledValue)
@@ -145,7 +182,7 @@ TEST(SimulationTest, SavesStrictCsvTable)
     std::string header;
     std::getline(file, header);
     EXPECT_EQ(
-        header, "step;time;setpoint;output;error;control;disturbance");
+        header, "step;time;setpoint;output;error;pid_output;input_u");
     std::remove(path.c_str());
 }
 

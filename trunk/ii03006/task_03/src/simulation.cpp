@@ -7,18 +7,18 @@
 
 namespace
 {
-double disturbanceAt(std::size_t step, const DisturbanceConfig& config)
+double inputAt(std::size_t step, const InputConfig& config)
 {
     switch (config.type)
     {
-    case DisturbanceType::Step:
+    case InputType::Step:
         return config.stepValue;
-    case DisturbanceType::Impulse:
+    case InputType::Impulse:
         return step == 0 ? 1.0 : 0.0;
-    case DisturbanceType::Harmonic:
+    case InputType::Harmonic:
         return std::sin(static_cast<double>(step));
     }
-    throw std::invalid_argument("Unknown disturbance type.");
+    throw std::invalid_argument("Unknown input type.");
 }
 }
 
@@ -55,17 +55,17 @@ std::vector<Sample> simulate(
             break;
         }
 
-        const double control = controller.update(config.setpoint, currentOutput);
-        const double disturbance = disturbanceAt(step, config.disturbance);
-        const double output = plant.step(control, disturbance);
+        const double pidOutput = controller.update(config.setpoint, currentOutput);
+        const double input = inputAt(step, config.input);
+        const double output = plant.step(input, pidOutput);
         samples.push_back({
             step + 1,
             static_cast<double>(step + 1) * config.dt,
             config.setpoint,
             output,
             config.setpoint - output,
-            control,
-            disturbance
+            pidOutput,
+            input
         });
 
         if (config.mode == SimulationMode::UntilTolerance
@@ -86,14 +86,14 @@ bool saveCsv(const std::vector<Sample>& samples, const std::string& path)
         return false;
     }
 
-    file << "step;time;setpoint;output;error;control;disturbance\n";
+    file << "step;time;setpoint;output;error;pid_output;input_u\n";
     file << std::fixed << std::setprecision(6);
     for (const auto& sample : samples)
     {
         file << sample.step << ';' << sample.time << ';'
              << sample.setpoint << ';' << sample.output << ';'
-             << sample.error << ';' << sample.control << ';'
-             << sample.disturbance << '\n';
+             << sample.error << ';' << sample.pidOutput << ';'
+             << sample.input << '\n';
     }
     return static_cast<bool>(file);
 }

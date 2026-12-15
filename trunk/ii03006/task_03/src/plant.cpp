@@ -12,12 +12,12 @@ LinearPlant::LinearPlant(double a1, double a2, double b, std::size_t delay)
     }
 }
 
-double LinearPlant::step(double control, double disturbance)
+double LinearPlant::step(double input, double pidOutput)
 {
     const std::size_t index = outputs_.size() - 1;
     const double delayed = index >= delay_ ? outputs_[index - delay_] : 0.0;
     outputs_.push_back(
-        a1_ * outputs_.back() + a2_ * delayed + b_ * control + disturbance);
+        a1_ * outputs_.back() + a2_ * delayed + b_ * input + pidOutput);
     return outputs_.back();
 }
 
@@ -35,20 +35,19 @@ RelayPlant::RelayPlant(double a, double b, double threshold)
     }
 }
 
-double RelayPlant::step(double control, double disturbance)
+double RelayPlant::step(double input, double pidOutput)
 {
     double relay = 0.0;
-    if (control > threshold_ || (control >= -threshold_ && output_ > 0.0))
+    if (input > threshold_ || (input >= -threshold_ && output_ > 0.0))
     {
         relay = 1.0;
     }
-    else if (control < -threshold_
-             || (control <= threshold_ && output_ <= 0.0))
+    else if (input < -threshold_ || (input <= threshold_ && output_ <= 0.0))
     {
         relay = -1.0;
     }
 
-    output_ = a_ * output_ + b_ * relay + disturbance;
+    output_ = a_ * output_ + b_ * relay + pidOutput;
     return output_;
 }
 
@@ -66,9 +65,9 @@ SaturationRatePlant::SaturationRatePlant(double b, double dt)
     }
 }
 
-double SaturationRatePlant::step(double control, double disturbance)
+double SaturationRatePlant::step(double input, double pidOutput)
 {
-    output_ += dt_ * (b_ * std::tanh(control) + disturbance);
+    output_ += dt_ * (b_ * std::tanh(input) + pidOutput);
     return output_;
 }
 

@@ -8,19 +8,19 @@ class Plant
 {
 public:
     virtual ~Plant() = default;
-    /** Applies control and external disturbance and returns the new output. */
-    virtual double step(double control, double disturbance = 0.0) = 0;
+    /** Applies ordinary input u through the plant and adds PID output z. */
+    virtual double step(double input, double pidOutput = 0.0) = 0;
     /** Returns the current plant output. */
     virtual double output() const = 0;
 };
 
-/** Linear variant 1.5 with a delayed state and additive disturbance. */
+/** Linear variant 1.5 with a delayed state and additive PID output. */
 class LinearPlant final : public Plant
 {
 public:
     /** Creates y(k+1) = a1*y(k) + a2*y(k-delay) + b*u(k) + z(k). */
     LinearPlant(double a1, double a2, double b, std::size_t delay);
-    double step(double control, double disturbance = 0.0) override;
+    double step(double input, double pidOutput = 0.0) override;
     double output() const override;
 
 private:
@@ -37,7 +37,7 @@ class RelayPlant final : public Plant
 public:
     /** Creates a relay plant with the specified hysteresis threshold. */
     RelayPlant(double a, double b, double threshold);
-    double step(double control, double disturbance = 0.0) override;
+    double step(double input, double pidOutput = 0.0) override;
     double output() const override;
 
 private:
@@ -47,13 +47,13 @@ private:
     double output_{};
 };
 
-/** Differential variant 3.9 with disturbance, solved by an Euler step. */
+/** Differential variant 3.9 with additive PID output, solved by Euler. */
 class SaturationRatePlant final : public Plant
 {
 public:
     /** Creates dy/dt = b*tanh(u) + z(t) with time step dt. */
     SaturationRatePlant(double b, double dt);
-    double step(double control, double disturbance = 0.0) override;
+    double step(double input, double pidOutput = 0.0) override;
     double output() const override;
 
 private:

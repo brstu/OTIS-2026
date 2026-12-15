@@ -13,17 +13,17 @@ enum class SimulationMode
     UntilTolerance
 };
 
-enum class DisturbanceType
+enum class InputType
 {
     Step,
     Impulse,
     Harmonic
 };
 
-/** A Task 01/02-style external disturbance profile. */
-struct DisturbanceConfig
+/** A configurable ordinary plant input profile u(k). */
+struct InputConfig
 {
-    DisturbanceType type{DisturbanceType::Step};
+    InputType type{InputType::Step};
     double stepValue{};
 };
 
@@ -35,7 +35,7 @@ struct SimulationConfig
     std::size_t steps;
     double tolerance;
     std::size_t maxSteps;
-    DisturbanceConfig disturbance{};
+    InputConfig input{};
 };
 
 struct Sample
@@ -45,11 +45,11 @@ struct Sample
     double setpoint;
     double output;
     double error;
-    double control;
-    double disturbance;
+    double pidOutput;
+    double input;
 };
 
-/** Runs a PID-controlled plant with an additive disturbance profile. */
+/** Runs a PID-controlled plant; input u goes through the plant, PID z is additive. */
 std::vector<Sample> simulate(
     Plant& plant, PidController& controller, const SimulationConfig& config);
 

@@ -81,13 +81,13 @@ std::unique_ptr<Plant> makePlant(int choice, double& dt)
         const auto delay = static_cast<std::size_t>(
             readValue<int>("delay k: ", 1));
 
-        std::cout << "\nCharacteristic equation: z^" << delay + 1
-                  << " - (" << a1 << ")*z^" << delay
+        std::cout << "\nCharacteristic equation: lambda^" << delay + 1
+              << " - (" << a1 << ")*lambda^" << delay
                   << " - (" << a2 << ") = 0\n"
                   << "Characteristic roots:\n";
         for (const auto& root : StabilityAnalyzer::roots(a1, a2, delay))
         {
-            std::cout << "  z = " << root
+            std::cout << "  lambda = " << root
                       << ", |z| = " << std::abs(root) << '\n';
         }
         if (!StabilityAnalyzer::isStable(a1, a2, delay))
@@ -132,9 +132,9 @@ std::unique_ptr<Plant> makePlant(int choice, double& dt)
     return std::make_unique<SaturationRatePlant>(b, dt);
 }
 
-DisturbanceConfig chooseDisturbance()
+InputConfig chooseInput()
 {
-    std::cout << "\nExternal disturbance z(t):\n";
+    std::cout << "\nOrdinary plant input u(t):\n";
     printSeparator();
     std::cout << "1 - step\n";
     printSeparator();
@@ -142,27 +142,27 @@ DisturbanceConfig chooseDisturbance()
     printSeparator();
     std::cout << "3 - harmonic: sin(k)\n";
     printSeparator();
-    const int choice = readChoice("Choose disturbance type: ", 1, 3);
+    const int choice = readChoice("Choose input type: ", 1, 3);
 
     if (choice == 1)
     {
         return {
-            DisturbanceType::Step,
-            readValue<double>("Step disturbance value: ", -1000000.0)
+            InputType::Step,
+            readValue<double>("Step input value: ", -1000000.0)
         };
     }
     if (choice == 2)
     {
-        return {DisturbanceType::Impulse, 0.0};
+        return {InputType::Impulse, 0.0};
     }
-    return {DisturbanceType::Harmonic, 0.0};
+    return {InputType::Harmonic, 0.0};
 }
 
 void printTable(const std::vector<Sample>& samples)
 {
     const std::string border = "+--------+----------+--------------+--------------+--------------+--------------+--------------+";
     std::cout << '\n' << border << '\n';
-    std::cout << "| step   | time     | setpoint     | output       | error        | control      | disturbance  |\n";
+    std::cout << "| step   | time     | setpoint     | output       | error        | PID z(k)     | input u(k)    |\n";
     std::cout << border << '\n';
 
     std::cout << std::fixed << std::setprecision(4);
@@ -173,8 +173,8 @@ void printTable(const std::vector<Sample>& samples)
                   << "| " << std::setw(12) << sample.setpoint << " "
                   << "| " << std::setw(12) << sample.output << " "
                   << "| " << std::setw(12) << sample.error << " "
-                  << "| " << std::setw(12) << sample.control << " "
-                  << "| " << std::setw(12) << sample.disturbance << " |\n";
+                  << "| " << std::setw(12) << sample.pidOutput << " "
+                  << "| " << std::setw(12) << sample.input << " |\n";
     }
 
     std::cout << border << '\n';
@@ -214,7 +214,7 @@ int runSimulation(int plantChoice)
         return EXIT_SUCCESS;
     }
 
-    const DisturbanceConfig disturbance = chooseDisturbance();
+    const InputConfig input = chooseInput();
 
     printSeparator();
     std::cout << "PID controller settings and reference:\n";
@@ -225,12 +225,12 @@ int runSimulation(int plantChoice)
     const double ki = readValue<double>("Ki: ", 0.0);
     const double kd = readValue<double>("Kd: ", 0.0);
     const double minControl = readValue<double>(
-        "Minimum control u_min: ", -1000000.0);
+        "Minimum PID output z_min: ", -1000000.0);
     double maxControl{};
     while (true)
     {
         maxControl = readValue<double>(
-            "Maximum control u_max: ", minControl);
+            "Maximum PID output z_max: ", minControl);
         if (maxControl > minControl)
         {
             break;
@@ -240,7 +240,7 @@ int runSimulation(int plantChoice)
 
     PidController controller({kp, ki, kd, dt, minControl, maxControl});
     SimulationConfig config{
-        setpoint, dt, SimulationMode::FixedSteps, 0, 0.0, 0, disturbance
+        setpoint, dt, SimulationMode::FixedSteps, 0, 0.0, 0, input
     };
 
     printSeparator();
