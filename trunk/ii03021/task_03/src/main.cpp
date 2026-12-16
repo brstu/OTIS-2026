@@ -2,8 +2,8 @@
  * @file main.cpp
  * @brief Точка входа: ПИД-регулирование температуры, выбор объекта и режима симуляции.
  */
-#include <cstdio>
 #include <iostream>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -47,11 +47,14 @@ int runOnce(const pidlab::CliOptions& opts) {
     }
 
     if (!opts.noPlot) {
-        char title[200];
-        std::snprintf(title, sizeof title, "PID: %s, w = %g, y0 = %g, Kp = %g, Ki = %g, Kd = %g",
-                      plant->name().c_str(), opts.sim.setpoint, opts.sim.y0, opts.pid.kp, opts.pid.ki,
-                      opts.pid.kd);
-        if (!writePlotHtml(res, title, opts.plotPath)) {
+        std::ostringstream titleStream;
+        titleStream << "PID: " << plant->name()
+                    << ", w = " << opts.sim.setpoint
+                    << ", y0 = " << opts.sim.y0
+                    << ", Kp = " << opts.pid.kp
+                    << ", Ki = " << opts.pid.ki
+                    << ", Kd = " << opts.pid.kd;
+        if (!writePlotHtml(res, titleStream.str(), opts.plotPath)) {
             std::cerr << "Error: cannot write " << opts.plotPath << "\n";
             return 3;
         }
@@ -67,8 +70,7 @@ int main(int argc, char** argv) {
     using namespace pidlab;
     std::vector<std::string> args(argv + 1, argv + argc);
     CliOptions opts;
-    std::string error;
-    if (!parseArgs(args, opts, error)) {
+    if (std::string error; !parseArgs(args, opts, error)) {
         std::cerr << "Error: " << error << "\n" << usageText();
         return 1;
     }

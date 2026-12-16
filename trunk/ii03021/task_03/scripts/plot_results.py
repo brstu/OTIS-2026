@@ -31,6 +31,7 @@ FINAL = {"linear": (1.5, 0.15, 3.0), "nonlinear": (0.1, 0.2, 0.0), "ode": (1.0, 
 TITLES = {"linear": "Линейная 1.2 (запаздывание)", "nonlinear": "Нелинейная 2.4 (cos + ln)",
           "ode": "Дифференциальная 3.6 (Эйлер)"}
 SETPOINTS = [10, 20, 30]
+Y_TEMP_LABEL = Y_TEMP_LABEL
 LOG = open(os.path.join(RES, "metrics.txt"), "w", encoding="utf-8")
 
 
@@ -40,12 +41,13 @@ def log(text):
 
 
 def run(name, plant, sp, gains, n=200, umin=0, umax=100, extra=()):
-    path = os.path.join(RES, name + ".csv")
+    rel_path = os.path.join("results", name + ".csv")
+    path = os.path.join(ROOT, rel_path)
     kp, ki, kd = gains
     cmd = [EXE, "--plant", plant, "--sp", str(sp), "--kp", str(kp), "--ki", str(ki),
            "--kd", str(kd), "--n", str(n), "--umin", str(umin), "--umax", str(umax),
-           "--csv", path, "--quiet", "--no-plot", *extra]
-    out = subprocess.run(cmd, capture_output=True, text=True, check=True).stdout
+           "--csv", rel_path, "--quiet", "--no-plot", *extra]
+    out = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, check=True).stdout
     with open(path, newline="") as f:
         rows = list(csv.DictReader(f))
     cols = {k: [float(r[k]) for r in rows] for k in ("t", "w", "y", "e", "u")}
@@ -71,7 +73,7 @@ def fig_setpoints():
             ax[1].plot(d["t"], d["u"], color=line.get_color(), label=f"w = {sp}")
         kp, ki, kd = FINAL[plant]
         ax[0].set_title(f"{TITLES[plant]}: Kp = {kp}, Ki = {ki}, Kd = {kd}")
-        ax[0].set_ylabel("y(t), °C")
+        ax[0].set_ylabel(Y_TEMP_LABEL)
         ax[1].set_ylabel("u(t)")
         ax[1].set_xlabel("t, с")
         for a in ax:
@@ -120,7 +122,7 @@ def fig_steps():
             ax.plot(d["t"], d["y"], label=f"шаг {i}: {g[0]} / {g[1]} / {g[2]}")
         ax.axhline(20, color="k", ls=":", lw=1)
         ax.set_title(f"Последовательный подбор: {TITLES[plant]}, w = 20")
-        ax.set_xlabel("t, с"); ax.set_ylabel("y(t), °C"); ax.grid(alpha=0.3)
+        ax.set_xlabel("t, с"); ax.set_ylabel(Y_TEMP_LABEL); ax.grid(alpha=0.3)
         ax.legend(title="Kp / Ki / Kd")
         save(fig, f"fig_tuning_{plant}.png")
 
@@ -135,7 +137,7 @@ def fig_mode_b():
             ax.plot(d["t"], d["y"], label=f"eps = {eps} ({len(d['t'])} шагов)")
         ax.axhline(20, color="k", ls=":", lw=1)
         ax.set_title(f"Режим Б: {TITLES[plant]}, w = 20")
-        ax.set_xlabel("t, с"); ax.set_ylabel("y(t), °C"); ax.grid(alpha=0.3); ax.legend()
+        ax.set_xlabel("t, с"); ax.set_ylabel(Y_TEMP_LABEL); ax.grid(alpha=0.3); ax.legend()
         save(fig, f"fig_mode_b_{plant}.png")
 
 

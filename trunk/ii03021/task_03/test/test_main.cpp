@@ -4,6 +4,7 @@
  */
 #include <gtest/gtest.h>
 
+#include <array>
 #include <cmath>
 #include <cstdio>
 #include <fstream>
@@ -93,7 +94,7 @@ TEST(PlantFactory, OverridesChangeBehaviour) {
     auto p = makePlant(PlantType::Linear, 1.0, ov);
     p->reset(0.0);
     p->step(7.0);
-    EXPECT_DOUBLE_EQ(p->step(0.0), 7.0);  // y = 0*y + 1*u_{tau-1}
+    EXPECT_DOUBLE_EQ(p->step(0.0), 7.0);
 }
 
 TEST(PlantFactory, ParseNames) {
@@ -210,11 +211,11 @@ TEST(Simulation, IntegralActionRemovesSteadyStateError) {
 
 TEST(Simulation, WorksWithAllPlantsUsingTunedGains) {
     struct Case { PlantType type; PidParams pid; };
-    const Case cases[] = {
+    const std::array<Case, 3> cases{{
         {PlantType::Linear, {1.5, 0.15, 3.0, 1.0, 0.0, 100.0}},
         {PlantType::Nonlinear, {0.1, 0.2, 0.0, 1.0, 0.0, 100.0}},
         {PlantType::Ode, {1.0, 0.05, 0.2, 1.0, 0.0, 100.0}},
-    };
+    }};
     for (const auto& c : cases) {
         auto plant = makePlant(c.type);
         PidController pid(c.pid);
@@ -244,7 +245,9 @@ TEST(Simulation, TableHasHeaderAndRows) {
     auto res = runLinear(cfg, {1.0, 0.0, 0.0, 1.0, 0.0, 100.0});
     const std::string t = formatTable(res);
     int lines = 0;
-    for (char c : t) lines += (c == '\n');
+    for (char c : t) {
+        if (c == '\n') ++lines;
+    }
     EXPECT_EQ(lines, 2 + 3);
     EXPECT_NE(t.find("|"), std::string::npos);
 }
@@ -406,7 +409,9 @@ TEST(Simulation, TableStepSkipsRowsButKeepsLast) {
     auto res = runLinear(cfg, {1.0, 0.1, 0.0, 1.0, 0.0, 100.0});
     const std::string t = formatTable(res, 4);
     int lines = 0;
-    for (char c : t) lines += (c == '\n');
+    for (char c : t) {
+        if (c == '\n') ++lines;
+    }
     EXPECT_EQ(lines, 2 + 4);  // строки k = 0, 4, 8 и последняя k = 9
     EXPECT_NE(t.find("     9 |"), std::string::npos);
 }

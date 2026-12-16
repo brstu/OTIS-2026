@@ -11,8 +11,12 @@ add_library(ii03021_task_03_pidlib
   cli.cpp
   plot.cpp
   interactive.cpp
+  path_utils.cpp
 )
 target_include_directories(ii03021_task_03_pidlib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+if(WIN32)
+  target_link_libraries(ii03021_task_03_pidlib PRIVATE shell32)
+endif()
 
 add_executable(ii03021_task_03 main.cpp)
 set_target_properties(ii03021_task_03 PROPERTIES OUTPUT_NAME pid_sim)

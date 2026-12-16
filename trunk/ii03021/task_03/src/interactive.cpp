@@ -1,19 +1,19 @@
 #include "interactive.hpp"
 
-#include <algorithm>
 #include <cctype>
 #include <cstdlib>
 #include <iostream>
 #include <sstream>
+#include <string_view>
 
 namespace pidlab {
 
 namespace {
 
-std::string trim(const std::string& s) {
+std::string trim(std::string_view s) {
     const auto b = s.find_first_not_of(" \t\r\n");
-    if (b == std::string::npos) return "";
-    return s.substr(b, s.find_last_not_of(" \t\r\n") - b + 1);
+    if (b == std::string_view::npos) return "";
+    return std::string(s.substr(b, s.find_last_not_of(" \t\r\n") - b + 1));
 }
 
 std::string num(double v) {
@@ -73,7 +73,7 @@ bool askYesNo(std::istream& in, std::ostream& out, const std::string& question, 
         std::string line;
         if (!readLine(in, line)) return false;
         if (line.empty()) return defaultYes;
-        const char c = static_cast<char>(std::tolower(static_cast<unsigned char>(line[0])));
+        const auto c = static_cast<char>(std::tolower(static_cast<unsigned char>(line[0])));
         if (c == 'y' || c == 'd') return true;  // y / да (латиницей: d)
         if (c == 'n') return false;
         out << "  Please answer y or n.\n";
@@ -97,7 +97,8 @@ bool runInteractiveSetup(std::istream& in, std::ostream& out, CliOptions& o) {
 
     // ---- коэффициенты модели ----
     const PlantCoefficients dc = defaultCoefficients(o.plant);
-    double a = dc.a, b = dc.b;
+    double a = dc.a;
+    double b = dc.b;
     long k = dc.delay;
     out << "\nPlant coefficients:\n";
     if (!askDouble(in, out, "  a", a, -1e6, 1e6)) return false;

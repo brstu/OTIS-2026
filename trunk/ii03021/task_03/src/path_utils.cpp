@@ -1,18 +1,16 @@
 #include "path_utils.hpp"
 
-#include <algorithm>
 #include <system_error>
 
 namespace pidlab {
 
 namespace {
 
-bool hasForbiddenChars(const std::string& s) {
-    // Запрещаем управляющие символы и спецсимволы командной оболочки
-    const std::string forbidden = "\"'`$&|;<>()!\n\r\t";
+bool hasForbiddenChars(std::string_view s) {
+    const std::string_view forbidden = "\"'`$&|;<>()!\n\r\t";
     for (unsigned char ch : s) {
         if (ch < 0x20 || ch == 0x7f) return true;
-        if (forbidden.find(static_cast<char>(ch)) != std::string::npos) return true;
+        if (forbidden.find(static_cast<char>(ch)) != std::string_view::npos) return true;
     }
     return false;
 }
@@ -28,7 +26,7 @@ bool isWithinBase(const std::filesystem::path& base, const std::filesystem::path
 
 }  // namespace
 
-std::optional<std::filesystem::path> resolveSafeOutputPath(const std::string& rawPath) {
+std::optional<std::filesystem::path> resolveSafeOutputPath(std::string_view rawPath) {
     if (rawPath.empty() || hasForbiddenChars(rawPath)) return std::nullopt;
 
     std::error_code ec;
@@ -41,7 +39,6 @@ std::optional<std::filesystem::path> resolveSafeOutputPath(const std::string& ra
     const std::filesystem::path resolved = std::filesystem::weakly_canonical(candidate, ec);
     if (ec || resolved.empty()) return std::nullopt;
 
-    // Не разрешаем запись в сам корневой каталог вместо файла
     if (resolved == baseDir || !isWithinBase(baseDir, resolved)) return std::nullopt;
 
     return resolved;

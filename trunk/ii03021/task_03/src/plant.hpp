@@ -59,14 +59,15 @@ public:
     /// @param a коэффициент инерции
     /// @param b коэффициент передачи управления
     /// @param delay запаздывание k (k >= 1), иначе std::invalid_argument
-    DelayedLinearPlant(double a = 0.9, double b = 0.1, int delay = 2);
+    explicit DelayedLinearPlant(double a = 0.9, double b = 0.1, int delay = 2);
     double step(double u) override;
     void reset(double y0) override;
     double output() const override;
     std::string name() const override;
 
 private:
-    double a_, b_;
+    double a_;
+    double b_;
     int delay_;
     double y_ = 0.0;
     std::vector<double> inputs_;  ///< история управляющих воздействий u_0..u_tau
@@ -80,14 +81,15 @@ class LogCosPlant : public Plant {
 public:
     /// @param a коэффициент при y·cos(y)
     /// @param b коэффициент при ln(1+|u|)
-    LogCosPlant(double a = 0.03, double b = 7.0);
+    explicit LogCosPlant(double a = 0.03, double b = 7.0);
     double step(double u) override;
     void reset(double y0) override;
     double output() const override;
     std::string name() const override;
 
 private:
-    double a_, b_;
+    double a_;
+    double b_;
     double y_ = 0.0;
 };
 
@@ -100,14 +102,16 @@ public:
     /// @param a коэффициент кубического члена (для устойчивости a < 0)
     /// @param b коэффициент передачи управления
     /// @param dt шаг интегрирования (dt > 0), иначе std::invalid_argument
-    CubicOdePlant(double a = -1e-4, double b = 0.5, double dt = 1.0);
+    explicit CubicOdePlant(double a = -1e-4, double b = 0.5, double dt = 1.0);
     double step(double u) override;
     void reset(double y0) override;
     double output() const override;
     std::string name() const override;
 
 private:
-    double a_, b_, dt_;
+    double a_;
+    double b_;
+    double dt_;
     double y_ = 0.0;
 };
 

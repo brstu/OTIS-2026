@@ -2,11 +2,25 @@
 
 #include <algorithm>
 #include <cmath>
-#include <cstdio>
 #include <cstdlib>
 #include <fstream>
+#include <iomanip>
 #include <sstream>
 #include <vector>
+
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#include <shellapi.h>
+#else
+#include <spawn.h>
+#include <sys/types.h>
+extern char** environ;
+#endif
+
+#include "path_utils.hpp"
 
 namespace pidlab {
 
@@ -14,9 +28,16 @@ namespace {
 
 std::string fmt(double v) {
     if (std::fabs(v) < 1e-12) v = 0.0;
-    char b[48];
-    std::snprintf(b, sizeof b, "%.6g", v);
-    return b;
+    std::ostringstream out;
+    out << std::setprecision(6) << v;
+    return out.str();
+}
+
+double niceMultiplier(double norm) {
+    if (norm < 1.5) return 1.0;
+    if (norm < 3.5) return 2.0;
+    if (norm < 7.5) return 5.0;
+    return 10.0;
 }
 
 /// «Красивые» значения делений оси на отрезке [lo, hi].
@@ -26,8 +47,7 @@ std::vector<double> niceTicks(double lo, double hi, int target = 6) {
     if (!(range > 0)) { t.push_back(lo); return t; }
     const double raw = range / target;
     const double mag = std::pow(10.0, std::floor(std::log10(raw)));
-    const double norm = raw / mag;
-    const double step = (norm < 1.5 ? 1.0 : norm < 3.5 ? 2.0 : norm < 7.5 ? 5.0 : 10.0) * mag;
+    const double step = niceMultiplier(raw / mag) * mag;
     for (double v = std::ceil(lo / step) * step; v <= hi + 1e-9 * step; v += step) t.push_back(v);
     return t;
 }
@@ -43,7 +63,8 @@ void expand(double& lo, double& hi) {
 
 std::string renderSvg(const SimResult& result, const std::string& title) {
     std::ostringstream s;
-    const double W = 960, H = 560;
+    const double W = 960.0;
+    const double H = 560.0;
     s << "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 " << W << " " << H
       << "' width='100%' font-family='Segoe UI, Arial, sans-serif'>\n";
     s << "<rect width='" << W << "' height='" << H << "' fill='white'/>\n";
@@ -54,9 +75,13 @@ std::string renderSvg(const SimResult& result, const std::string& title) {
         return s.str();
     }
 
-    double tmin = result.rows.front().t, tmax = result.rows.back().t;
+    double tmin = result.rows.front().t;
+    double tmax = result.rows.back().t;
     if (!(tmax > tmin)) tmax = tmin + 1.0;
-    double ymin = 1e300, ymax = -1e300, umin = 1e300, umax = -1e300;
+    double ymin = 1e300;
+    double ymax = -1e300;
+    double umin = 1e300;
+    double umax = -1e300;
     for (const auto& r : result.rows) {
         ymin = std::min({ymin, r.y, r.w});
         ymax = std::max({ymax, r.y, r.w});
@@ -66,10 +91,13 @@ std::string renderSvg(const SimResult& result, const std::string& title) {
     expand(ymin, ymax);
     expand(umin, umax);
 
-    const double x0 = 70, y0 = 70, w = 820, h = 410;
-    auto px = [&](double t) { return x0 + (t - tmin) / (tmax - tmin) * w; };
-    auto pyL = [&](double v) { return y0 + h - (v - ymin) / (ymax - ymin) * h; };
-    auto pyR = [&](double v) { return y0 + h - (v - umin) / (umax - umin) * h; };
+    const double x0 = 70.0;
+    const double y0 = 70.0;
+    const double w = 820.0;
+    const double h = 410.0;
+    auto px = [x0, tmin, tmax, w](double t) { return x0 + (t - tmin) / (tmax - tmin) * w; };
+    auto pyL = [y0, h, ymin, ymax](double v) { return y0 + h - (v - ymin) / (ymax - ymin) * h; };
+    auto pyR = [y0, h, umin, umax](double v) { return y0 + h - (v - umin) / (umax - umin) * h; };
 
     // сетка и подписи левой оси (температура)
     for (double v : niceTicks(ymin, ymax)) {
@@ -101,7 +129,7 @@ std::string renderSvg(const SimResult& result, const std::string& title) {
     s << "<text transform='translate(" << W - 14 << "," << y0 + h / 2
       << ") rotate(90)' text-anchor='middle' font-size='13' fill='#2ca02c'>u(t) — управление</text>\n";
 
-    auto line = [&](auto&& yfn, double SimRow::*f, const char* color, const char* extra) {
+    auto line = [&s, &result, &px](auto&& yfn, double SimRow::*f, const char* color, const char* extra) {
         s << "<polyline fill='none' stroke='" << color << "' stroke-width='2.2' " << extra << " points='";
         for (const auto& r : result.rows) s << px(r.t) << "," << yfn(r.*f) << " ";
         s << "'/>\n";
@@ -122,7 +150,10 @@ std::string renderSvg(const SimResult& result, const std::string& title) {
 }
 
 bool writePlotHtml(const SimResult& result, const std::string& title, const std::string& path) {
-    std::ofstream f(path);
+    const auto safePath = resolveSafeOutputPath(path);
+    if (!safePath) return false;
+
+    std::ofstream f(*safePath);
     if (!f) return false;
     f << "<!DOCTYPE html>\n<html lang='ru'><head><meta charset='utf-8'><title>" << title
       << "</title></head>\n<body style='margin:0;background:#fafafa'>\n"
@@ -132,14 +163,25 @@ bool writePlotHtml(const SimResult& result, const std::string& title, const std:
 }
 
 bool openInBrowser(const std::string& path) {
+    const auto safePath = resolveSafeOutputPath(path);
+    if (!safePath) return false;
+
+    std::error_code ec;
+    if (!std::filesystem::is_regular_file(*safePath, ec)) return false;
+
+    const std::string target = safePath->string();
 #ifdef _WIN32
-    const std::string cmd = "start \"\" \"" + path + "\"";
+    const HINSTANCE res = ShellExecuteA(nullptr, "open", target.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+    return reinterpret_cast<intptr_t>(res) > 32;
 #elif defined(__APPLE__)
-    const std::string cmd = "open \"" + path + "\" >/dev/null 2>&1";
+    pid_t pid = 0;
+    char* const argv[] = {const_cast<char*>("open"), const_cast<char*>(target.c_str()), nullptr};
+    return posix_spawnp(&pid, "open", nullptr, nullptr, argv, environ) == 0;
 #else
-    const std::string cmd = "xdg-open \"" + path + "\" >/dev/null 2>&1 &";
+    pid_t pid = 0;
+    char* const argv[] = {const_cast<char*>("xdg-open"), const_cast<char*>(target.c_str()), nullptr};
+    return posix_spawnp(&pid, "xdg-open", nullptr, nullptr, argv, environ) == 0;
 #endif
-    return std::system(cmd.c_str()) == 0;
 }
 
 }  // namespace pidlab

@@ -6,19 +6,19 @@
 
 #include <filesystem>
 #include <optional>
-#include <string>
+#include <string_view>
 
 namespace pidlab {
 
 /**
  * @brief Проверить и нормализовать путь выходного файла относительно текущего рабочего каталога.
  *
- * Отклоняет пустые пути, нулевые байты, символы оболочки и выход за пределы
+ * Отклоняет пустые пути, управляющие символы, спецсимволы оболочки и выход за пределы
  * текущего рабочего каталога (Path Traversal).
  *
  * @param rawPath исходный путь от пользователя
  * @return нормализованный путь внутри рабочего каталога или std::nullopt при нарушении
  */
-std::optional<std::filesystem::path> resolveSafeOutputPath(const std::string& rawPath);
+std::optional<std::filesystem::path> resolveSafeOutputPath(std::string_view rawPath);
 
 }  // namespace pidlab

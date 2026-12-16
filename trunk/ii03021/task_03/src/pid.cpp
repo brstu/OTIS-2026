@@ -4,7 +4,7 @@
 
 namespace pidlab {
 
-PidController::PidController(PidParams params) : params_(params) {}
+PidController::PidController(const PidParams& params) : params_(params) {}
 
 double PidController::compute(double error) {
     const double du = params_.kp * (error - e1_) + params_.ki * error * params_.dt +

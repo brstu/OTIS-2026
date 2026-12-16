@@ -32,7 +32,7 @@ struct PidParams {
 class PidController {
 public:
     /// @param params параметры регулятора
-    explicit PidController(PidParams params = {});
+    explicit PidController(const PidParams& params = {});
 
     /**
      * @brief Вычислить управляющее воздействие.

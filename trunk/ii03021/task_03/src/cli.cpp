@@ -5,17 +5,85 @@
 namespace pidlab {
 
 namespace {
+
 bool toDouble(const std::string& s, double& out) {
     char* end = nullptr;
     out = std::strtod(s.c_str(), &end);
     return end != s.c_str() && *end == '\0';
 }
+
 bool toSize(const std::string& s, std::size_t& out) {
-    double v = 0;
-    if (!toDouble(s, v) || v < 0) return false;
+    double v = 0.0;
+    if (!toDouble(s, v) || v < 0.0) return false;
     out = static_cast<std::size_t>(v);
     return true;
 }
+
+struct GainFlags {
+    bool kp = false;
+    bool ki = false;
+    bool kd = false;
+};
+
+bool applyNumericOption(const std::string& opt, const std::string& val, CliOptions& o, GainFlags& set,
+                        std::string& error) {
+    double d = 0.0;
+    if (!toDouble(val, d)) {
+        error = "bad numeric value for " + opt;
+        return false;
+    }
+    if (opt == "--eps") { o.sim.epsilon = d; return true; }
+    if (opt == "--sp") { o.sim.setpoint = d; return true; }
+    if (opt == "--y0") { o.sim.y0 = d; return true; }
+    if (opt == "--a") { o.plantOv.a = d; return true; }
+    if (opt == "--b") { o.plantOv.b = d; return true; }
+    if (opt == "--delay") {
+        if (d < 1.0) { error = "--delay must be >= 1"; return false; }
+        o.plantOv.delay = static_cast<int>(d);
+        return true;
+    }
+    if (opt == "--kp") { o.pid.kp = d; set.kp = true; return true; }
+    if (opt == "--ki") { o.pid.ki = d; set.ki = true; return true; }
+    if (opt == "--kd") { o.pid.kd = d; set.kd = true; return true; }
+    if (opt == "--dt") {
+        if (d <= 0.0) { error = "--dt must be positive"; return false; }
+        o.pid.dt = d;
+        o.sim.dt = d;
+        return true;
+    }
+    if (opt == "--umin") { o.pid.uMin = d; return true; }
+    if (opt == "--umax") { o.pid.uMax = d; return true; }
+
+    error = "unknown option: " + opt;
+    return false;
+}
+
+bool applyValueOption(const std::string& opt, const std::string& val, CliOptions& o, GainFlags& set,
+                      std::string& error) {
+    if (opt == "--plant") {
+        if (!parsePlantType(val, o.plant)) { error = "unknown plant: " + val; return false; }
+        return true;
+    }
+    if (opt == "--mode") {
+        if (val == "A" || val == "a") { o.sim.mode = SimMode::FixedSteps; return true; }
+        if (val == "B" || val == "b") { o.sim.mode = SimMode::UntilSettled; return true; }
+        error = "unknown mode: " + val;
+        return false;
+    }
+    if (opt == "--n") {
+        if (!toSize(val, o.sim.steps)) { error = "bad value for --n"; return false; }
+        return true;
+    }
+    if (opt == "--table-step") {
+        if (!toSize(val, o.tableStep) || o.tableStep < 1) { error = "bad value for --table-step"; return false; }
+        return true;
+    }
+    if (opt == "--plot") { o.plotPath = val; return true; }
+    if (opt == "--csv") { o.csvPath = val; return true; }
+
+    return applyNumericOption(opt, val, o, set, error);
+}
+
 }  // namespace
 
 PidParams defaultGains(PlantType type) {
@@ -56,61 +124,30 @@ bool parseArgs(const std::vector<std::string>& args, CliOptions& o, std::string&
         o.interactive = true;
         return true;
     }
-    bool kpSet = false, kiSet = false, kdSet = false;
-    for (std::size_t i = 0; i < args.size(); ++i) {
+    GainFlags set;
+    std::size_t i = 0;
+    while (i < args.size()) {
         const std::string& a = args[i];
-        if (a == "--help" || a == "-h") { o.help = true; continue; }
-        if (a == "--quiet") { o.quiet = true; continue; }
-        if (a == "--no-plot") { o.noPlot = true; continue; }
-        if (a == "--no-open") { o.noOpen = true; continue; }
+        if (a == "--help" || a == "-h") { o.help = true; ++i; continue; }
+        if (a == "--quiet") { o.quiet = true; ++i; continue; }
+        if (a == "--no-plot") { o.noPlot = true; ++i; continue; }
+        if (a == "--no-open") { o.noOpen = true; ++i; continue; }
 
-        if (i + 1 >= args.size()) { error = "missing value for " + a; return false; }
-        const std::string& v = args[++i];
-        double d = 0;
-
-        if (a == "--plant") {
-            if (!parsePlantType(v, o.plant)) { error = "unknown plant: " + v; return false; }
-        } else if (a == "--mode") {
-            if (v == "A" || v == "a") o.sim.mode = SimMode::FixedSteps;
-            else if (v == "B" || v == "b") o.sim.mode = SimMode::UntilSettled;
-            else { error = "unknown mode: " + v; return false; }
-        } else if (a == "--n") {
-            if (!toSize(v, o.sim.steps)) { error = "bad value for --n"; return false; }
-        } else if (a == "--table-step") {
-            if (!toSize(v, o.tableStep) || o.tableStep < 1) { error = "bad value for --table-step"; return false; }
-        } else if (a == "--plot") {
-            o.plotPath = v;
-        } else if (a == "--csv") {
-            o.csvPath = v;
-        } else {
-            if (!toDouble(v, d)) { error = "bad numeric value for " + a; return false; }
-            if (a == "--eps") o.sim.epsilon = d;
-            else if (a == "--sp") o.sim.setpoint = d;
-            else if (a == "--y0") o.sim.y0 = d;
-            else if (a == "--a") o.plantOv.a = d;
-            else if (a == "--b") o.plantOv.b = d;
-            else if (a == "--delay") {
-                if (d < 1) { error = "--delay must be >= 1"; return false; }
-                o.plantOv.delay = static_cast<int>(d);
-            }
-            else if (a == "--kp") { o.pid.kp = d; kpSet = true; }
-            else if (a == "--ki") { o.pid.ki = d; kiSet = true; }
-            else if (a == "--kd") { o.pid.kd = d; kdSet = true; }
-            else if (a == "--dt") {
-                if (d <= 0) { error = "--dt must be positive"; return false; }
-                o.pid.dt = d;
-                o.sim.dt = d;
-            }
-            else if (a == "--umin") o.pid.uMin = d;
-            else if (a == "--umax") o.pid.uMax = d;
-            else { error = "unknown option: " + a; return false; }
+        if (i + 1 >= args.size()) {
+            error = "missing value for " + a;
+            return false;
         }
+        if (!applyValueOption(a, args[i + 1], o, set, error)) return false;
+        i += 2;
     }
     const PidParams g = defaultGains(o.plant);
-    if (!kpSet) o.pid.kp = g.kp;
-    if (!kiSet) o.pid.ki = g.ki;
-    if (!kdSet) o.pid.kd = g.kd;
-    if (o.pid.uMin > o.pid.uMax) { error = "umin must be <= umax"; return false; }
+    if (!set.kp) o.pid.kp = g.kp;
+    if (!set.ki) o.pid.ki = g.ki;
+    if (!set.kd) o.pid.kd = g.kd;
+    if (o.pid.uMin > o.pid.uMax) {
+        error = "umin must be <= umax";
+        return false;
+    }
     return true;
 }
 
