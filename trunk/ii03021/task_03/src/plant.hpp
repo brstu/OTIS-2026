@@ -12,6 +12,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace pidlab {
@@ -144,6 +145,6 @@ std::unique_ptr<Plant> makePlant(PlantType type, double dt = 1.0, const PlantOve
 /// @param text строка
 /// @param[out] out результат
 /// @return true, если имя распознано
-bool parsePlantType(const std::string& text, PlantType& out);
+bool parsePlantType(std::string_view text, PlantType& out);
 
 }  // namespace pidlab

@@ -71,7 +71,7 @@ std::unique_ptr<Plant> makePlant(PlantType type, double dt, const PlantOverrides
     return nullptr;
 }
 
-bool parsePlantType(const std::string& text, PlantType& out) {
+bool parsePlantType(std::string_view text, PlantType& out) {
     if (text == "linear") { out = PlantType::Linear; return true; }
     if (text == "nonlinear") { out = PlantType::Nonlinear; return true; }
     if (text == "ode") { out = PlantType::Ode; return true; }

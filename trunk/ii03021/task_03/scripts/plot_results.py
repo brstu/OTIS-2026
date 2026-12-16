@@ -31,7 +31,7 @@ FINAL = {"linear": (1.5, 0.15, 3.0), "nonlinear": (0.1, 0.2, 0.0), "ode": (1.0, 
 TITLES = {"linear": "Линейная 1.2 (запаздывание)", "nonlinear": "Нелинейная 2.4 (cos + ln)",
           "ode": "Дифференциальная 3.6 (Эйлер)"}
 SETPOINTS = [10, 20, 30]
-Y_TEMP_LABEL = Y_TEMP_LABEL
+Y_TEMP_LABEL = "y(t), °C"
 LOG = open(os.path.join(RES, "metrics.txt"), "w", encoding="utf-8")
 
 

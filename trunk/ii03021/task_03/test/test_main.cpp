@@ -56,7 +56,8 @@ TEST(LogCosPlant, MatchesFormula) {
 }
 
 TEST(LogCosPlant, UsesAbsoluteValueOfControl) {
-    LogCosPlant p1(0.03, 7.0), p2(0.03, 7.0);
+    LogCosPlant p1(0.03, 7.0);
+    LogCosPlant p2(0.03, 7.0);
     p1.reset(0.0);
     p2.reset(0.0);
     EXPECT_DOUBLE_EQ(p1.step(4.0), p2.step(-4.0));
@@ -127,7 +128,9 @@ TEST(Pid, DerivativeUsesSecondDifference) {
 TEST(Pid, FullFormulaMatchesManualCalc) {
     PidParams p{1.0, 0.1, 0.5, 1.0, -1e9, 1e9};
     PidController pid(p);
-    double u = 0, e1 = 0, e2 = 0;
+    double u = 0.0;
+    double e1 = 0.0;
+    double e2 = 0.0;
     for (double e : {10.0, 7.0, 4.0, 2.0}) {
         u += p.kp * (e - e1) + p.ki * e * p.dt + p.kd / p.dt * (e - 2 * e1 + e2);
         EXPECT_NEAR(pid.compute(e), u, 1e-12);
@@ -160,7 +163,7 @@ TEST(Pid, ResetClearsState) {
 
 // ---------------- Simulation ----------------
 namespace {
-SimResult runLinear(const SimConfig& cfg, PidParams pp) {
+SimResult runLinear(const SimConfig& cfg, const PidParams& pp) {
     DelayedLinearPlant plant;
     PidController pid(pp);
     return runSimulation(plant, pid, cfg);
@@ -229,8 +232,13 @@ TEST(Simulation, WorksWithAllPlantsUsingTunedGains) {
 
 TEST(Simulation, MetricsOvershootAndSettling) {
     SimResult r;
+    auto sampleY = [](int k) {
+        if (k < 3) return 10.0 * k;
+        if (k == 3) return 55.0;
+        return 50.0;
+    };
     for (int k = 0; k < 10; ++k) {
-        double y = (k < 3) ? 10.0 * k : (k == 3 ? 55.0 : 50.0);
+        const double y = sampleY(k);
         r.rows.push_back({static_cast<std::size_t>(k), double(k), 50.0, y, 50.0 - y, 0.0});
     }
     Metrics m = computeMetrics(r, 50.0);
@@ -482,7 +490,10 @@ TEST(Interactive, EofAbortsSetup) {
 
 TEST(Interactive, YesNo) {
     std::ostringstream out;
-    std::istringstream a("y\n"), b("\n"), c("n\n"), d("x\ny\n");
+    std::istringstream a("y\n");
+    std::istringstream b("\n");
+    std::istringstream c("n\n");
+    std::istringstream d("x\ny\n");
     EXPECT_TRUE(askYesNo(a, out, "?", false));
     EXPECT_FALSE(askYesNo(b, out, "?", false));
     EXPECT_FALSE(askYesNo(c, out, "?", true));

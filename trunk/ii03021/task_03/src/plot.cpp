@@ -2,11 +2,12 @@
 
 #include <algorithm>
 #include <cmath>
-#include <cstdlib>
 #include <fstream>
 #include <iomanip>
 #include <sstream>
 #include <vector>
+
+#include "path_utils.hpp"
 
 #ifdef _WIN32
 #ifndef NOMINMAX
@@ -15,12 +16,9 @@
 #include <windows.h>
 #include <shellapi.h>
 #else
-#include <spawn.h>
 #include <sys/types.h>
-extern char** environ;
+#include <unistd.h>
 #endif
-
-#include "path_utils.hpp"
 
 namespace pidlab {
 
@@ -48,7 +46,11 @@ std::vector<double> niceTicks(double lo, double hi, int target = 6) {
     const double raw = range / target;
     const double mag = std::pow(10.0, std::floor(std::log10(raw)));
     const double step = niceMultiplier(raw / mag) * mag;
-    for (double v = std::ceil(lo / step) * step; v <= hi + 1e-9 * step; v += step) t.push_back(v);
+    const double start = std::ceil(lo / step) * step;
+    const int steps = static_cast<int>(std::floor((hi - start) / step + 1e-9));
+    for (int i = 0; i <= steps; ++i) {
+        t.push_back(start + static_cast<double>(i) * step);
+    }
     return t;
 }
 
@@ -166,21 +168,25 @@ bool openInBrowser(const std::string& path) {
     const auto safePath = resolveSafeOutputPath(path);
     if (!safePath) return false;
 
-    std::error_code ec;
-    if (!std::filesystem::is_regular_file(*safePath, ec)) return false;
+    if (std::error_code ec; !std::filesystem::is_regular_file(*safePath, ec)) return false;
 
     const std::string target = safePath->string();
 #ifdef _WIN32
     const HINSTANCE res = ShellExecuteA(nullptr, "open", target.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
     return reinterpret_cast<intptr_t>(res) > 32;
-#elif defined(__APPLE__)
-    pid_t pid = 0;
-    char* const argv[] = {const_cast<char*>("open"), const_cast<char*>(target.c_str()), nullptr};
-    return posix_spawnp(&pid, "open", nullptr, nullptr, argv, environ) == 0;
 #else
-    pid_t pid = 0;
-    char* const argv[] = {const_cast<char*>("xdg-open"), const_cast<char*>(target.c_str()), nullptr};
-    return posix_spawnp(&pid, "xdg-open", nullptr, nullptr, argv, environ) == 0;
+#ifdef __APPLE__
+    const char* opener = "open";
+#else
+    const char* opener = "xdg-open";
+#endif
+    const pid_t pid = fork();
+    if (pid < 0) return false;
+    if (pid == 0) {
+        execlp(opener, opener, target.c_str(), nullptr);
+        _exit(127);
+    }
+    return true;
 #endif
 }
 

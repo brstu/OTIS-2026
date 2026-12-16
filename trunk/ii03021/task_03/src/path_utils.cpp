@@ -1,5 +1,6 @@
 #include "path_utils.hpp"
 
+#include <algorithm>
 #include <system_error>
 
 namespace pidlab {
@@ -8,11 +9,10 @@ namespace {
 
 bool hasForbiddenChars(std::string_view s) {
     const std::string_view forbidden = "\"'`$&|;<>()!\n\r\t";
-    for (unsigned char ch : s) {
-        if (ch < 0x20 || ch == 0x7f) return true;
-        if (forbidden.find(static_cast<char>(ch)) != std::string_view::npos) return true;
-    }
-    return false;
+    return std::any_of(s.begin(), s.end(), [forbidden](unsigned char ch) {
+        return ch < 0x20 || ch == 0x7f ||
+               forbidden.find(static_cast<char>(ch)) != std::string_view::npos;
+    });
 }
 
 bool isWithinBase(const std::filesystem::path& base, const std::filesystem::path& target) {
