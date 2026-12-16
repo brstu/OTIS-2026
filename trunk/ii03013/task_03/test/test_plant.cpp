@@ -174,4 +174,5 @@ TEST(PlantValidationTest, RejectsNonFiniteControlInput) {
     const auto plant = makeLinearPlant(0.5, 1.0, 0.0, kDt);
 
     EXPECT_THROW(plant->step(std::numeric_limits<double>::quiet_NaN()), std::invalid_argument);
-    EXPECT_THROW(plant->step(std::numeric_limits<double>::infinity
+    EXPECT_THROW(plant->step(std::numeric_limits<double>::infinity()), std::invalid_argument);
+}
