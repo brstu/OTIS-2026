@@ -47,24 +47,21 @@ LoopResult runControlLoop(IPlant& plant, IController& controller,
     double y = plant.output();
     double lastControl = 0.0;
 
-    for (std::size_t k = 0; k < limit; ++k) {
+    for (std::size_t k = 0; k < limit && !result.diverged && !result.settled; ++k) {
         if (!std::isfinite(y)) {
             result.diverged = true;
-            break;
+        } else {
+            const double e = setpoint - y;
+            if (untilSteady && std::fabs(e) <= config.epsilon) {
+                appendRow(result, k, config.dt, setpoint, y, lastControl, e);
+                result.settled = true;
+            } else {
+                const double u = controller.update(e);
+                appendRow(result, k, config.dt, setpoint, y, u, e);
+                lastControl = u;
+                y = plant.step(u);
+            }
         }
-
-        const double e = setpoint - y;
-
-        if (untilSteady && std::fabs(e) <= config.epsilon) {
-            appendRow(result, k, config.dt, setpoint, y, lastControl, e);
-            result.settled = true;
-            break;
-        }
-
-        const double u = controller.update(e);
-        appendRow(result, k, config.dt, setpoint, y, u, e);
-        lastControl = u;
-        y = plant.step(u);
     }
 
     return result;

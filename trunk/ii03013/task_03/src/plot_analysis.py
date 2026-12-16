@@ -17,6 +17,9 @@ DATA_DIR = PROJECT_DIR / "doc" / "data"
 IMAGES_DIR = PROJECT_DIR / "doc" / "images"
 IMAGES_DIR.mkdir(parents=True, exist_ok=True)
 
+TIME_AXIS_LABEL = "Время t, с"
+SETPOINT_ONE_LABEL = "Заданное значение w = 1"
+
 
 def read_table(name):
     """Возвращает словарь {заголовок столбца: список чисел}."""
@@ -43,9 +46,9 @@ def plot_ptrials():
     for label, values in data.items():
         if label != "time":
             ax.plot(data["time"], values, label=label)
-    ax.axhline(1.0, color="k", linestyle="--", linewidth=1, label="Заданное значение w = 1")
+    ax.axhline(1.0, color="k", linestyle="--", linewidth=1, label=SETPOINT_ONE_LABEL)
     ax.set_ylim(-0.5, 2.5)
-    ax.set_xlabel("Время t, с")
+    ax.set_xlabel(TIME_AXIS_LABEL)
     ax.set_ylabel("Выход y(t)")
     ax.set_title("Шаг 1. Пробы П-регулятора: поиск критического коэффициента Ku")
     ax.grid(True)
@@ -59,10 +62,10 @@ def plot_step_responses(table, title, filename, ylim=None):
     for label, values in data.items():
         if label != "time":
             ax.plot(data["time"], values, label=label)
-    ax.axhline(1.0, color="k", linestyle="--", linewidth=1, label="Заданное значение w = 1")
+    ax.axhline(1.0, color="k", linestyle="--", linewidth=1, label=SETPOINT_ONE_LABEL)
     if ylim:
         ax.set_ylim(*ylim)
-    ax.set_xlabel("Время t, с")
+    ax.set_xlabel(TIME_AXIS_LABEL)
     ax.set_ylabel("Выход y(t)")
     ax.set_title(title)
     ax.grid(True)
@@ -86,7 +89,7 @@ def finish_two_panel(fig, ax_y, ax_u, title, filename):
     ax_y.set_title(title)
     ax_y.grid(True)
     ax_y.legend(loc="lower right")
-    ax_u.set_xlabel("Время t, с")
+    ax_u.set_xlabel(TIME_AXIS_LABEL)
     ax_u.set_ylabel("Управление u(t)")
     ax_u.grid(True)
     ax_u.legend(loc="center right")

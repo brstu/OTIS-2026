@@ -64,7 +64,7 @@ struct PidParams {
  * остаётся уже ограниченное значение u(k-1). Поэтому интегральная составляющая
  * не накапливается, пока исполнительное устройство находится на пределе.
  */
-class PidController : public IController {
+class PidController final : public IController {
 public:
     /**
      * @brief Создаёт регулятор.
@@ -86,7 +86,7 @@ public:
     static PidParams fromClassical(double k, double tI, double tD, double dt);
 
     double update(double error) override;
-    void reset() override;
+    void reset() final;
 
     /// @return последнее вычисленное (ограниченное) управляющее воздействие.
     double lastOutput() const;
