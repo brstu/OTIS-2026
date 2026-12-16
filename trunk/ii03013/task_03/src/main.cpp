@@ -237,4 +237,31 @@ int main(int argc, char* argv[]) {
     const auto plant = buildPlant(initialOutput);
     const PidParams pidParams = buildPidParams();
     const double setpoint = promptDefault<double>("\nЦелевая температура (уставка w)", 50.0);
-    const LoopConfig
+    const LoopConfig config = buildLoopConfig();
+
+    PidController controller(pidParams);
+    const LoopResult result = runControlLoop(*plant, controller, setpoint, config);
+
+    std::cout << "\nОбъект: " << plant->name() << "\n\n";
+    printBoxedTable(std::cout, result, kConsoleRows);
+
+    if (result.diverged) {
+        std::cout << "\nWARNING: the output became infinite or NaN - the closed loop is unstable.\n";
+    }
+    if (config.mode == SimulationMode::UntilSteadyState) {
+        std::cout << (result.settled ? "\nSteady state reached after "
+                                     : "\nSteady state NOT reached within ")
+                  << result.size() << " steps.\n";
+    }
+    printMetrics(result);
+
+    if (writeCsv(kCsvName, result)) {
+        std::cout << "\nРезультаты сохранены в файл: " << kCsvName << "\n";
+        std::cout << "Построение графика...\n";
+        launchPlot(showPlot);
+    } else {
+        std::cout << "\nCannot create " << kCsvName << "\n";
+        return 1;
+    }
+    return 0;
+}
