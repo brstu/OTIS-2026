@@ -1,0 +1,1 @@
+| 3 | ПИД-регуляторы и автоматизированное документирование | [Отчёт](trunk/ii03024/task_03/doc/readme.md), [Исходный код](trunk/ii03024/task_03/src), [Тесты](trunk/ii03024/task_03/test), [Документация Doxygen](trunk/ii03024/task_03/doc/html) | Выполнено |

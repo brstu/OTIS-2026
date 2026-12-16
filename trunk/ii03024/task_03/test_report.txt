@@ -1,0 +1,35 @@
+Running main() from C:\Users\ASUS\Documents\GitHub\OTIS-2026\trunk\ii03024\task_03\build\_deps\googletest-src\googletest\src\gtest_main.cc
+[==========] Running 10 tests from 3 test suites.
+[----------] Global test environment set-up.
+[----------] 5 tests from PIDControllerTest
+[ RUN      ] PIDControllerTest.ProportionalAction
+[       OK ] PIDControllerTest.ProportionalAction (0 ms)
+[ RUN      ] PIDControllerTest.IntegralAccumulation
+[       OK ] PIDControllerTest.IntegralAccumulation (0 ms)
+[ RUN      ] PIDControllerTest.SaturationClamping
+[       OK ] PIDControllerTest.SaturationClamping (0 ms)
+[ RUN      ] PIDControllerTest.InvalidParametersThrow
+[       OK ] PIDControllerTest.InvalidParametersThrow (0 ms)
+[ RUN      ] PIDControllerTest.ResetClearsState
+[       OK ] PIDControllerTest.ResetClearsState (0 ms)
+[----------] 5 tests from PIDControllerTest (0 ms total)
+
+[----------] 3 tests from PlantModelsTest
+[ RUN      ] PlantModelsTest.Model11StepAndReset
+[       OK ] PlantModelsTest.Model11StepAndReset (0 ms)
+[ RUN      ] PlantModelsTest.Model28Step
+[       OK ] PlantModelsTest.Model28Step (0 ms)
+[ RUN      ] PlantModelsTest.Model36EulerIntegration
+[       OK ] PlantModelsTest.Model36EulerIntegration (0 ms)
+[----------] 3 tests from PlantModelsTest (0 ms total)
+
+[----------] 2 tests from SimulatorTest
+[ RUN      ] SimulatorTest.ModeAFixedSteps
+[       OK ] SimulatorTest.ModeAFixedSteps (0 ms)
+[ RUN      ] SimulatorTest.ModeBSteadyStateConvergence
+[       OK ] SimulatorTest.ModeBSteadyStateConvergence (0 ms)
+[----------] 2 tests from SimulatorTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 10 tests from 3 test suites ran. (1 ms total)
+[  PASSED  ] 10 tests.
