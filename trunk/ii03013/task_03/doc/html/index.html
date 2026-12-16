@@ -1,0 +1,149 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.18.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>OTIS Lab 3: PID control: Лабораторная работа №3: ПИД-регулирование</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="codefolding.js"></script>
+<script type="text/javascript" src="clipboard.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<script type="text/javascript" src="cookie.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr id="projectrow">
+  <td id="projectalign">
+   <div id="projectname">OTIS Lab 3: PID control
+   </div>
+   <div id="projectbrief">Дискретный ПИД-регулятор и объекты управления из ЛР №1</div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Создано системой Doxygen 1.18.0 -->
+<script type="text/javascript">
+let searchBox = new SearchBox("searchBox", "search/",'.html');
+</script>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', codefold.init);
+</script>
+<script type="application/json" id="doxygen-config">
+{
+  "relPath": "",
+  "generateTreeView": true,
+  "searchEngine": true,
+  "serverBasedSearch": false,
+  "disableIndex": false,
+  "dynamicMenus": true,
+  "fullSidebar": false
+}
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<div id="main-nav-mobile">
+<div class="sm sm-dox"><input id="main-menu-state" type="checkbox"/>
+<label class="main-menu-btn" for="main-menu-state">
+<span class="main-menu-btn-icon"></span> Toggle main menu visibility</label>
+<span id="searchBoxPos1"></span>
+</div>
+</div><!-- main-nav-mobile -->
+<div id="main-nav">
+  <ul class="sm sm-dox" id="main-menu">
+    <li id="searchBoxPos2">
+        <div id="MSearchBox" class="MSearchBoxInactive">
+        <span class="left">
+          <span id="MSearchSelect" class="search-icon"><span class="search-icon-dropdown"></span></span>
+          <input type="text" id="MSearchField" value="" placeholder="Поиск" accesskey="S"/>
+          </span><span class="right">
+            <a id="MSearchClose" href="javascript:searchBox.CloseResultsWindow()"><div id="MSearchCloseImg" class="close-icon"></div></a>
+          </span>
+        </div>
+    </li>
+  </ul>
+</div><!-- main-nav -->
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html','',''); });
+</script>
+<div id="container">
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Загрузка...</div>
+<div class="SRStatus" id="Searching">Поиск...</div>
+<div class="SRStatus" id="NoMatches">Не найдено</div>
+</div>
+</div>
+</div>
+</div>
+
+<div><div class="header">
+  <div class="headertitle"><div class="title">Лабораторная работа №3: ПИД-регулирование </div></div>
+</div><!--header-->
+<div class="contents">
+<div class="textblock"><p>Система автоматического управления температурой: дискретный ПИД-регулятор и объекты управления из лабораторной работы №1 (модели 1.10, 2.2, 3.4).</p>
+<h1 class="doxsection"><a class="anchor" id="structure"></a>
+Структура</h1>
+<ul>
+<li><a class="el" href="_pid_controller_8h.html" title="Дискретный ПИД-регулятор (скоростной, или инкрементный, алгоритм).">PidController.h</a>: дискретный ПИД-регулятор (инкрементная форма, защита от насыщения);</li>
+<li><a class="el" href="_plant_8h.html" title="Объект управления (Plant): обёртка над математическими моделями из ЛР №1.">Plant.h</a>: объекты управления на основе моделей из ЛР №1;</li>
+<li><a class="el" href="_control_loop_8h.html" title="Замкнутый контур управления и два режима симуляции (А и Б).">ControlLoop.h</a>: замкнутый контур и два режима симуляции (А и Б);</li>
+<li><a class="el" href="_metrics_8h.html" title="Показатели качества переходного процесса.">Metrics.h</a>: показатели качества переходного процесса;</li>
+<li><a class="el" href="_csv_export_8h.html" title="Вывод результатов симуляции в виде таблицы (консоль и CSV-файл).">CsvExport.h</a>: табличный вывод и сохранение в CSV;</li>
+<li><a class="el" href="main_8cpp.html" title="Консольная программа: ПИД-регулирование выбранного объекта управления.">main.cpp</a>: консольная программа;</li>
+<li><a class="el" href="tuning_8cpp.html" title="Инженерный анализ: настройка ПИД-регулятора по Циглеру-Николсу и последовательным подбором.">tuning.cpp</a>: инженерный анализ (метод Циглера-Никольса и последовательный подбор).</li>
+</ul>
+<h1 class="doxsection"><a class="anchor" id="modes"></a>
+Режимы симуляции</h1>
+<ul>
+<li>Режим А: ровно n шагов (<a class="el" href="_control_loop_8h.html#a2c385f642822975febcc3c48fb9605bda14dea9c73b8771143699cd59f2f7b4bc" title="режим А: ровно n шагов">SimulationMode::FixedSteps</a>);</li>
+<li>Режим Б: до тех пор, пока |e| не станет не больше epsilon (<a class="el" href="_control_loop_8h.html#a2c385f642822975febcc3c48fb9605bda5b16b16f84f895098b5bdd374df44f49" title="режим Б: до тех пор, пока |e| не станет не больше epsilon">SimulationMode::UntilSteadyState</a>).</li>
+</ul>
+<h1 class="doxsection"><a class="anchor" id="law"></a>
+Закон регулирования</h1>
+<p>du(k) = q0*e(k) + q1*e(k-1) + q2*e(k-2), u(k) = u(k-1) + du(k), где q0 = Kp + Ki*dt + Kd/dt, q1 = -Kp - 2*Kd/dt, q2 = Kd/dt. </p>
+</div></div><!-- PageDoc -->
+<a href="doxygen_crawl.html"></a>
+</div><!-- contents -->
+</div><!-- doc-content -->
+</div><!-- container -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="footer">Создано системой <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
+  </ul>
+</div>
+</body>
+</html>
