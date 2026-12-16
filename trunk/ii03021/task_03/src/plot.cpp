@@ -47,7 +47,7 @@ std::vector<double> niceTicks(double lo, double hi, int target = 6) {
     const double mag = std::pow(10.0, std::floor(std::log10(raw)));
     const double step = niceMultiplier(raw / mag) * mag;
     const double start = std::ceil(lo / step) * step;
-    const int steps = static_cast<int>(std::floor((hi - start) / step + 1e-9));
+    const auto steps = static_cast<int>(std::floor((hi - start) / step + 1e-9));
     for (int i = 0; i <= steps; ++i) {
         t.push_back(start + static_cast<double>(i) * step);
     }
