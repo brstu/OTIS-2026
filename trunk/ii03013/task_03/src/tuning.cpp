@@ -199,7 +199,7 @@ double findUltimatePeriod(double ku) {
 // ---------------------------------------------------------------------------
 
 void experimentProportionalTrials(double ku) {
-    const std::vector<double> gains = {2.0, 4.0, 6.0, 8.0, ku, 10.0};
+    const std::vector gains = {2.0, 4.0, 6.0, 8.0, ku, 10.0};
     constexpr std::size_t kSteps = 120;
 
     std::vector<Series> series;
@@ -237,7 +237,7 @@ void experimentCandidates(MetricRows& rows, const std::string& file, const std::
 }
 
 void experimentSetpoints(MetricRows& rows, const PidParams& pid) {
-    const std::vector<double> setpoints = {20.0, 50.0, 80.0};
+    const std::vector setpoints = {20.0, 50.0, 80.0};
     constexpr std::size_t kSteps = 150;
 
     std::vector<Series> outputs;
