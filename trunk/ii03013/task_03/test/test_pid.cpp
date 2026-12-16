@@ -37,9 +37,9 @@ std::vector<double> run(PidController& pid, const std::vector<double>& errors) {
 // ============================================================================
 
 TEST(PidCoefficients, MatchDiscreteFormulas) {
-    // q0 = Kp + Ki*dt + Kd/dt = 2 + 0.3 + 5 = 7.3
-    // q1 = -Kp - 2*Kd/dt      = -2 - 10     = -12
-    // q2 = Kd/dt              = 5
+    // q0: Kp + Ki*dt + Kd/dt -> 2 + 0.3 + 5 -> 7.3
+    // q1: -Kp - 2*Kd/dt      -> -2 - 10     -> -12
+    // q2: Kd/dt              -> 5
     const PidController pid(makeParams(2.0, 3.0, 0.5, 0.1));
 
     EXPECT_NEAR(pid.q0(), 7.3, 1e-9);
@@ -56,7 +56,7 @@ TEST(PidCoefficients, ProportionalOnlyHasNoHistoryTerms) {
 }
 
 TEST(PidCoefficients, CoefficientsSumToIntegralGainTimesDt) {
-    // q0 + q1 + q2 = Ki*dt при любых Kp и Kd
+    // Сумма q0 + q1 + q2 равна Ki*dt при любых Kp и Kd
     const PidController pid(makeParams(3.7, 2.0, 0.9, 0.05));
 
     EXPECT_NEAR(pid.q0() + pid.q1() + pid.q2(), 2.0 * 0.05, 1e-12);
@@ -76,9 +76,9 @@ TEST(PidAccessors, ReturnConstructionParameters) {
 // ============================================================================
 
 TEST(PidHandCalculation, ProportionalOnly) {
-    // u = Kp*e: ошибки 1, 2, 0.5 при Kp = 2 дают 2, 4, 1
+    // Пропорциональный закон: ошибки 1, 2, 0.5 при Kp 2 дают 2, 4, 1
     PidController pid(makeParams(2.0, 0.0, 0.0));
-    const std::vector<double> u = run(pid, {1.0, 2.0, 0.5});
+    const std::vector u = run(pid, {1.0, 2.0, 0.5});
 
     ASSERT_EQ(u.size(), 3u);
     EXPECT_NEAR(u[0], 2.0, 1e-12);
@@ -87,10 +87,9 @@ TEST(PidHandCalculation, ProportionalOnly) {
 }
 
 TEST(PidHandCalculation, ProportionalIntegral) {
-    // Kp = 1, Ki = 2, dt = 0.1: q0 = 1.2, q1 = -1, q2 = 0.
-    // При постоянной ошибке 1 выход растёт на Ki*e*dt = 0.2 за шаг.
+    // При Kp 1, Ki 2, dt 0.1 и постоянной ошибке 1 выход растёт на 0.2 за шаг
     PidController pid(makeParams(1.0, 2.0, 0.0));
-    const std::vector<double> u = run(pid, {1.0, 1.0, 1.0});
+    const std::vector u = run(pid, {1.0, 1.0, 1.0});
 
     ASSERT_EQ(u.size(), 3u);
     EXPECT_NEAR(u[0], 1.2, 1e-12);
@@ -99,12 +98,10 @@ TEST(PidHandCalculation, ProportionalIntegral) {
 }
 
 TEST(PidHandCalculation, FullPidShowsDerivativeKick) {
-    // Kp = 1, Kd = 0.5, dt = 0.1: q0 = 6, q1 = -11, q2 = 5, ошибки 1, 0, 0.
-    //   u0 = 6*1                  = 6   (скачок производной)
-    //   u1 = 6 + 6*0 - 11*1       = -5
-    //   u2 = -5 + 6*0 - 11*0 + 5*1 = 0
+    // При Kp 1, Kd 0.5, dt 0.1 (q0 6, q1 -11, q2 5) и ошибках 1, 0, 0:
+    // выход по тактам равен 6, -5, 0 (скачок производной на первом такте)
     PidController pid(makeParams(1.0, 0.0, 0.5));
-    const std::vector<double> u = run(pid, {1.0, 0.0, 0.0});
+    const std::vector u = run(pid, {1.0, 0.0, 0.0});
 
     ASSERT_EQ(u.size(), 3u);
     EXPECT_NEAR(u[0], 6.0, 1e-9);
@@ -130,17 +127,17 @@ TEST(PidLimits, OutputIsClampedToRange) {
     p.uMax = 1.0;
     PidController pid(p);
 
-    const std::vector<double> u = run(pid, {5.0, 5.0, 0.0, -5.0});
+    const std::vector u = run(pid, {5.0, 5.0, 0.0, -5.0});
 
     ASSERT_EQ(u.size(), 4u);
     EXPECT_DOUBLE_EQ(u[0], 1.0);    // 5 > uMax
     EXPECT_DOUBLE_EQ(u[1], 1.0);    // остаётся на пределе
-    EXPECT_DOUBLE_EQ(u[2], -1.0);   // 1 + q1*5 = -4 -> uMin
+    EXPECT_DOUBLE_EQ(u[2], -1.0);   // 1 + q1*5 -> -4 -> uMin
     EXPECT_DOUBLE_EQ(u[3], -1.0);
 }
 
 TEST(PidLimits, IntegratorDoesNotWindUpWhileSaturated) {
-    // Ki = 10, dt = 0.1: q0 = 1, q1 = 0, выход растёт на e за шаг.
+    // При Ki 10, dt 0.1 (q0 1, q1 0) выход растёт на величину ошибки за шаг
     PidParams p = makeParams(0.0, 10.0, 0.0);
     p.uMin = -2.0;
     p.uMax = 2.0;
@@ -170,7 +167,7 @@ TEST(PidLimits, InitialOutputRespectsLimits) {
 
 TEST(PidInvariants, ZeroErrorKeepsZeroOutput) {
     PidController pid(makeParams(3.0, 2.0, 0.7));
-    const std::vector<double> u = run(pid, std::vector<double>(20, 0.0));
+    const std::vector u = run(pid, std::vector<double>(20, 0.0));
 
     for (double value : u) {
         EXPECT_DOUBLE_EQ(value, 0.0);
@@ -179,11 +176,11 @@ TEST(PidInvariants, ZeroErrorKeepsZeroOutput) {
 
 TEST(PidReset, RestoresInitialState) {
     PidController pid(makeParams(1.0, 2.0, 0.3));
-    const std::vector<double> errors = {1.0, 0.5, -0.2, 0.7};
+    const std::vector errors = {1.0, 0.5, -0.2, 0.7};
 
-    const std::vector<double> first = run(pid, errors);
+    const std::vector first = run(pid, errors);
     pid.reset();
-    const std::vector<double> second = run(pid, errors);
+    const std::vector second = run(pid, errors);
 
     EXPECT_EQ(first, second);
 }
@@ -247,7 +244,7 @@ TEST(PidFromClassical, RejectsInvalidTimeConstants) {
 
 // ============================================================================
 // Параметризованные тесты (TEST_P): П-регулятор в инкрементной форме
-// даёт u(k) = Kp*e(k) при любых Kp и последовательностях ошибки
+// даёт u(k) равно Kp*e(k) при любых Kp и последовательностях ошибки
 // ============================================================================
 
 struct ProportionalCase {

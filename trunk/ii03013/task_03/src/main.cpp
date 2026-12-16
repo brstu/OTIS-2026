@@ -6,6 +6,7 @@
 #include <windows.h>
 #endif
 
+#include <array>
 #include <cmath>
 #include <cstdlib>
 #include <iomanip>
@@ -201,7 +202,7 @@ void printMetrics(const LoopResult& result) {
 
 void launchPlot(bool showWindow) {
     const std::string flag = showWindow ? " --show" : "";
-    const char* const commands[] = {
+    constexpr std::array commands = {
         "python src/plot.py ",
         "py src/plot.py ",
         "python ../src/plot.py ",
@@ -216,20 +217,25 @@ void launchPlot(bool showWindow) {
     }
 }
 
+bool shouldShowPlot() {
+#ifdef _WIN32
+    const char* rawCmd = GetCommandLineA();
+    if (rawCmd != nullptr && std::string(rawCmd).find("--no-show") != std::string::npos) {
+        return false;
+    }
+#endif
+    return true;
+}
+
 }  // namespace
 
-int main(int argc, char* argv[]) {
+int main() {
 #ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8);
     SetConsoleCP(CP_UTF8);
 #endif
 
-    bool showPlot = true;
-    for (int i = 1; i < argc; ++i) {
-        if (std::string(argv[i]) == "--no-show") {
-            showPlot = false;
-        }
-    }
+    const bool showPlot = shouldShowPlot();
 
     std::cout << "=== ЛР №3 (ОТИС): дискретный ПИД-регулятор температуры ===\n";
 
