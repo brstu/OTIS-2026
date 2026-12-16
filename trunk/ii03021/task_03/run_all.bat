@@ -8,7 +8,7 @@ echo  [STEP 1/4] Compiling project...
 echo =======================================
 if not exist build mkdir build
 cd build
-cmake .. -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release
+cmake ../src -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release
 if %ERRORLEVEL% NEQ 0 (
     echo [ERROR] CMake configuration failed!
     exit /b %ERRORLEVEL%
