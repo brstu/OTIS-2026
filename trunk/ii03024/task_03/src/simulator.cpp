@@ -43,35 +43,31 @@ std::vector<SimulationStep> Simulator::runUntilSteadyState(
     Model& model,
     PIDController& pid,
     double setpoint,
-    double epsilon,
-    double dt,
-    int settle_window,
-    int max_steps,
-    double y0
+    const SteadyStateOptions& options
 ) {
     std::vector<SimulationStep> history;
-    model.reset(y0);
+    model.reset(options.y0);
     pid.reset();
 
     int in_band_count = 0;
 
-    for (int tau = 0; tau <= max_steps; ++tau) {
+    for (int tau = 0; tau <= options.max_steps; ++tau) {
         double y_curr = model.getOutput();
         double err = setpoint - y_curr;
         double u = pid.compute(setpoint, y_curr);
 
-        history.push_back({tau, tau * dt, setpoint, y_curr, err, u});
+        history.push_back({tau, tau * options.dt, setpoint, y_curr, err, u});
 
-        if (std::abs(err) <= epsilon) {
+        if (std::abs(err) <= options.epsilon) {
             in_band_count++;
-            if (in_band_count >= settle_window) {
+            if (in_band_count >= options.settle_window) {
                 break;
             }
         } else {
             in_band_count = 0;
         }
 
-        model.nextStep(u, dt);
+        model.nextStep(u, options.dt);
     }
     return history;
 }

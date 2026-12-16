@@ -8,7 +8,7 @@
 #include "model11.h"
 
 Model11::Model11(double a, double b, double y0) : a(a), b(b) {
-    y = y0;
+    setOutput(y0);
 }
 
 std::string Model11::getName() const {
@@ -16,11 +16,12 @@ std::string Model11::getName() const {
 }
 
 void Model11::reset(double y0) {
-    y = y0;
+    setOutput(y0);
 }
 
 double Model11::nextStep(double u, double dt) {
     (void)dt;
-    y = a * y + b * u;
-    return y;
+    double next_y = a * getOutput() + b * u;
+    setOutput(next_y);
+    return next_y;
 }

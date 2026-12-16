@@ -10,8 +10,7 @@
 
 PIDController::PIDController(double kp, double ki, double kd, double dt,
                              double u_min, double u_max)
-    : kp(kp), ki(ki), kd(kd), dt(dt), u_min(u_min), u_max(u_max),
-      u_prev(0.0), e_prev1(0.0), e_prev2(0.0) {
+    : kp(kp), ki(ki), kd(kd), dt(dt), u_min(u_min), u_max(u_max) {
     if (dt <= 0.0) {
         throw std::invalid_argument("Sampling step dt must be positive");
     }

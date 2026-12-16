@@ -8,7 +8,7 @@
 #include "model36.h"
 
 Model36::Model36(double a, double b, double y0) : a(a), b(b) {
-    y = y0;
+    setOutput(y0);
 }
 
 std::string Model36::getName() const {
@@ -16,11 +16,13 @@ std::string Model36::getName() const {
 }
 
 void Model36::reset(double y0) {
-    y = y0;
+    setOutput(y0);
 }
 
 double Model36::nextStep(double u, double dt) {
-    double dy = a * (y * y * y) + b * u;
-    y = y + dt * dy;
-    return y;
+    double curr_y = getOutput();
+    double dy = a * (curr_y * curr_y * curr_y) + b * u;
+    double next_y = curr_y + dt * dy;
+    setOutput(next_y);
+    return next_y;
 }

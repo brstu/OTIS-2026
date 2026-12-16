@@ -9,7 +9,7 @@
 #include <cmath>
 
 Model28::Model28(double a, double b, double c, double y0) : a(a), b(b), c(c), y_prev(y0) {
-    y = y0;
+    setOutput(y0);
 }
 
 std::string Model28::getName() const {
@@ -17,14 +17,15 @@ std::string Model28::getName() const {
 }
 
 void Model28::reset(double y0) {
-    y = y0;
+    setOutput(y0);
     y_prev = y0;
 }
 
 double Model28::nextStep(double u, double dt) {
     (void)dt;
-    double y_next = a * y * (1.0 - y) + b * u + c * std::sin(y_prev * u);
-    y_prev = y;
-    y = y_next;
-    return y;
+    double curr_y = getOutput();
+    double y_next = a * curr_y * (1.0 - curr_y) + b * u + c * std::sin(y_prev * u);
+    y_prev = curr_y;
+    setOutput(y_next);
+    return y_next;
 }

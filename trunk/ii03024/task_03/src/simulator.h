@@ -27,6 +27,18 @@ struct SimulationStep {
 };
 
 /**
+ * @struct SteadyStateOptions
+ * @brief Параметры запуска симуляции в Режиме Б (до достижения установившегося режима).
+ */
+struct SteadyStateOptions {
+    double epsilon = 0.05;   ///< Допустимая абсолютная ошибка регулирования.
+    double dt = 0.1;         ///< Шаг квантования по времени.
+    int settle_window = 5;   ///< Число последовательных шагов внутри допуска для подтверждения сходимости.
+    int max_steps = 5000;    ///< Предельное число шагов для защиты от зацикливания/расходимости.
+    double y0 = 0.0;         ///< Начальное выходное значение объекта y(0).
+};
+
+/**
  * @class Simulator
  * @brief Управляет замкнутым контуром симуляции в Режиме А и Режиме Б, а также сохраняет CSV.
  */
@@ -56,22 +68,14 @@ public:
      * @param model Ссылка на объект управления.
      * @param pid Ссылка на ПИД-регулятор.
      * @param setpoint Целевое значение (уставка) w.
-     * @param epsilon Допустимая абсолютная ошибка регулирования.
-     * @param dt Шаг квантования по времени.
-     * @param settle_window Число последовательных шагов внутри допуска для подтверждения сходимости.
-     * @param max_steps Предельное число шагов для защиты от зацикливания/расходимости.
-     * @param y0 Начальное выходное значение объекта y(0).
+     * @param options Параметры точности, шага, окна стабилизации, лимита шагов и y0.
      * @return Вектор записей по каждому такту симуляции.
      */
     static std::vector<SimulationStep> runUntilSteadyState(
         Model& model,
         PIDController& pid,
         double setpoint,
-        double epsilon,
-        double dt = 0.1,
-        int settle_window = 5,
-        int max_steps = 5000,
-        double y0 = 0.0
+        const SteadyStateOptions& options = {}
     );
 
     /**

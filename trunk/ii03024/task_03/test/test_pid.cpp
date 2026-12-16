@@ -100,7 +100,8 @@ TEST(SimulatorTest, ModeBSteadyStateConvergence) {
     Model11 m(0.85, 0.15);
     PIDController pid(2.5, 4.0, 0.05, 0.1, -200.0, 200.0);
     double eps = 0.05;
-    auto history = Simulator::runUntilSteadyState(m, pid, 40.0, eps, 0.1, 5, 1000);
+    SteadyStateOptions opts{eps, 0.1, 5, 1000, 0.0};
+    auto history = Simulator::runUntilSteadyState(m, pid, 40.0, opts);
 
     ASSERT_FALSE(history.empty());
     EXPECT_LT(history.size(), 1000u);

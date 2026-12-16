@@ -136,7 +136,8 @@ int main() {
     std::string modelTitle;
 
     if (modelChoice == 1) {
-        double a = 0.85, b = 0.15;
+        double a = 0.85;
+        double b = 0.15;
         std::cout << "Введите параметры линейной модели (рекомендуется a=0.85, b=0.15):\n";
         std::cout << "a = "; std::cin >> a;
         std::cout << "b = "; std::cin >> b;
@@ -144,7 +145,9 @@ int main() {
         modelPrefix = "Model11";
         modelTitle = "Model 1.1 (Linear System) + PID";
     } else if (modelChoice == 2) {
-        double a = 0.4, b = 0.5, c = 0.05;
+        double a = 0.4;
+        double b = 0.5;
+        double c = 0.05;
         std::cout << "Введите параметры нелинейной модели (рекомендуется a=0.4, b=0.5, c=0.05):\n";
         std::cout << "a = "; std::cin >> a;
         std::cout << "b = "; std::cin >> b;
@@ -153,7 +156,8 @@ int main() {
         modelPrefix = "Model28";
         modelTitle = "Model 2.8 (Nonlinear System) + PID";
     } else if (modelChoice == 3) {
-        double a = -0.0001, b = 0.5;
+        double a = -0.0001;
+        double b = 0.5;
         std::cout << "Введите параметры дифференциальной модели (рекомендуется a=-0.0001, b=0.5):\n";
         std::cout << "a = "; std::cin >> a;
         std::cout << "b = "; std::cin >> b;
@@ -165,8 +169,11 @@ int main() {
         return 1;
     }
 
-    double kp = 1.2, ki = 2.5, kd = 0.05;
-    double u_min = -100.0, u_max = 100.0;
+    double kp = 1.2;
+    double ki = 2.5;
+    double kd = 0.05;
+    double u_min = -100.0;
+    double u_max = 100.0;
     double dt = 0.1;
 
     std::cout << "\nНастройка параметров ПИД-регулятора:\n";
@@ -207,7 +214,8 @@ int main() {
         double eps = 0.05;
         std::cout << "Допустимая погрешность epsilon = ";
         std::cin >> eps;
-        results = Simulator::runUntilSteadyState(*model, pid, setpoint, eps, dt, 5, 5000, y0);
+        SteadyStateOptions opts{eps, dt, 5, 5000, y0};
+        results = Simulator::runUntilSteadyState(*model, pid, setpoint, opts);
         modeTag = "ModeB";
     } else {
         std::cout << "Ошибка: некорректный режим симуляции.\n";
