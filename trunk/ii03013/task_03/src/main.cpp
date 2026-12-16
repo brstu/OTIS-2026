@@ -6,6 +6,7 @@
 #include <windows.h>
 #endif
 
+#include <array>
 #include <cmath>
 #include <cstdlib>
 #include <iomanip>
@@ -38,7 +39,7 @@ T promptDefault(const std::string& prompt, T defaultVal) {
             return defaultVal;
         }
         std::istringstream iss(line);
-                if (T value{}; (iss >> value) && (iss >> std::ws).eof() && std::isfinite(static_cast<double>(value))) {
+        if (T value{}; (iss >> value) && (iss >> std::ws).eof() && std::isfinite(static_cast<double>(value))) {
             return value;
         }
         std::cout << "Некорректное значение. Повторите ввод или нажмите Enter.\n";
@@ -200,7 +201,7 @@ void printMetrics(const LoopResult& result) {
 
 void launchPlot(bool showWindow) {
     const std::string flag = showWindow ? " --show" : "";
-    const char* const commands[] = {
+    constexpr std::array<const char*, 4> commands = {
         "python src/plot.py ",
         "py src/plot.py ",
         "python ../src/plot.py ",
@@ -236,31 +237,4 @@ int main(int argc, char* argv[]) {
     const auto plant = buildPlant(initialOutput);
     const PidParams pidParams = buildPidParams();
     const double setpoint = promptDefault<double>("\nЦелевая температура (уставка w)", 50.0);
-    const LoopConfig config = buildLoopConfig();
-
-    PidController controller(pidParams);
-    const LoopResult result = runControlLoop(*plant, controller, setpoint, config);
-
-    std::cout << "\nОбъект: " << plant->name() << "\n\n";
-    printBoxedTable(std::cout, result, kConsoleRows);
-
-    if (result.diverged) {
-        std::cout << "\nWARNING: the output became infinite or NaN - the closed loop is unstable.\n";
-    }
-    if (config.mode == SimulationMode::UntilSteadyState) {
-        std::cout << (result.settled ? "\nSteady state reached after "
-                                     : "\nSteady state NOT reached within ")
-                  << result.size() << " steps.\n";
-    }
-    printMetrics(result);
-
-    if (writeCsv(kCsvName, result)) {
-        std::cout << "\nРезультаты сохранены в файл: " << kCsvName << "\n";
-        std::cout << "Построение графика...\n";
-        launchPlot(showPlot);
-    } else {
-        std::cout << "\nCannot create " << kCsvName << "\n";
-        return 1;
-    }
-    return 0;
-}
+    const LoopConfig
