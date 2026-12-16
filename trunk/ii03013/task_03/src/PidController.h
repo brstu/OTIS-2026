@@ -1,86 +1,112 @@
 /**
  * @file PidController.h
- * @brief Дискретный ПИД-регулятор в рекуррентной (скоростной) форме.
- *
- * Рекуррентный закон управления (методические указания, стр. 24-25):
- *   u(k) = u(k-1) + q0 * e(k) + q1 * e(k-1) + q2 * e(k-2),
- *
- * где параметры дискретного регулятора вычисляются из классических параметров
- * (K - коэффициент передачи, T - постоянная интегрирования, T_D - постоянная
- * дифференцирования, T_0 - шаг дискретизации):
- *   q0 = K * (1 + T_D / T_0),
- *   q1 = -K * (1 + 2 * T_D / T_0 - T_0 / T),
- *   q2 = K * (T_D / T_0).
+ * @brief Дискретный ПИД-регулятор (скоростной, или инкрементный, алгоритм).
  */
 #pragma once
 
 #include <limits>
 
-#include "IController.h"
+/**
+ * @brief Интерфейс регулятора.
+ *
+ * Выделен для того, чтобы цикл управления можно было тестировать,
+ * подставляя вместо настоящего регулятора mock-объект Google Mock.
+ */
+class IController {
+public:
+    virtual ~IController() = default;
 
-/// Параметры дискретного ПИД-регулятора.
+    /**
+     * @brief Выполняет один такт регулирования.
+     * @param error ошибка регулирования e(k) = w(k) - y(k).
+     * @return управляющее воздействие u(k).
+     */
+    virtual double update(double error) = 0;
+
+    /// @brief Сбрасывает внутреннее состояние регулятора в начальное.
+    virtual void reset() = 0;
+};
+
+/**
+ * @brief Параметры ПИД-регулятора.
+ *
+ * Закон регулирования в параллельной форме:
+ * u(t) = Kp*e(t) + Ki*интеграл(e) + Kd*de/dt.
+ */
 struct PidParams {
-    double kp = 0.0;  ///< Пропорциональный коэффициент K
-    double ki = 0.0;  ///< Интегральный коэффициент Ki = K / T
-    double kd = 0.0;  ///< Дифференциальный коэффициент Kd = K * T_D
-    double dt = 1.0;  ///< Шаг дискретизации T_0 (> 0), с
-
-    /// Ограничения выходного сигнала (антинасыщение интегратора).
-    double uMin = -std::numeric_limits<double>::infinity();
-    double uMax = std::numeric_limits<double>::infinity();
+    double kp = 1.0;   ///< пропорциональный коэффициент Kp
+    double ki = 0.0;   ///< интегральный коэффициент Ki
+    double kd = 0.0;   ///< дифференциальный коэффициент Kd
+    double dt = 0.1;   ///< шаг квантования (дискретизации), с
+    double uMin = -std::numeric_limits<double>::infinity();  ///< нижний предел управления
+    double uMax = std::numeric_limits<double>::infinity();   ///< верхний предел управления
 };
 
-/// Коэффициенты q0, q1, q2 рекуррентного разностного уравнения.
-struct RecurrentCoeffs {
-    double q0 = 0.0;
-    double q1 = 0.0;
-    double q2 = 0.0;
-};
-
-/// Рекуррентный дискретный ПИД-регулятор.
+/**
+ * @brief Дискретный ПИД-регулятор в инкрементной форме.
+ *
+ * На каждом шаге вычисляется приращение управляющего воздействия
+ *
+ *   du(k) = q0*e(k) + q1*e(k-1) + q2*e(k-2),
+ *   u(k)  = u(k-1) + du(k),
+ *
+ * где
+ *
+ *   q0 = Kp + Ki*dt + Kd/dt,
+ *   q1 = -Kp - 2*Kd/dt,
+ *   q2 = Kd/dt.
+ *
+ * Это эквивалентно записи du = Kp*(e(k)-e(k-1)) + Ki*e(k)*dt
+ * + Kd/dt*(e(k)-2*e(k-1)+e(k-2)). Хранить достаточно u(k-1), e(k-1), e(k-2).
+ *
+ * @par Защита от насыщения (anti-windup)
+ * Выход ограничивается диапазоном [uMin; uMax], причём в памяти регулятора
+ * остаётся уже ограниченное значение u(k-1). Поэтому интегральная составляющая
+ * не накапливается, пока исполнительное устройство находится на пределе.
+ */
 class PidController final : public IController {
 public:
     /**
-     * @brief Создаёт регулятор по коэффициентам (Kp, Ki, Kd) и шагу dt.
-     * @throws std::invalid_argument если dt <= 0 или коэффициенты не конечны, или uMin > uMax.
+     * @brief Создаёт регулятор.
+     * @param params коэффициенты, шаг квантования и пределы управления.
+     * @throws std::invalid_argument если коэффициенты не конечны, dt <= 0
+     *         или uMin > uMax.
      */
     explicit PidController(const PidParams& params);
 
     /**
-     * @brief Создаёт регулятор по классическим параметрам (K, T, T_D, T_0).
-     *
-     * Если T == 0 или бесконечность - интегральная составляющая отключена (Ki = 0).
-     *
-     * @param k   коэффициент передачи K
-     * @param ti  постоянная интегрирования T (>= 0; 0 - без И-части)
-     * @param td  постоянная дифференцирования T_D (>= 0)
-     * @param dt  шаг дискретизации T_0 (> 0)
+     * @brief Переводит классические параметры (K, T, Td) в параллельную форму.
+     * @param k коэффициент передачи K (он же Kp).
+     * @param tI постоянная интегрирования T (бесконечность отключает интегральную часть).
+     * @param tD постоянная дифференцирования Td (0 отключает дифференциальную часть).
+     * @param dt шаг квантования.
+     * @return параметры с Kp = K, Ki = K/T, Kd = K*Td.
+     * @throws std::invalid_argument если tI <= 0 или tD < 0.
      */
-    static PidParams fromClassical(double k, double ti, double td, double dt,
-                                   double uMin = -std::numeric_limits<double>::infinity(),
-                                   double uMax = std::numeric_limits<double>::infinity());
+    static PidParams fromClassical(double k, double tI, double tD, double dt);
 
-    /**
-     * @brief Вычисляет управляющее воздействие u(k) по текущему рассогласованию e(k).
-     *
-     * На первом шаге после создания или reset() история ошибок принимается нулевой,
-     * а предыдущее управление u(-1) = 0, что даёт u(0) = q0 * e(0).
-     *
-     * @throws std::invalid_argument если error не является конечным числом.
-     */
-    double compute(double error) override;
+    double update(double error) override;
+   void reset() override;
 
-    /// Сбрасывает внутреннее состояние регулятора (u(k-1), e(k-1), e(k-2)).
-    void reset() override;
+    /// @return последнее вычисленное (ограниченное) управляющее воздействие.
+    double lastOutput() const;
 
-    const PidParams& params() const noexcept { return params_; }
-    const RecurrentCoeffs& coeffs() const noexcept { return coeffs_; }
-    double lastOutput() const noexcept { return uPrev_; }
+    /// @return коэффициент q0 разностного уравнения.
+    double q0() const;
+    /// @return коэффициент q1 разностного уравнения.
+    double q1() const;
+    /// @return коэффициент q2 разностного уравнения.
+    double q2() const;
+
+    /// @return параметры регулятора.
+    const PidParams& params() const;
 
 private:
     PidParams params_;
-    RecurrentCoeffs coeffs_;
-    double uPrev_ = 0.0;
-    double ePrev1_ = 0.0;
-    double ePrev2_ = 0.0;
+    double q0_ = 0.0;
+    double q1_ = 0.0;
+    double q2_ = 0.0;
+    double prevError1_ = 0.0;  ///< e(k-1)
+    double prevError2_ = 0.0;  ///< e(k-2)
+    double output_ = 0.0;      ///< u(k-1), уже ограниченное
 };
