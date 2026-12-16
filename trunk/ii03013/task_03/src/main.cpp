@@ -1,211 +1,266 @@
 /**
  * @file main.cpp
- * @brief Моделирование замкнутой системы регулирования температуры с дискретным ПИД-регулятором.
- *
- * Программа реализует оба режима работы из задания:
- *  - Режим А (FixedSteps): моделирование на заданном числе шагов;
- *  - Режим Б (UntilSteadyState): моделирование до выхода на установившийся режим |e(k)| <= epsilon.
- *
- * Поддерживает выбор объекта управления из 1-й лабораторной работы (модели 1.10, 2.2, 3.4),
- * интерактивный ввод параметров и сохранение результатов в CSV-файл для визуализации.
+ * @brief Консольная программа: ПИД-регулирование выбранного объекта управления.
  */
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
 #include <cmath>
-#include <fstream>
+#include <cstdlib>
 #include <iomanip>
 #include <iostream>
 #include <limits>
 #include <memory>
 #include <sstream>
-#include <stdexcept>
 #include <string>
-#include <vector>
 
-#include "ControlLoop.h"
+#include "CsvExport.h"
 #include "Metrics.h"
 #include "PidController.h"
 #include "Plant.h"
 
 namespace {
 
-/// Считывает значение типа T из строки или возвращает defaultValue при пустом вводе.
+constexpr double kDt = 0.1;
+constexpr std::size_t kConsoleRows = 40;
+const char* const kCsvName = "results.csv";
+
 template <typename T>
-T promptDefault(const std::string& label, T defaultValue) {
+T promptDefault(const std::string& prompt, T defaultVal) {
     while (true) {
-        std::cout << label << " [" << defaultValue << "]: ";
+        std::cout << prompt << " [по умолчанию " << defaultVal << "]: ";
         std::string line;
         if (!std::getline(std::cin, line)) {
-            return defaultValue;
+            return defaultVal;
         }
         if (line.empty()) {
-            return defaultValue;
+            return defaultVal;
         }
         std::istringstream iss(line);
-        if (T value{}; (iss >> value) && (iss >> std::ws).eof() && std::isfinite(static_cast<double>(value))) {
+                if (T value{}; (iss >> value) && (iss >> std::ws).eof() && std::isfinite(static_cast<double>(value))) {
             return value;
         }
-        std::cout << "  Некорректный ввод, повторите.\n";
+        std::cout << "Некорректное значение. Повторите ввод или нажмите Enter.\n";
     }
 }
 
-/// Сохраняет траекторию замкнутой системы в CSV (step, time, setpoint, output, error, control).
-bool saveCsv(const std::string& filename, const LoopResult& result) {
-    std::ofstream file(filename);
-    if (!file.is_open()) {
-        return false;
+int promptChoiceDefault(const std::string& prompt, int lo, int hi, int defaultVal) {
+    int value = promptDefault<int>(prompt, defaultVal);
+    while (value < lo || value > hi) {
+        std::cout << "Введите число от " << lo << " до " << hi << ".\n";
+        value = promptDefault<int>(prompt, defaultVal);
     }
-
-    file << "step,time,setpoint,output,error,control\n";
-    file << std::fixed << std::setprecision(6);
-    for (std::size_t k = 0; k < result.size(); ++k) {
-        file << k << ','
-             << result.time[k] << ','
-             << result.setpoint[k] << ','
-             << result.output[k] << ','
-             << result.error[k] << ','
-             << result.control[k] << '\n';
-    }
-    return file.good();
+    return value;
 }
 
-/// Печатает таблицу шагов моделирования в стандартный вывод.
-void printTrajectory(const LoopResult& result, std::size_t maxRows = 30) {
-    std::cout << "\n--- Траектория системы (показано до " << maxRows << " точек из "
-              << result.size() << ") ---\n";
-    std::cout << std::right
-              << std::setw(6) << "k"
-              << std::setw(10) << "t, с"
-              << std::setw(12) << "w(k)"
-              << std::setw(12) << "y(k)"
-              << std::setw(12) << "e(k)"
-              << std::setw(12) << "u(k)" << '\n';
+std::unique_ptr<IPlant> buildPlant(double initialOutput) {
+    std::cout << "\n1. Выбор объекта управления (модели ЛР №1):\n"
+              << "  1) Model 1.10 (линейная с запаздыванием): y(k+1) = a1*y(k) + b1*u(k) + b2*u(k-2)\n"
+              << "  2) Model 2.2  (насыщение): y(k+1) = a*y(k) + b*sat(u(k))\n"
+              << "  3) Model 3.4  (дифференциальная): dy/dt = -a*y^2 + u\n";
 
-    const std::size_t stride = result.size() > maxRows ? (result.size() / maxRows) : 1;
-    std::cout << std::fixed << std::setprecision(4);
-    for (std::size_t k = 0; k < result.size(); k += stride) {
-        std::cout << std::setw(6) << k
-                  << std::setw(10) << result.time[k]
-                  << std::setw(12) << result.setpoint[k]
-                  << std::setw(12) << result.output[k]
-                  << std::setw(12) << result.error[k]
-                  << std::setw(12) << result.control[k] << '\n';
+    const int choice = promptChoiceDefault("Выберите модель (1-3)", 1, 3, 1);
+
+    std::cout << "\n2. Параметры выбранной модели:\n";
+    if (choice == 1) {
+        const double a1 = promptDefault<double>("  Коэффициент a1", 0.9);
+        const double b1 = promptDefault<double>("  Коэффициент b1", 0.02);
+        const double b2 = promptDefault<double>("  Коэффициент b2", 0.08);
+        return makeLinearPlant(a1, b1, b2, kDt, initialOutput);
     }
-    if ((result.size() - 1) % stride != 0) {
-        const std::size_t last = result.size() - 1;
-        std::cout << std::setw(6) << last
-                  << std::setw(10) << result.time[last]
-                  << std::setw(12) << result.setpoint[last]
-                  << std::setw(12) << result.output[last]
-                  << std::setw(12) << result.error[last]
-                  << std::setw(12) << result.control[last] << '\n';
-    }
-}
-
-/// Печатает показатели качества переходного процесса.
-void printMetrics(const LoopResult& result, const StepMetrics& m) {
-    std::cout << "\n--- Показатели качества ---\n"
-              << std::fixed << std::setprecision(4)
-              << "  Установившееся значение: " << m.finalValue << '\n'
-              << "  Статическая ошибка:      " << m.steadyStateError << '\n'
-              << "  Максимум выхода:         " << m.peakValue << '\n'
-              << "  Перерегулирование:       " << m.overshootPercent << " %\n"
-              << "  Время нарастания (10-90%): "
-              << (std::isnan(m.riseTime) ? std::string("не достигнуто") : std::to_string(m.riseTime) + " с") << '\n'
-              << "  Время регулирования (2%):  "
-              << (std::isnan(m.settlingTime) ? std::string("не достигнуто") : std::to_string(m.settlingTime) + " с") << '\n'
-              << "  Статус сходимости:       " << (result.settled ? "вышел на режим" : "лимит шагов") << '\n';
-}
-
-/// Создаёт объект управления по выбору пользователя (модели 1.10, 2.2, 3.4 из ЛР №1).
-std::unique_ptr<IPlant> createPlantInteractive(double dt) {
-    std::cout << "\nВыберите объект управления (из ЛР №1):\n"
-              << "  1 - Модель 1.10: линейная с запаздыванием y(k+1) = a1*y(k) + b1*u(k) + b2*u(k-1)\n"
-              << "  2 - Модель 2.2:  нелинейная с насыщением y(k+1) = a*y(k) + b*sat(u(k))\n"
-              << "  3 - Модель 3.4:  дифференциальная dy/dt = -a*y + b*u^2 (метод Эйлера)\n";
-    const int choice = promptDefault("Номер модели (1-3)", 1);
 
     if (choice == 2) {
-        const double a = promptDefault("  a (коэффициент инерции, |a|<1)", 0.9);
-        const double b = promptDefault("  b (усиление по входу)", 0.1);
-        const double uMin = promptDefault("  uMin (нижняя граница насыщения)", 0.0);
-        const double uMax = promptDefault("  uMax (верхняя граница насыщения)", 100.0);
-        return makeSaturationPlant(a, b, uMin, uMax, dt);
+        const double a = promptDefault<double>("  Коэффициент a", 0.9);
+        const double b = promptDefault<double>("  Коэффициент b", 0.1);
+        double uMin = promptDefault<double>("  Нижний предел насыщения объекта", 0.0);
+        double uMax = promptDefault<double>("  Верхний предел насыщения объекта", 100.0);
+        while (uMin > uMax) {
+            std::cout << "Нижний предел не должен превышать верхний.\n";
+            uMin = promptDefault<double>("  Нижний предел насыщения объекта", 0.0);
+            uMax = promptDefault<double>("  Верхний предел насыщения объекта", 100.0);
+        }
+        return makeSaturationPlant(a, b, uMin, uMax, kDt, initialOutput);
     }
-    if (choice == 3) {
-        const double a = promptDefault("  a (коэффициент затухания > 0)", 0.5);
-        const double b = promptDefault("  b (коэффициент при u^2)", 0.02);
-        return makeDifferentialPlant(a, b, dt);
-    }
-    const double a1 = promptDefault("  a1 (коэффициент обратной связи)", 0.9);
-    const double b1 = promptDefault("  b1 (прямой коэффициент по u(k))", 0.02);
-    const double b2 = promptDefault("  b2 (коэффициент запаздывания по u(k-1))", 0.08);
-    return makeLinearPlant(a1, b1, b2, dt);
+
+    const double a = promptDefault<double>("  Коэффициент a", 0.02);
+    return makeDifferentialPlant(a, kDt, initialOutput);
 }
 
-int runInteractive() {
-    std::cout << "=== Лабораторная работа №3: Моделирование ПИД-регулятора ===\n"
-              << "(Нажмите Enter, чтобы принять значение по умолчанию в скобках)\n";
+PidParams buildPidParams() {
+    std::cout << "\n3. Настройка ПИД-регулятора и ограничений актуатора:\n";
 
-    const double dt = promptDefault("Шаг дискретизации T0, с", 0.1);
-    auto plant = createPlantInteractive(dt);
+    PidParams params;
+    params.kp = promptDefault<double>("  Пропорциональный коэффициент Kp", 2.5);
+    params.ki = promptDefault<double>("  Интегральный коэффициент Ki", 2.5);
+    params.kd = promptDefault<double>("  Дифференциальный коэффициент Kd", 0.2);
+    params.dt = kDt;
 
-    std::cout << "\nПараметры дискретного ПИД-регулятора:\n";
-    const double kp = promptDefault("  Kp (пропорциональный коэффициент)", 2.5);
-    const double ki = promptDefault("  Ki (интегральный коэффициент)", 2.5);
-    const double kd = promptDefault("  Kd (дифференциальный коэффициент)", 0.2);
-    const double uMin = promptDefault("  uMin (нижнее ограничение управления)", 0.0);
-    const double uMax = promptDefault("  uMax (верхнее ограничение управления)", 100.0);
+    double uMin = promptDefault<double>("  Нижний предел управления uMin", 0.0);
+    double uMax = promptDefault<double>("  Верхний предел управления uMax", 100.0);
+    while (uMin > uMax) {
+        std::cout << "uMin должен быть <= uMax.\n";
+        uMin = promptDefault<double>("  Нижний предел управления uMin", 0.0);
+        uMax = promptDefault<double>("  Верхний предел управления uMax", 100.0);
+    }
+    params.uMin = uMin;
+    params.uMax = uMax;
+    return params;
+}
 
-    PidParams pidParams;
-    pidParams.kp = kp;
-    pidParams.ki = ki;
-    pidParams.kd = kd;
-    pidParams.dt = dt;
-    pidParams.uMin = uMin;
-    pidParams.uMax = uMax;
-    PidController controller(pidParams);
-
-    const double setpoint = promptDefault("\nЗаданное значение (уставка) w", 50.0);
-
-    std::cout << "\nРежим моделирования:\n"
-              << "  1 - Режим А: фиксированное число шагов N\n"
-              << "  2 - Режим Б: до установившегося режима |e(k)| <= epsilon\n";
-    const int modeChoice = promptDefault("Номер режима (1-2)", 1);
+LoopConfig buildLoopConfig() {
+    std::cout << "\n4. Выбор режима симуляции:\n"
+              << "  1) Режим А - фиксированное число шагов n\n"
+              << "  2) Режим Б - до достижения установившегося режима |e| <= epsilon\n";
 
     LoopConfig config;
-    config.dt = dt;
-    if (modeChoice == 2) {
-        config.mode = SimulationMode::UntilSteadyState;
-        config.epsilon = promptDefault("  Точность epsilon", 0.05);
-        config.maxSteps = static_cast<std::size_t>(promptDefault("  Максимум шагов (защита)", 2000));
-    } else {
+    config.dt = kDt;
+
+    if (promptChoiceDefault("Выберите режим (1-2)", 1, 2, 1) == 1) {
         config.mode = SimulationMode::FixedSteps;
-        config.steps = static_cast<std::size_t>(promptDefault("  Число шагов N", 150));
-    }
-
-    const std::string csvPath = promptDefault("\nФайл для сохранения траектории CSV", std::string("pid_result.csv"));
-
-    const LoopResult result = runControlLoop(*plant, controller, setpoint, config);
-    const StepMetrics metrics = computeMetrics(result);
-
-    printTrajectory(result);
-    printMetrics(result, metrics);
-
-    if (saveCsv(csvPath, result)) {
-        std::cout << "\nТраектория сохранена в файл: " << csvPath << '\n';
+        config.steps = static_cast<std::size_t>(
+            promptChoiceDefault("  Количество шагов n (1-100000)", 1, 100000, 100));
     } else {
-        std::cerr << "\nОшибка: не удалось записать файл " << csvPath << '\n';
-        return 1;
+        config.mode = SimulationMode::UntilSteadyState;
+        double epsilon = promptDefault<double>("  Допуск epsilon (>0)", 0.05);
+        while (epsilon <= 0.0) {
+            epsilon = promptDefault<double>("  Допуск epsilon (>0)", 0.05);
+        }
+        config.epsilon = epsilon;
+        config.maxSteps = 100000;
     }
-    return 0;
+    return config;
+}
+
+void printBoxedTable(std::ostream& out, const LoopResult& result, std::size_t maxRows) {
+    const std::size_t total = result.size();
+    const std::size_t rowsToPrint = (maxRows < total) ? maxRows : total;
+
+    const std::string border =
+        "+--------+----------+------------+------------+------------+------------+";
+
+    out << border << '\n';
+    out << "| " << std::left  << std::setw(6)  << "Step"
+        << " | " << std::right << std::setw(8)  << "Time, s"
+        << " | " << std::right << std::setw(10) << "Setpoint"
+        << " | " << std::right << std::setw(10) << "Output"
+        << " | " << std::right << std::setw(10) << "Control"
+        << " | " << std::right << std::setw(10) << "Error"
+        << " |\n";
+    out << border << '\n';
+
+    const auto oldFlags = out.flags();
+    const auto oldPrec = out.precision();
+    out << std::fixed;
+
+    for (std::size_t i = 0; i < rowsToPrint; ++i) {
+        out << "| " << std::left  << std::setw(6)  << i
+            << " | " << std::right << std::setw(8)  << std::setprecision(2) << result.time[i]
+            << " | " << std::right << std::setw(10) << std::setprecision(4) << result.setpoint[i]
+            << " | " << std::right << std::setw(10) << std::setprecision(4) << result.output[i]
+            << " | " << std::right << std::setw(10) << std::setprecision(4) << result.control[i]
+            << " | " << std::right << std::setw(10) << std::setprecision(4) << result.error[i]
+            << " |\n";
+    }
+
+    out.flags(oldFlags);
+    out.precision(oldPrec);
+
+    out << border << '\n';
+    if (rowsToPrint < total) {
+        out << "Показано первых " << rowsToPrint << " из " << total
+            << " шагов (полная таблица сохранена в " << kCsvName << ").\n";
+    }
+}
+
+void printMetrics(const LoopResult& result) {
+    if (result.size() == 0 || result.setpoint.front() == 0.0) {
+        return;
+    }
+
+    const StepMetrics m = computeMetrics(result);
+    const std::string border = "+---------------------------+--------------+";
+
+    std::cout << "\nПоказатели качества переходного процесса:\n"
+              << border << '\n'
+              << "| " << std::left << std::setw(25) << "Метрика"
+              << " | " << std::right << std::setw(12) << "Значение" << " |\n"
+              << border << '\n'
+              << std::fixed << std::setprecision(4)
+              << "| " << std::left << std::setw(25) << "Overshoot (%)"
+              << " | " << std::right << std::setw(12) << m.overshootPercent << " |\n"
+              << "| " << std::left << std::setw(25) << "Rise time 90% (s)"
+              << " | " << std::right << std::setw(12) << m.riseTime << " |\n"
+              << "| " << std::left << std::setw(25) << "Settling time 2% (s)"
+              << " | " << std::right << std::setw(12) << m.settlingTime << " |\n"
+              << "| " << std::left << std::setw(25) << "Steady-state error"
+              << " | " << std::right << std::setw(12) << m.steadyStateError << " |\n"
+              << border << '\n';
+}
+
+void launchPlot(bool showWindow) {
+    const std::string flag = showWindow ? " --show" : "";
+    const char* const commands[] = {
+        "python src/plot.py ",
+        "py src/plot.py ",
+        "python ../src/plot.py ",
+        "py ../src/plot.py "
+    };
+
+    for (const char* prefix : commands) {
+        const std::string cmd = std::string(prefix) + kCsvName + flag;
+        if (std::system(cmd.c_str()) == 0) {
+            return;
+        }
+    }
 }
 
 }  // namespace
 
-int main() {
-    try {
-        return runInteractive();
-    } catch (const std::exception& ex) {
-        std::cerr << "Ошибка выполнения: " << ex.what() << '\n';
+int main(int argc, char* argv[]) {
+#ifdef _WIN32
+    SetConsoleOutputCP(CP_UTF8);
+    SetConsoleCP(CP_UTF8);
+#endif
+
+    bool showPlot = true;
+    for (int i = 1; i < argc; ++i) {
+        if (std::string(argv[i]) == "--no-show") {
+            showPlot = false;
+        }
+    }
+
+    std::cout << "=== ЛР №3 (ОТИС): дискретный ПИД-регулятор температуры ===\n";
+
+    const double initialOutput = promptDefault<double>("Начальная температура y(0)", 0.0);
+    const auto plant = buildPlant(initialOutput);
+    const PidParams pidParams = buildPidParams();
+    const double setpoint = promptDefault<double>("\nЦелевая температура (уставка w)", 50.0);
+    const LoopConfig config = buildLoopConfig();
+
+    PidController controller(pidParams);
+    const LoopResult result = runControlLoop(*plant, controller, setpoint, config);
+
+    std::cout << "\nОбъект: " << plant->name() << "\n\n";
+    printBoxedTable(std::cout, result, kConsoleRows);
+
+    if (result.diverged) {
+        std::cout << "\nWARNING: the output became infinite or NaN - the closed loop is unstable.\n";
+    }
+    if (config.mode == SimulationMode::UntilSteadyState) {
+        std::cout << (result.settled ? "\nSteady state reached after "
+                                     : "\nSteady state NOT reached within ")
+                  << result.size() << " steps.\n";
+    }
+    printMetrics(result);
+
+    if (writeCsv(kCsvName, result)) {
+        std::cout << "\nРезультаты сохранены в файл: " << kCsvName << "\n";
+        std::cout << "Построение графика...\n";
+        launchPlot(showPlot);
+    } else {
+        std::cout << "\nCannot create " << kCsvName << "\n";
         return 1;
     }
+    return 0;
 }
