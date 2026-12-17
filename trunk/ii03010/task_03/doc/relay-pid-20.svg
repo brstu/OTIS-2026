@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="560" viewBox="0 0 920 560" role="img" aria-labelledby="title">
+<title id="title">Model 2.7 / PID / g = 20</title>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Segoe UI, sans-serif" font-size="14" fill="#202932">
+<text x="105" y="35" font-size="22" font-weight="600">Model 2.7 / PID / g = 20</text>
+<path d="M 105 67 h26" stroke="#1769aa" stroke-width="3"/><text x="139" y="72">With feedback y</text>
+<path d="M 279 67 h26" stroke="#218343" stroke-width="3"/><text x="313" y="72">Without feedback y</text>
+<path d="M 487 67 h26" stroke="#c93134" stroke-width="3"/><text x="521" y="72">Control u</text>
+<path d="M 641 67 h26" stroke="#48515b" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="675" y="72">Target g = 20</text>
+<path d="M 105 100 H 865" stroke="#dce4ea"/>
+<text x="95" text-anchor="end" y="104">23.2</text>
+<path d="M 105 178 H 865" stroke="#dce4ea"/>
+<text x="95" text-anchor="end" y="182">13.92</text>
+<path d="M 105 256 H 865" stroke="#dce4ea"/>
+<text x="95" text-anchor="end" y="260">4.64</text>
+<path d="M 105 334 H 865" stroke="#dce4ea"/>
+<text x="95" text-anchor="end" y="338">-4.64</text>
+<path d="M 105 412 H 865" stroke="#dce4ea"/>
+<text x="95" text-anchor="end" y="416">-13.92</text>
+<path d="M 105 490 H 865" stroke="#dce4ea"/>
+<text x="95" text-anchor="end" y="494">-23.2</text>
+<path d="M 105 100 V 490" stroke="#dce4ea"/>
+<text text-anchor="middle" y="514" x="105">0</text>
+<path d="M 257 100 V 490" stroke="#dce4ea"/>
+<text text-anchor="middle" y="514" x="257">8</text>
+<path d="M 409 100 V 490" stroke="#dce4ea"/>
+<text text-anchor="middle" y="514" x="409">16</text>
+<path d="M 561 100 V 490" stroke="#dce4ea"/>
+<text text-anchor="middle" y="514" x="561">24</text>
+<path d="M 713 100 V 490" stroke="#dce4ea"/>
+<text text-anchor="middle" y="514" x="713">32</text>
+<path d="M 865 100 V 490" stroke="#dce4ea"/>
+<text text-anchor="middle" y="514" x="865">40</text>
+<path d="M 105 100 V 490 H 865" fill="none" stroke="#536272"/>
+<text x="485" y="545" text-anchor="middle">Time t</text>
+<text x="22" y="295" text-anchor="middle" transform="rotate(-90 22 295)">Output y and control u</text>
+<path d="M 105 126.8966 H 865" stroke="#48515b" stroke-width="2" stroke-dasharray="7 5"/>
+<polyline fill="none" stroke="#218343" stroke-width="2.5" stroke-linejoin="round" points="105,295 124,362.2414 143,402.5862 162,426.7931 181,441.3172 200,450.0317 219,455.2604 238,458.3976 257,460.28 276,461.4094 295,462.087 314,462.4936 333,462.7375 352,462.8839 371,462.9717 390,463.0244 409,463.056 428,463.075 447,463.0864 466,463.0932 485,463.0973 504,463.0998 523,463.1012 542,463.1021 561,463.1027 580,463.103 599,463.1032 618,463.1033 637,463.1033 656,463.1034 675,463.1034 694,463.1034 713,463.1034 732,463.1034 751,463.1034 770,463.1034 789,463.1034 808,463.1034 827,463.1034 846,463.1034 865,463.1034 "/>
+<path fill="none" stroke="#c93134" stroke-width="2" d="M 105 252.9741 V 252.9741 H 124 V 271.4655 H 143 V 277.5172 H 162 V 281.1483 H 181 V 283.3269 H 200 V 284.6341 H 219 V 285.4184 H 238 V 285.889 H 257 V 286.1713 H 276 V 286.3407 H 295 V 286.4424 H 314 V 286.5033 H 333 V 286.5399 H 352 V 286.5619 H 371 V 286.5751 H 390 V 286.583 H 409 V 286.5877 H 428 V 286.5906 H 447 V 286.5923 H 466 V 286.5933 H 485 V 286.5939 H 504 V 286.5943 H 523 V 286.5945 H 542 V 286.5946 H 561 V 286.5947 H 580 V 286.5948 H 599 V 286.5948 H 618 V 286.5948 H 637 V 286.5948 H 656 V 286.5948 H 675 V 286.5948 H 694 V 286.5948 H 713 V 286.5948 H 732 V 286.5948 H 751 V 286.5948 H 770 V 286.5948 H 789 V 286.5948 H 808 V 286.5948 H 827 V 286.5948 H 846 V 286.5948 H 865"/>
+<polyline fill="none" stroke="#1769aa" stroke-width="2.5" stroke-linejoin="round" points="105,295 124,227.7586 143,187.4138 162,163.2069 181,148.6828 200,139.9683 219,134.7396 238,131.6024 257,129.72 276,128.5906 295,127.913 314,127.5064 333,127.2625 352,127.1161 371,127.0283 390,126.9756 409,126.944 428,126.925 447,126.9136 466,126.9068 485,126.9027 504,126.9002 523,126.8988 542,126.8979 561,126.8973 580,126.897 599,126.8968 618,126.8967 637,126.8967 656,126.8966 675,126.8966 694,126.8966 713,126.8966 732,126.8966 751,126.8966 770,126.8966 789,126.8966 808,126.8966 827,126.8966 846,126.8966 865,126.8966 "/>
+</g>
+</svg>

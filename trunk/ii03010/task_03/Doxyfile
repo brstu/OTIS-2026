@@ -1,0 +1,13 @@
+PROJECT_NAME           = "OTIS Laboratory 3 - PID control"
+PROJECT_NUMBER         = "Variant 21"
+OUTPUT_DIRECTORY       = doc
+INPUT                  = src
+FILE_PATTERNS          = *.hpp *.cpp
+GENERATE_HTML          = YES
+HTML_OUTPUT            = html
+GENERATE_LATEX         = NO
+HAVE_DOT               = NO
+FULL_PATH_NAMES        = NO
+TIMESTAMP              = NO
+QUIET                  = YES
+WARN_IF_UNDOCUMENTED   = YES
