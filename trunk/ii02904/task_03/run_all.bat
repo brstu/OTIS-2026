@@ -35,11 +35,48 @@ if errorlevel 1 goto :error
 echo ======================================
 echo [5/5] Generate plot
 echo ======================================
-python plot.py
+set "PLOT_EXIT="
+set "PLOT_PYTHON=python"
+python --version >nul 2>&1
+if errorlevel 1 (
+    py -3 --version >nul 2>&1
+    if errorlevel 1 (
+        echo Python 3 was not found. Install Python 3 and add it to PATH.
+        set "PLOT_EXIT=4"
+        goto :plot_finished
+    )
+    set "PLOT_PYTHON=py -3"
+)
+
+if not exist ".venv\Scripts\python.exe" (
+    %PLOT_PYTHON% -m venv .venv
+    if errorlevel 1 (
+        echo Could not create the local Python environment.
+        set "PLOT_EXIT=4"
+        goto :plot_finished
+    )
+)
+
+".venv\Scripts\python.exe" -c "import matplotlib" >nul 2>&1
+if errorlevel 1 (
+    echo Installing plotting dependencies from requirements.txt...
+    ".venv\Scripts\python.exe" -m pip install -r requirements.txt
+    if errorlevel 1 (
+        echo Could not install matplotlib. Check your internet connection and try:
+        echo   .venv\Scripts\python.exe -m pip install -r requirements.txt
+        set "PLOT_EXIT=2"
+        goto :plot_finished
+    )
+)
+
+".venv\Scripts\python.exe" plot.py
 set "PLOT_EXIT=%ERRORLEVEL%"
-if "%PLOT_EXIT%"=="2" echo Graph generation skipped because matplotlib is not installed.
-if "%PLOT_EXIT%"=="3" echo Graph generation skipped because simulation data is unavailable.
-if not "%PLOT_EXIT%"=="0" if not "%PLOT_EXIT%"=="2" if not "%PLOT_EXIT%"=="3" goto :error
+
+:plot_finished
+if "%PLOT_EXIT%"=="2" echo PNG generation skipped because matplotlib could not be installed.
+if "%PLOT_EXIT%"=="3" echo PNG generation skipped because simulation data is unavailable.
+if "%PLOT_EXIT%"=="4" echo PNG generation skipped. See the Python setup message above.
+if not "%PLOT_EXIT%"=="0" if not "%PLOT_EXIT%"=="2" if not "%PLOT_EXIT%"=="3" if not "%PLOT_EXIT%"=="4" goto :error
 
 echo ======================================
 echo Completed successfully

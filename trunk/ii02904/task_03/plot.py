@@ -10,13 +10,17 @@ output_file = doc_dir / "transition.png"
 
 if importlib.util.find_spec("matplotlib") is None:
     print("Для построения графика установите matplotlib командой:")
-    print("  python -m pip install matplotlib")
+    print("  python -m pip install -r requirements.txt")
     sys.exit(2)
 
 if not input_file.is_file():
     print(f"Файл с результатами не найден: {input_file}")
     print("Сначала запустите программу и выполните симуляцию, затем повторите запуск батника.")
     sys.exit(3)
+
+import matplotlib
+
+matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
 
@@ -50,5 +54,14 @@ axes[1].grid(True)
 axes[1].legend()
 
 figure.tight_layout()
-figure.savefig(output_file, dpi=180)
+try:
+    figure.savefig(output_file, dpi=180)
+except OSError as error:
+    print(f"Не удалось сохранить PNG в {output_file}: {error}")
+    sys.exit(4)
+
+if not output_file.is_file() or output_file.stat().st_size == 0:
+    print(f"PNG не создан или пуст: {output_file}")
+    sys.exit(4)
+
 print(output_file)
