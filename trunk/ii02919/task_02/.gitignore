@@ -1,0 +1,8 @@
+.DS_Store
+build/
+cmake-build-*/
+*.csv
+*.png
+coverage.html
+coverage.*.html
+test_report.txt
