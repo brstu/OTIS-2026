@@ -1,0 +1,61 @@
+{
+  "teachers" : [ {
+    "id" : "t1",
+    "fullName" : "Иванов И.И.",
+    "allowWindows" : false,
+    "availableSlots" : {
+      "1" : [ 1, 2, 3, 4 ],
+      "2" : [ 1, 2 ]
+    }
+  }, {
+    "id" : "t2",
+    "fullName" : "Петрова А.С.",
+    "allowWindows" : true,
+    "availableSlots" : { }
+  }, {
+    "id" : "t3",
+    "fullName" : "Сидоров В.В.",
+    "allowWindows" : true,
+    "availableSlots" : { }
+  } ],
+  "groups" : [ {
+    "id" : "g1",
+    "name" : "ИТ-21",
+    "totalStudents" : 25,
+    "allowWindows" : false,
+    "subgroups" : [ {
+      "id" : "sg1",
+      "name" : "Подгруппа А",
+      "studentCount" : 12
+    }, {
+      "id" : "sg2",
+      "name" : "Подгруппа Б",
+      "studentCount" : 13
+    } ]
+  }, {
+    "id" : "g2",
+    "name" : "ИТ-22",
+    "totalStudents" : 20,
+    "allowWindows" : false,
+    "subgroups" : [ ]
+  } ],
+  "subjects" : [ {
+    "id" : "s1",
+    "name" : "Математика",
+    "type" : "LECTURE",
+    "totalLessons" : 16,
+    "startWeek" : 1,
+    "endWeek" : 16,
+    "teacherId" : "t1",
+    "groupId" : "g1",
+    "subgroupId" : null
+  } ],
+  "lessons" : [ {
+    "id" : "7d90cba8-7ac3-4e59-80ca-fba1ff956a80",
+    "subjectId" : "s1",
+    "roomId" : "r1",
+    "dayOfWeek" : 1,
+    "lessonNumber" : 1,
+    "weekType" : "BOTH"
+  } ]
+}
