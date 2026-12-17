@@ -61,7 +61,7 @@ IniValues readIni(const std::string& filename)
             continue;
         }
         if (line.front() == '[' && line.back() == ']') {
-            section = trim(line.substr(1, line.size() - 2));
+            section = trim(std::string_view(line).substr(1, line.size() - 2));
             if (section.empty()) {
                 throw Task3Error("Пустая секция в конфигурации, строка "
                                  + std::to_string(lineNumber));
@@ -75,8 +75,8 @@ IniValues readIni(const std::string& filename)
                              + std::to_string(lineNumber));
         }
 
-        const std::string key = trim(line.substr(0, separator));
-        const std::string value = trim(line.substr(separator + 1));
+        const std::string key = trim(std::string_view(line).substr(0, separator));
+        const std::string value = trim(std::string_view(line).substr(separator + 1));
         if (key.empty() || value.empty()) {
             throw Task3Error("Пустой ключ или значение в конфигурации, строка "
                              + std::to_string(lineNumber));

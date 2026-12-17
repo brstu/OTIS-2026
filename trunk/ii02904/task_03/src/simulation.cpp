@@ -15,7 +15,7 @@ std::size_t visibleLength(const std::string& value)
     for (const char character : value) {
         const auto byte = static_cast<std::byte>(
             static_cast<unsigned char>(character));
-        if ((std::to_integer<unsigned char>(byte) & 0xC0) != 0x80) {
+        if ((byte & std::byte{0xC0}) != std::byte{0x80}) {
             ++length;
         }
     }
