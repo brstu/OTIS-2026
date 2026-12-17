@@ -1,0 +1,33 @@
+# Doxyfile для лабораторной работы №3 (запуск из каталога task_03: doxygen Doxyfile)
+PROJECT_NAME           = "OTIS Lab 3: PID control"
+PROJECT_BRIEF          = "Дискретный ПИД-регулятор и объекты управления из ЛР №1"
+OUTPUT_DIRECTORY       = doc
+CREATE_SUBDIRS         = NO
+OUTPUT_LANGUAGE        = Russian
+INPUT_ENCODING         = UTF-8
+
+# Что документировать
+INPUT                  = src
+FILE_PATTERNS          = *.h *.cpp *.dox
+RECURSIVE              = NO
+EXTRACT_ALL            = YES
+EXTRACT_PRIVATE        = YES
+EXTRACT_STATIC         = YES
+JAVADOC_AUTOBRIEF      = YES
+QT_AUTOBRIEF           = YES
+SOURCE_BROWSER         = YES
+INLINE_SOURCES         = NO
+
+# Предупреждения
+QUIET                  = NO
+WARNINGS               = YES
+WARN_IF_UNDOCUMENTED   = YES
+WARN_IF_DOC_ERROR      = YES
+
+# Результат: doc/html (каталог публикации через GitHub Pages)
+GENERATE_HTML          = YES
+HTML_OUTPUT            = html
+GENERATE_TREEVIEW      = YES
+GENERATE_LATEX         = NO
+GENERATE_XML           = NO
+HAVE_DOT               = NO
