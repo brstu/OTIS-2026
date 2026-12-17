@@ -1,0 +1,17 @@
+# Сборка и артефакты тестирования
+build/
+build_tests/
+coverage.txt
+coverage.html
+coverage.*.html
+coverage_report/
+
+# gcov
+*.gcda
+*.gcno
+*.gcov
+
+# Отчёты IDE
+.vs/
+.vscode/
+*.user
