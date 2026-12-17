@@ -4,7 +4,14 @@
 #include "pid_controller.h"
 
 #include <string>
+#include <stdexcept>
 #include <vector>
+
+/** @brief Ошибка вычисления или параметров симуляции. */
+class SimulationError final : public std::runtime_error {
+public:
+    using std::runtime_error::runtime_error;
+};
 
 /** @brief Режим работы замкнутой системы. */
 enum class SimulationMode {

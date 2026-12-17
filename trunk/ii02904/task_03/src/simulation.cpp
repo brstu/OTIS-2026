@@ -1,5 +1,6 @@
 #include "simulation.h"
 
+#include <cstddef>
 #include <cmath>
 #include <fstream>
 #include <iomanip>
@@ -11,8 +12,10 @@ namespace {
 std::size_t visibleLength(const std::string& value)
 {
     std::size_t length = 0;
-    for (const unsigned char character : value) {
-        if ((character & 0xC0) != 0x80) {
+    for (const char character : value) {
+        const auto byte = static_cast<std::byte>(
+            static_cast<unsigned char>(character));
+        if ((std::to_integer<unsigned char>(byte) & 0xC0) != 0x80) {
             ++length;
         }
     }
@@ -93,7 +96,7 @@ SimulationResult runSimulation(Model& model, PIDController& controller,
         const double control = controller.calculate(error, config.dt);
         output = model.nextStep(control);
         if (!std::isfinite(output)) {
-            throw std::runtime_error("Модель вернула нечисловое состояние.");
+            throw SimulationError("Модель вернула нечисловое состояние.");
         }
 
         error = config.setpoint - output;

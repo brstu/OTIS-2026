@@ -6,14 +6,21 @@
 #include <cmath>
 #include <cstdlib>
 #include <fstream>
+#include <functional>
 #include <iostream>
 #include <map>
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 
 namespace {
-using IniValues = std::map<std::string, std::string>;
+class Task3Error final : public std::runtime_error {
+public:
+    using std::runtime_error::runtime_error;
+};
+
+using IniValues = std::map<std::string, std::string, std::less<>>;
 
 struct AppSettings {
     std::unique_ptr<Model> model;
@@ -25,22 +32,22 @@ struct AppSettings {
     double maximumOutput;
 };
 
-std::string trim(const std::string& value)
+std::string trim(std::string_view value)
 {
-    const std::string whitespace = " \t\r\n";
+    constexpr std::string_view whitespace = " \t\r\n";
     const auto first = value.find_first_not_of(whitespace);
     if (first == std::string::npos) {
         return {};
     }
     const auto last = value.find_last_not_of(whitespace);
-    return value.substr(first, last - first + 1);
+    return std::string(value.substr(first, last - first + 1));
 }
 
 IniValues readIni(const std::string& filename)
 {
     std::ifstream file(filename);
     if (!file) {
-        throw std::runtime_error("Не удалось открыть файл конфигурации: " + filename);
+        throw Task3Error("Не удалось открыть файл конфигурации: " + filename);
     }
 
     IniValues values;
@@ -56,27 +63,27 @@ IniValues readIni(const std::string& filename)
         if (line.front() == '[' && line.back() == ']') {
             section = trim(line.substr(1, line.size() - 2));
             if (section.empty()) {
-                throw std::runtime_error("Пустая секция в конфигурации, строка "
-                                         + std::to_string(lineNumber));
+                throw Task3Error("Пустая секция в конфигурации, строка "
+                                 + std::to_string(lineNumber));
             }
             continue;
         }
 
         const auto separator = line.find('=');
         if (section.empty() || separator == std::string::npos) {
-            throw std::runtime_error("Некорректная запись в конфигурации, строка "
-                                     + std::to_string(lineNumber));
+            throw Task3Error("Некорректная запись в конфигурации, строка "
+                             + std::to_string(lineNumber));
         }
 
         const std::string key = trim(line.substr(0, separator));
         const std::string value = trim(line.substr(separator + 1));
         if (key.empty() || value.empty()) {
-            throw std::runtime_error("Пустой ключ или значение в конфигурации, строка "
-                                     + std::to_string(lineNumber));
+            throw Task3Error("Пустой ключ или значение в конфигурации, строка "
+                             + std::to_string(lineNumber));
         }
         const std::string fullKey = section + "." + key;
-        if (!values.emplace(fullKey, value).second) {
-            throw std::runtime_error("Повторный параметр в конфигурации: " + fullKey);
+        if (!values.try_emplace(fullKey, value).second) {
+            throw Task3Error("Повторный параметр в конфигурации: " + fullKey);
         }
     }
     return values;
@@ -86,7 +93,7 @@ double iniNumber(const IniValues& values, const std::string& key)
 {
     const auto found = values.find(key);
     if (found == values.end()) {
-        throw std::runtime_error("В конфигурации отсутствует параметр: " + key);
+        throw Task3Error("В конфигурации отсутствует параметр: " + key);
     }
 
     std::size_t parsedLength = 0;
@@ -94,12 +101,12 @@ double iniNumber(const IniValues& values, const std::string& key)
     try {
         value = std::stod(found->second, &parsedLength);
     } catch (const std::invalid_argument&) {
-        throw std::runtime_error("Некорректное числовое значение параметра: " + key);
+        throw Task3Error("Некорректное числовое значение параметра: " + key);
     } catch (const std::out_of_range&) {
-        throw std::runtime_error("Некорректное числовое значение параметра: " + key);
+        throw Task3Error("Некорректное числовое значение параметра: " + key);
     }
     if (parsedLength != found->second.size() || !std::isfinite(value)) {
-        throw std::runtime_error("Некорректное числовое значение параметра: " + key);
+        throw Task3Error("Некорректное числовое значение параметра: " + key);
     }
     return value;
 }
@@ -108,7 +115,7 @@ int iniInteger(const IniValues& values, const std::string& key)
 {
     const double value = iniNumber(values, key);
     if (value < 1.0 || value > 100000.0 || std::floor(value) != value) {
-        throw std::runtime_error("Параметр должен быть целым числом от 1 до 100000: " + key);
+        throw Task3Error("Параметр должен быть целым числом от 1 до 100000: " + key);
     }
     return static_cast<int>(value);
 }
@@ -139,7 +146,7 @@ AppSettings readSettings(const std::string& filename)
             iniNumber(values, "model38.dt"),
             initialOutput);
     } else {
-        throw std::runtime_error("Параметр simulation.model должен быть от 1 до 3.");
+        throw Task3Error("Параметр simulation.model должен быть от 1 до 3.");
     }
 
     settings.simulation.setpoint = iniNumber(values, "simulation.setpoint");
@@ -154,7 +161,7 @@ AppSettings readSettings(const std::string& filename)
 
     const auto mode = values.find("mode.type");
     if (mode == values.end()) {
-        throw std::runtime_error("В конфигурации отсутствует параметр: mode.type");
+        throw Task3Error("В конфигурации отсутствует параметр: mode.type");
     }
     if (mode->second == "fixed_steps") {
         settings.simulation.mode = SimulationMode::FixedSteps;
@@ -164,7 +171,7 @@ AppSettings readSettings(const std::string& filename)
         settings.simulation.epsilon = iniNumber(values, "mode.epsilon");
         settings.simulation.maximumSteps = iniInteger(values, "mode.maximum_steps");
     } else {
-        throw std::runtime_error(
+        throw Task3Error(
             "mode.type должен быть fixed_steps или until_settled.");
     }
     return settings;
@@ -176,7 +183,7 @@ double readNumber(const std::string& prompt)
     while (true) {
         std::cout << prompt;
         if (!std::getline(std::cin, value)) {
-            throw std::runtime_error("Ввод завершён.");
+            throw Task3Error("Ввод завершён.");
         }
         std::replace(value.begin(), value.end(), ',', '.');
         try {
@@ -186,7 +193,11 @@ double readNumber(const std::string& prompt)
                 return number;
             }
         } catch (const std::invalid_argument&) {
+            std::cout << "Введите корректное конечное число.\n";
+            continue;
         } catch (const std::out_of_range&) {
+            std::cout << "Число вне допустимого диапазона.\n";
+            continue;
         }
         std::cout << "Введите корректное конечное число.\n";
     }
@@ -195,8 +206,8 @@ double readNumber(const std::string& prompt)
 int readInt(const std::string& prompt, int minimum, int maximum)
 {
     while (true) {
-        const double number = readNumber(prompt);
-        if (std::floor(number) == number && number >= minimum && number <= maximum) {
+        if (const double number = readNumber(prompt);
+            std::floor(number) == number && number >= minimum && number <= maximum) {
             return static_cast<int>(number);
         }
         std::cout << "Допустимый диапазон: " << minimum << ".." << maximum << ".\n";
@@ -259,7 +270,7 @@ int execute(AppSettings& settings)
         runSimulation(*settings.model, controller, settings.simulation);
     printSimulation(result);
     if (!exportCsv(result, "doc/results.csv")) {
-        throw std::runtime_error("Не удалось записать doc/results.csv.");
+        throw Task3Error("Не удалось записать doc/results.csv.");
     }
     std::cout << "Результаты сохранены в doc/results.csv\n";
     return 0;
