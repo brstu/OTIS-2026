@@ -1,6 +1,3 @@
-/// @file main.cpp
-/// @brief Замкнутая система управления с ПИД-регулятором для объектов варианта 8:
-
 #include <cmath>
 #include <cstdio>
 #include <fstream>
@@ -61,7 +58,7 @@ double inputPositiveDouble(const std::string& label) {
     return val;
 }
 
-std::unique_ptr<Model> createSelectedPlant(int plantType) {
+std::unique_ptr<PlantModel> createSelectedPlant(int plantType) {
     if (plantType == 1) {
         std::cout << "\nПараметры линейной модели 1.8:\n";
         const double a1 = inputDouble("  a1 = ");
@@ -114,7 +111,7 @@ PidRegulator configurePid() {
     return PidRegulator(kp, ki, kd, dt, uMin, uMax);
 }
 
-void executeSimulation(Model& plant, PidRegulator& pid, double setpoint,
+void executeSimulation(PlantModel& plant, PidRegulator& pid, double setpoint,
                        bool stopByAccuracy, int maxTicks, double tolerance,
                        std::ofstream& csvOut) {
     double y = 0.0;
@@ -128,7 +125,7 @@ void executeSimulation(Model& plant, PidRegulator& pid, double setpoint,
     for (int tick = 0; tick < maxTicks; ++tick) {
         const double error = setpoint - y;
         const double control = pid.compute(setpoint, y);
-        y = plant.calculateStep(control, uPrev1, uPrev2);
+        y = plant.advance(control, uPrev1, uPrev2);
 
         uPrev2 = uPrev1;
         uPrev1 = control;
@@ -155,7 +152,7 @@ void executeSimulation(Model& plant, PidRegulator& pid, double setpoint,
     }
 }
 
-} // namespace
+}
 
 int main() {
 #ifdef _WIN32
@@ -171,7 +168,7 @@ int main() {
               << " 3 - модель 3.2 (интегрирующая): y(t+1) = y(t) + b*u(t)\n";
     const int choice = inputIntInRange("Ваш выбор: ", 1, 3);
 
-    std::unique_ptr<Model> plant = createSelectedPlant(choice);
+    std::unique_ptr<PlantModel> plant = createSelectedPlant(choice);
     if (!plant) {
         std::cout << "Симуляция отменена пользователем.\n";
         return 0;

@@ -1,6 +1,3 @@
-/// @file test_regulator.cpp
-/// @brief Шесть модульных тестов ПИД-регулятора и замкнутого контура для варианта 8.
-
 #include <gtest/gtest.h>
 #include <array>
 #include <cmath>
@@ -49,7 +46,7 @@ TEST(ClosedLoop, FollowsReferenceTrajectory) {
     for (std::size_t t = 0; t < expectedU.size(); ++t) {
         const double u = pid.compute(10.0, y);
         EXPECT_NEAR(u, expectedU[t], 1e-9) << "такт " << t;
-        y = plant.calculateStep(u, uPrev1, uPrev2);
+        y = plant.advance(u, uPrev1, uPrev2);
         uPrev2 = uPrev1;
         uPrev1 = u;
         EXPECT_NEAR(y, expectedY[t], 1e-9) << "такт " << t;
@@ -69,7 +66,7 @@ TEST(ClosedLoop, ReachesSetpointWithinEps) {
 
     for (int t = 0; t < 100; ++t) {
         const double u = pid.compute(w, y);
-        y = plant.calculateStep(u, uPrev1, uPrev2);
+        y = plant.advance(u, uPrev1, uPrev2);
         uPrev2 = uPrev1;
         uPrev1 = u;
         ++steps;
