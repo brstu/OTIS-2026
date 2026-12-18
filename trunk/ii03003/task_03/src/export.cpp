@@ -22,8 +22,8 @@ struct PlotStyle {
 template <typename Value>
 void writePlot(const std::filesystem::path& stem, const Model& model, const Config& c,
                const Run& run, PlotAxes axes, PlotStyle style, const Value& valueAt) {
-    const auto [minimum, maximum, lastStep] = axes;
-    const auto [suffix, label, color] = style;
+    const auto& [minimum, maximum, lastStep] = axes;
+    const auto& [suffix, label, color] = style;
     const auto x = [lastStep](double step) { return 84 + 720 * step / lastStep; };
     auto path = stem;
     path += suffix;
