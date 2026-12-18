@@ -15,7 +15,7 @@ private:
     double dt_;
     double minimumOutput_;
     double maximumOutput_;
-    double integral_;
-    double previousError_;
-    bool hasPreviousError_;
+    double integral_{0.0};
+    double previousError_{0.0};
+    bool hasPreviousError_{false};
 };

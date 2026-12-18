@@ -7,8 +7,7 @@
 PidController::PidController(double kp, double ki, double kd, double dt,
                              double minimumOutput, double maximumOutput)
     : kp_(kp), ki_(ki), kd_(kd), dt_(dt),
-      minimumOutput_(minimumOutput), maximumOutput_(maximumOutput),
-      integral_(0.0), previousError_(0.0), hasPreviousError_(false) {
+      minimumOutput_(minimumOutput), maximumOutput_(maximumOutput) {
     if (!std::isfinite(kp_) || !std::isfinite(ki_) || !std::isfinite(kd_)
         || !std::isfinite(dt_) || dt_ <= 0.0
         || !std::isfinite(minimumOutput_) || !std::isfinite(maximumOutput_)
@@ -30,8 +29,8 @@ double PidController::compute(double setpoint, double currentOutput) {
     const double candidate = kp_ * error + candidateIntegral + kd_ * derivative;
 
     const bool saturatedHigh = candidate > maximumOutput_ && error > 0.0;
-    const bool saturatedLow = candidate < minimumOutput_ && error < 0.0;
-    if (!saturatedHigh && !saturatedLow) {
+    if (const bool saturatedLow = candidate < minimumOutput_ && error < 0.0;
+        !saturatedHigh && !saturatedLow) {
         integral_ = candidateIntegral;
     }
 

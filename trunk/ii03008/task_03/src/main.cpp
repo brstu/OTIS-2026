@@ -16,15 +16,20 @@
 #include "simulation.hpp"
 
 namespace {
+class InputEndedError final : public std::runtime_error {
+public:
+    InputEndedError()
+        : std::runtime_error("Ввод завершен до получения всех параметров") {}
+};
+
 double readDouble(const std::string& prompt) {
     for (;;) {
         std::cout << prompt;
-        double value = 0.0;
-        if (std::cin >> value && std::isfinite(value)) {
+        if (double value = 0.0; std::cin >> value && std::isfinite(value)) {
             return value;
         }
         if (std::cin.eof()) {
-            throw std::runtime_error("Ввод завершен до получения всех параметров");
+            throw InputEndedError();
         }
         std::cin.clear();
         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
@@ -35,12 +40,12 @@ double readDouble(const std::string& prompt) {
 int readInt(const std::string& prompt, int minimum, int maximum) {
     for (;;) {
         std::cout << prompt;
-        int value = 0;
-        if (std::cin >> value && value >= minimum && value <= maximum) {
+        if (int value = 0;
+            std::cin >> value && value >= minimum && value <= maximum) {
             return value;
         }
         if (std::cin.eof()) {
-            throw std::runtime_error("Ввод завершен до получения всех параметров");
+            throw InputEndedError();
         }
         std::cin.clear();
         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');

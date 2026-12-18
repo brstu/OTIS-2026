@@ -3,6 +3,14 @@
 #include <cmath>
 #include <stdexcept>
 
+namespace {
+class NonFiniteSimulationResult final : public std::runtime_error {
+public:
+    NonFiniteSimulationResult()
+        : std::runtime_error("Расчет привел к не конечному значению") {}
+};
+}
+
 Simulation::Simulation(Model& model, PidController& controller)
     : model_(model), controller_(controller) {}
 
@@ -38,7 +46,7 @@ SimulationResult Simulation::run(double setpoint, int maximumSteps,
         const double output = model_.step(control);
         const double error = setpoint - output;
         if (!std::isfinite(output) || !std::isfinite(control)) {
-            throw std::runtime_error("Расчет привел к не конечному значению");
+            throw NonFiniteSimulationResult();
         }
 
         result.rows.push_back({step, setpoint, error, control, output});
