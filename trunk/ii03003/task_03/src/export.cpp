@@ -7,11 +7,24 @@
 #include <stdexcept>
 
 namespace {
-template <typename Scale, typename Value>
+struct PlotAxes {
+    double minimum;
+    double maximum;
+    double lastStep;
+};
+
+struct PlotStyle {
+    const char* suffix;
+    const char* label;
+    const char* color;
+};
+
+template <typename Value>
 void writePlot(const std::filesystem::path& stem, const Model& model, const Config& c,
-           const Run& run, double lastStep, const Scale& x, const char* suffix,
-           const char* label, const char* color, double minimum, double maximum,
-           const Value& valueAt) {
+               const Run& run, PlotAxes axes, PlotStyle style, const Value& valueAt) {
+    const auto [minimum, maximum, lastStep] = axes;
+    const auto [suffix, label, color] = style;
+    const auto x = [lastStep](double step) { return 84 + 720 * step / lastStep; };
     auto path = stem;
     path += suffix;
     std::ofstream plot(path);
@@ -138,13 +151,13 @@ void exportRun(const std::filesystem::path& stem, const Model& model, const Conf
         throw std::ios_base::failure("Could not finish writing the reports");
     }
 
-    writePlot(stem, model, c, run, lastStep, x, "_pid.svg", "PID output", "#1756ab", low, high,
+    writePlot(stem, model, c, run, {low, high, lastStep}, {"_pid.svg", "PID output", "#1756ab"},
               [](const Sample& sample) { return sample.output; });
-    writePlot(stem, model, c, run, lastStep, x, "_target.svg", "Target", "#526174", low, high,
+    writePlot(stem, model, c, run, {low, high, lastStep}, {"_target.svg", "Target", "#526174"},
               [&c](const Sample&) { return c.reference; });
-    writePlot(stem, model, c, run, lastStep, x, "_open_loop.svg", "Open-loop output (u=1)", "#16815c", low, high,
+    writePlot(stem, model, c, run, {low, high, lastStep}, {"_open_loop.svg", "Open-loop output (u=1)", "#16815c"},
               [](const Sample& sample) { return sample.openLoop; });
-    writePlot(stem, model, c, run, lastStep, x, "_control.svg", "Control input", "#b6382f", 0.0, 3.0,
+    writePlot(stem, model, c, run, {0.0, 3.0, lastStep}, {"_control.svg", "Control input", "#b6382f"},
               [](const Sample& sample) { return sample.control; });
 
 }

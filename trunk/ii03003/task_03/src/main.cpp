@@ -58,13 +58,13 @@ std::map<std::string, std::string, std::less<>> readSettings(const char* path) {
     std::map<std::string, std::string, std::less<>> settings;
     std::string line;
     while (std::getline(input, line)) {
-        const auto row = trim(line.substr(0, line.find_first_of("#;")));
+        const auto row = trim(std::string_view(line).substr(0, line.find_first_of("#;")));
         if (row.empty()) {
             continue;
         }
         const auto equals = row.find('=');
         if (equals == std::string::npos ||
-            !settings.try_emplace(trim(row.substr(0, equals)), trim(row.substr(equals + 1))).second) {
+            !settings.try_emplace(trim(std::string_view(row).substr(0, equals)), trim(std::string_view(row).substr(equals + 1))).second) {
             throw std::invalid_argument("Invalid or duplicate setting: " + row);
         }
     }
@@ -188,6 +188,14 @@ std::optional<Scenario> readScenario(int argc, char* argv[], bool fromBatch, boo
     }
     return Scenario{std::move(plant), gains, config, stem};
 }
+int reportTolerance(const Config& config, const Run& run) {
+    if (!config.epsilon.has_value()) {
+        return 0;
+    }
+    std::cout << (run.reachedTolerance ? "[OK] Tolerance reached.\n"
+                                      : "[ERROR] Step limit reached before tolerance.\n");
+    return run.reachedTolerance ? 0 : 2;
+}
 } // namespace
 
 /// Parse arguments, run one scenario and write CSV/SVG results.
@@ -201,7 +209,7 @@ int main(int argc, char* argv[]) {
         const bool fromBatch = argc == 2 && std::string(argv[1]) == "--batch-settings";
         const bool fromFile = fromBatch || (argc == 3 && std::string(argv[1]) == "--config");
         auto settings = fromFile && !fromBatch ? readSettings(argv[2]) : std::map<std::string, std::string, std::less<>>{};
-        const auto setting = [&](const char* key, const std::string& fallback) {
+        const auto setting = [fromBatch, &settings](const char* key, const std::string& fallback) {
             if (fromBatch) {
                 const auto name = std::string("OTIS_PID_") + key;
                 const char* value = std::getenv(name.c_str());
@@ -216,7 +224,7 @@ int main(int argc, char* argv[]) {
             settings.erase(entry);
             return value;
         };
-        const auto numeric = [&](const char* key, double fallback) {
+        const auto numeric = [&setting](const char* key, double fallback) {
             const double value = number(setting(key, std::to_string(fallback)).c_str());
             if (!std::isfinite(value)) {
                 throw std::invalid_argument(std::string("Non-finite setting: ") + key);
@@ -227,21 +235,16 @@ int main(int argc, char* argv[]) {
         if (!scenario.has_value()) {
             return 3;
         }
-        auto& [plant, gains, config, stem] = *scenario;
+        const auto& [plant, gains, config, stem] = *scenario;
         const auto run = regulate(*plant, gains, config);
         if (stem.has_parent_path()) {
             std::filesystem::create_directories(stem.parent_path());
         }
         exportRun(stem, *plant, config, run);
         const auto& last = run.samples.back();
-        std::cout << plant->title() << " | steps=" << last.step << " | target=" << config.reference
+        std::cout << "Simulation | steps=" << last.step << " | target=" << config.reference
                   << " | output=" << last.output << " | error=" << last.error << '\n';
-        if (config.epsilon.has_value()) {
-            std::cout << (run.reachedTolerance ? "[OK] Tolerance reached.\n"
-                                              : "[ERROR] Step limit reached before tolerance.\n");
-            return run.reachedTolerance ? 0 : 2;
-        }
-        return 0;
+        return reportTolerance(config, run);
     } catch (const std::exception& error) {
         std::cerr << "[ERROR] " << error.what() << '\n';
         usage();
