@@ -175,7 +175,7 @@ TEST(Export, WritesCsvAndSvg) {
 
     EXPECT_THAT(csvText, testing::HasSubstr("0,1,0,0.13"));
     EXPECT_THAT(svgText, testing::HasSubstr("<svg"));
-    EXPECT_THAT(svgText, testing::HasSubstr("Model 3.10 (Euler method)"));
+    EXPECT_THAT(svgText, testing::HasSubstr(model.title()));
 }
 
 } // namespace
