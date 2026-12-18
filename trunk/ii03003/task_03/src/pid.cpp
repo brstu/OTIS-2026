@@ -17,7 +17,7 @@ double Pid::update(double error, double dt) {
         throw std::invalid_argument("PID requires finite error and positive dt");
     }
 
-    const double derivative = previousError_ ? (error - *previousError_) / dt : 0.0;
+    const double derivative = previousError_.has_value() ? (error - *previousError_) / dt : 0.0;
     const double integral = std::clamp(integral_ + error * dt, -10.0, 10.0);
     const double raw = gains_.kp * error + gains_.ki * integral + gains_.kd * derivative;
     if (!std::isfinite(raw)) {
@@ -34,7 +34,7 @@ Run regulate(const Model& plant, Gains gains, const Config& c) {
         !std::isfinite(c.dt) || c.dt <= 0.0 || c.steps == 0 || c.steps > 100000 ||
         !std::isfinite(c.initialOutput) || !std::isfinite(c.previousOutput) ||
         !std::isfinite(c.initialInput) || c.initialInput < 0.0 || c.initialInput > 3.0 || c.inputDelay > 100000 ||
-        (c.epsilon && (!std::isfinite(*c.epsilon) || *c.epsilon <= 0.0))) {
+        (c.epsilon.has_value() && (!std::isfinite(*c.epsilon) || *c.epsilon <= 0.0))) {
         throw std::invalid_argument("Invalid simulation parameters");
     }
 
@@ -43,15 +43,17 @@ Run regulate(const Model& plant, Gains gains, const Config& c) {
     run.samples.reserve(c.steps + 1);
     run.samples.push_back({0, c.initialOutput, c.reference - c.initialOutput,
                            c.initialInput, c.initialOutput});
-    std::vector<double> feedbackInputs(c.inputDelay, c.initialInput);
+    std::vector feedbackInputs(c.inputDelay, c.initialInput);
     auto openInputs = feedbackInputs;
     feedbackInputs.reserve(c.steps + c.inputDelay);
     openInputs.reserve(c.steps + c.inputDelay);
-    double y = c.initialOutput, previousY = c.previousOutput;
-    double baseline = y, previousBaseline = previousY;
+    double y = c.initialOutput;
+    double previousY = c.previousOutput;
+    double baseline = y;
+    double previousBaseline = previousY;
     for (std::size_t step = 0; step < c.steps; ++step) {
         const double error = c.reference - y;
-        if (c.epsilon && std::abs(error) <= *c.epsilon) {
+        if (c.epsilon.has_value() && std::abs(error) <= *c.epsilon) {
             run.reachedTolerance = true;
             return run;
         }
@@ -72,7 +74,6 @@ Run regulate(const Model& plant, Gains gains, const Config& c) {
         baseline = openNext;
     }
 
-    run.reachedTolerance = c.epsilon && std::abs(run.samples.back().error) <= *c.epsilon;
+    run.reachedTolerance = c.epsilon.has_value() && std::abs(run.samples.back().error) <= *c.epsilon;
     return run;
 }
-

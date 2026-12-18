@@ -6,7 +6,11 @@
 #include <optional>
 
 /// Proportional, integral and derivative gains.
-struct Gains { double kp, ki, kd; };
+struct Gains {
+    double kp;
+    double ki;
+    double kd;
+};
 
 /// Positional PID with bounded integral and actuator output.
 class Pid {
@@ -36,7 +40,10 @@ struct Config {
 /// Sample after step applications. control is the input that produced output.
 struct Sample {
     std::size_t step;
-    double output, error, control, openLoop;
+    double output;
+    double error;
+    double control;
+    double openLoop;
 };
 
 /// Closed-loop samples including the initial state and the final stopping reason.
