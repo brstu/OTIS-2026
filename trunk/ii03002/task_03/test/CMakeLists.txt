@@ -1,0 +1,21 @@
+if(NOT TARGET GTest::gtest_main)
+    find_package(GTest CONFIG QUIET)
+endif()
+if(NOT TARGET GTest::gtest_main)
+    include(FetchContent)
+    if(POLICY CMP0135)
+        cmake_policy(SET CMP0135 NEW)
+    endif()
+    set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+    set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
+    set(BUILD_GMOCK OFF CACHE BOOL "" FORCE)
+    FetchContent_Declare(googletest
+        URL https://codeload.github.com/google/googletest/zip/refs/tags/v1.15.2
+        URL_HASH SHA256=f179ec217f9b3b3f3c6e8b02d3e7eda997b49e4ce26d6b235c9053bec9c0bf9f)
+    FetchContent_MakeAvailable(googletest)
+endif()
+
+add_executable(ii03002_pid_tests control_test.cpp)
+target_link_libraries(ii03002_pid_tests PRIVATE ii03002_control GTest::gtest_main)
+include(GoogleTest)
+gtest_discover_tests(ii03002_pid_tests)
