@@ -10,26 +10,33 @@ def main():
 
     steps = []
     setpoints = []
+    errors = []
     controls = []
     outputs = []
     with open(sys.argv[1], newline="", encoding="utf-8") as csv_file:
         for row in csv.DictReader(csv_file):
             steps.append(int(row["step"]))
             setpoints.append(float(row["setpoint"]))
+            errors.append(abs(float(row["error"])))
             controls.append(float(row["control"]))
             outputs.append(float(row["output"]))
 
     if not steps:
         raise SystemExit("В CSV нет результатов симуляции")
 
-    figure, (output_axis, control_axis) = plt.subplots(
-        2, 1, figsize=(10, 7), sharex=True
+    figure, (output_axis, error_axis, control_axis) = plt.subplots(
+        3, 1, figsize=(10, 9), sharex=True
     )
     output_axis.plot(steps, setpoints, "--", label="Заданное значение w")
     output_axis.plot(steps, outputs, label="Выход объекта y")
     output_axis.set_ylabel("Выход")
     output_axis.grid(True)
     output_axis.legend()
+
+    error_axis.plot(steps, errors, color="tab:red", label="Абсолютная ошибка |e|")
+    error_axis.set_ylabel("Абсолютная ошибка")
+    error_axis.grid(True)
+    error_axis.legend()
 
     control_axis.plot(steps, controls, color="tab:orange", label="Управление u")
     control_axis.set_xlabel("Шаг")
