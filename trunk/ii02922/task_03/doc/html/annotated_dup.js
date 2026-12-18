@@ -1,0 +1,26 @@
+var annotated_dup =
+[
+    [ "AutoTuner", "classAutoTuner.html", "classAutoTuner" ],
+    [ "ClosedLoopSimulator", "classClosedLoopSimulator.html", "classClosedLoopSimulator" ],
+    [ "HarmonicSignal", "classHarmonicSignal.html", "classHarmonicSignal" ],
+    [ "ImpulseSignal", "classImpulseSignal.html", "classImpulseSignal" ],
+    [ "InputSignal", "classInputSignal.html", "classInputSignal" ],
+    [ "Model", "classModel.html", "classModel" ],
+    [ "Model1_1", "classModel1__1.html", "classModel1__1" ],
+    [ "Model2_5", "classModel2__5.html", "classModel2__5" ],
+    [ "Model3_9", "classModel3__9.html", "classModel3__9" ],
+    [ "PIDController", "classPIDController.html", "classPIDController" ],
+    [ "QualityMetrics", "structQualityMetrics.html", "structQualityMetrics" ],
+    [ "Sample", "structSample.html", "structSample" ],
+    [ "SimulationError", "classSimulationError.html", null ],
+    [ "SimulationRequest", "structSimulationRequest.html", "structSimulationRequest" ],
+    [ "SimulationResult", "structSimulationResult.html", "structSimulationResult" ],
+    [ "SimulationSample", "structSimulationSample.html", "structSimulationSample" ],
+    [ "Simulator", "classSimulator.html", "classSimulator" ],
+    [ "StabilityAnalyzer", "classStabilityAnalyzer.html", "classStabilityAnalyzer" ],
+    [ "StepSignal", "classStepSignal.html", "classStepSignal" ],
+    [ "TuningCandidate", "structTuningCandidate.html", "structTuningCandidate" ],
+    [ "TuningConfig", "structTuningConfig.html", "structTuningConfig" ],
+    [ "TuningResult", "structTuningResult.html", "structTuningResult" ],
+    [ "TuningStage", "structTuningStage.html", "structTuningStage" ]
+];

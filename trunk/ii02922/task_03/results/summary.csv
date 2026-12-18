@@ -1,0 +1,7 @@
+slug;plant;setpoint;tuned_setpoint;criterion;kp;ki;kd;steps;settling_step;settling_time;overshoot_percent;steady_error;iae;max_output;final_output;settled;mode_b_steps;mode_b_reached
+model_1_1;Model 1.1;10;10;Balanced;0.5;0.126;0;50;6;6;0.043654;5.6663e-07;15.933;10.0044;10;1;6;1
+model_1_1;Model 1.1;20;10;Balanced;0.5;0.126;0;50;6;6;0.043654;1.13326e-06;31.8661;20.0087;20;1;6;1
+model_2_5;Model 2.5;6;6;Balanced;2;0.0579;0;50;11;11;0;0.00488915;23.7384;5.99511;5.99511;1;11;1
+model_2_5;Model 2.5;4;6;Balanced;2;0.0579;0;50;9;9;0;0.0172809;11.3127;3.98272;3.98272;1;5;1
+model_3_9;Model 3.9;10;10;Balanced;1.5;0;0.07;50;11;11;0.0182299;8.82453e-10;55.1353;10.0018;10;1;11;1
+model_3_9;Model 3.9;15;10;Balanced;1.5;0;0.07;50;16;16;0.0121533;6.35023e-09;120.135;15.0018;15;1;16;1

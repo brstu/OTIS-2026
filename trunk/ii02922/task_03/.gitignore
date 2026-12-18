@@ -1,0 +1,25 @@
+# Сборочные каталоги и артефакты компиляции
+build/
+build-*/
+out/
+*.exe
+*.o
+*.obj
+*.a
+*.pdb
+
+# Временные журналы запуска run_all.bat
+test_report.txt
+demo_output.txt
+doxygen.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# IDE
+.vs/
+.vscode/
+*.user
+*.suo

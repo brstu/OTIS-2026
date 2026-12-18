@@ -1,0 +1,5 @@
+criterion;kp;ki;kd;overshoot_percent;settling_step;steady_error;iae;settled;cost;evaluations
+Balanced;0.5;0.126;0;0.043654;6;0;15.9331;1;21.9331;192
+Fast;0.6;0.15;0;0;4;0;13.3333;1;18.6667;192
+Accurate;0.5;0.126;0;0.043654;6;0;15.9331;1;50.7992;192
+Smooth;0.4;0.1;0;0;8;0;20;1;28;192
