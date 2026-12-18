@@ -55,7 +55,9 @@ Gains preset(Plant plant) {
 std::unique_ptr<Model> makePlant(Plant plant) {
     switch (plant) {
         case Plant::linear: {
-            constexpr double a1 = 0.4, a2 = 0.3, a3 = 0.1;
+            constexpr double a1 = 0.4;
+            constexpr double a2 = 0.3;
+            constexpr double a3 = 0.1;
             if (!isStable(a1, a2, a3)) {
                 throw std::domain_error("Исходная линейная модель неустойчива");
             }
@@ -72,7 +74,7 @@ std::unique_ptr<Model> makePlant(Plant plant) {
 Result simulate(const Experiment& experiment) {
     const auto& [plant, gains, target, steps, epsilon] = experiment;
     if (!(target > 0 && target <= scale) || steps < 1 || steps > maxSteps ||
-        (epsilon && !(*epsilon > 0 && *epsilon < target))) {
+        (epsilon.has_value() && !(*epsilon > 0 && *epsilon < target))) {
         throw std::invalid_argument("Проверьте уставку, число шагов и допуск");
     }
 
@@ -89,7 +91,7 @@ Result simulate(const Experiment& experiment) {
             throw std::overflow_error("Температура вышла за числовой диапазон");
         }
         result.samples.push_back({k, temperature, command});
-        if (epsilon) {
+        if (epsilon.has_value()) {
             consecutive = std::abs(target - temperature) <= *epsilon ? consecutive + 1 : 0;
             if (consecutive == hold) {
                 result.settled = true;

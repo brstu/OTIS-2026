@@ -21,6 +21,18 @@
 #endif
 
 namespace {
+/// Пользователь прервал ввод параметров опыта.
+class InputInterrupted final : public std::runtime_error {
+public:
+    InputInterrupted() : std::runtime_error("Ввод прерван") {}
+};
+
+/// Не удалось запустить построение графика или завершить его без ошибок.
+class PlotError final : public std::runtime_error {
+public:
+    PlotError() : std::runtime_error("Не удалось построить график. Проверьте Python и matplotlib.") {}
+};
+
 /// Читает число с проверкой диапазона. Enter оставляет исходную настройку.
 template<class T>
 T ask(const char* prompt, T fallback, T low, T high) {
@@ -28,14 +40,13 @@ T ask(const char* prompt, T fallback, T low, T high) {
         std::cout << prompt << " [" << fallback << "] > ";
         std::string line;
         if (!std::getline(std::cin, line)) {
-            throw std::runtime_error("Ввод прерван");
+            throw InputInterrupted{};
         }
         if (line.empty()) return fallback;
         std::replace(line.begin(), line.end(), ',', '.');
         std::istringstream in(line);
         T value{};
-        char extra{};
-        if ((in >> value) && !(in >> extra) && value >= low && value <= high) {
+        if (char extra{}; (in >> value) && !(in >> extra) && value >= low && value <= high) {
             return value;
         }
         std::cout << "Введите число от " << low << " до " << high << ".\n";
@@ -65,6 +76,10 @@ pid::Experiment configure() {
 }
 
 /// Запускает Python напрямую, без командного интерпретатора.
+#if !defined(_WIN32) || !defined(PID_PYTHON)
+// execl заменяет процесс, а при невозможности запуска выбрасывается исключение.
+[[noreturn]]
+#endif
 void plot() {
 #ifdef PID_PYTHON
 #ifdef _WIN32
@@ -76,7 +91,7 @@ void plot() {
     execl(PID_PYTHON, PID_PYTHON, PID_PLOT, static_cast<char*>(nullptr));
 #endif
 #endif
-    throw std::runtime_error("Не удалось построить график. Проверьте Python и matplotlib.");
+    throw PlotError{};
 }
 } // namespace
 
@@ -107,7 +122,7 @@ int main(int argc, char** argv) {
         std::cout << "\nМодель " << pid::label(e.plant) << "  |  шаг " << last.k
                   << "  |  y = " << last.temperature << " °C  |  e = "
                   << e.target - last.temperature << " °C\n";
-        if (e.epsilon) {
+        if (e.epsilon.has_value()) {
             std::cout << (result.settled ? "Допуск выдержан.\n" : "Достигнут предел шагов. Допуск не выдержан.\n");
         }
         std::cout << "Таблица сохранена в results.csv\n" << std::flush;
