@@ -1,0 +1,5 @@
+/build*/
+/results/
+
+
+!/test/check_console.cmake
