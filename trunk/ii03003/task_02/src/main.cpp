@@ -13,6 +13,8 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <string_view>
+#include <array>
 #include <vector>
 
 #ifdef _WIN32
@@ -127,9 +129,10 @@ std::size_t parsePositiveInt(
 Options parseArgs(int argc, char* argv[]) {
     Options opts;
 
-    for (int i = 1; i < argc; ++i) {
+    int i = 1;
+    while (i < argc) {
 
-        const std::string flag = argv[i];
+        const std::string flag = argv[i++];
 
         if (flag == "--help" || flag == "-h") {
             printHelp();
@@ -141,13 +144,13 @@ Options parseArgs(int argc, char* argv[]) {
             continue;
         }
 
-        if (i + 1 >= argc) {
+        if (i >= argc) {
             throw std::invalid_argument(
                 "Missing value for " + flag
             );
         }
 
-        const std::string value = argv[++i];
+        const std::string value = argv[i++];
 
         if (flag == "--steps")
             opts.steps = parsePositiveInt(value, flag);
@@ -201,7 +204,7 @@ Options parseArgs(int argc, char* argv[]) {
 // Удаление пробелов вокруг строки
 // ============================================
 
-std::string trim(const std::string& value) {
+std::string trim(std::string_view value) {
     const auto first =
         value.find_first_not_of(" \t\r\n");
 
@@ -212,10 +215,7 @@ std::string trim(const std::string& value) {
     const auto last =
         value.find_last_not_of(" \t\r\n");
 
-    return value.substr(
-        first,
-        last - first + 1
-    );
+    return std::string(value.substr(first, last - first + 1));
 }
 
 // ============================================
@@ -237,7 +237,7 @@ double askDouble(
         std::string text;
 
         if (!std::getline(std::cin, text)) {
-            throw std::runtime_error("Input closed");
+            throw std::ios_base::failure("Input closed");
         }
 
         text = trim(text);
@@ -259,7 +259,7 @@ double askDouble(
 
             return value;
         }
-        catch (const std::exception&) {
+        catch (const std::logic_error&) {
             std::cout
                 << "Invalid number. Try again.\n";
         }
@@ -283,7 +283,7 @@ std::size_t askPositiveInt(
         std::string text;
 
         if (!std::getline(std::cin, text)) {
-            throw std::runtime_error("Input closed");
+            throw std::ios_base::failure("Input closed");
         }
 
         text = trim(text);
@@ -295,7 +295,7 @@ std::size_t askPositiveInt(
         try {
             return parsePositiveInt(text, label);
         }
-        catch (const std::exception&) {
+        catch (const std::logic_error&) {
             std::cout
                 << "Enter an integer from 1 to 100000.\n";
         }
@@ -322,7 +322,7 @@ int askTableChoice() {
         std::string choice;
 
         if (!std::getline(std::cin, choice)) {
-            throw std::runtime_error("Input closed");
+            throw std::ios_base::failure("Input closed");
         }
 
         choice = trim(choice);
@@ -551,6 +551,127 @@ void runSelectedModel(
 // Главная функция программы
 // ============================================
 
+void runMenuSelection(std::size_t index, const Options& defaults,
+                      std::vector<std::unique_ptr<Model>>& models) {
+    constexpr std::array labels{"linear model 1.2", "nonlinear model 2.6", "Euler model 3.10"};
+    // Отдельные настройки выбранного запуска
+    Options current = defaults;
+
+    try {
+
+        std::cout
+            << "\nEnter parameters for "
+            << labels.at(index)
+            << "\n";
+
+        // Количество шагов
+        current.steps = askPositiveInt(
+            "Number of steps n",
+            current.steps
+        );
+
+        // ============================
+        // Ввод параметров модели 1.2
+        // ============================
+
+        if (index == 0) {
+
+            current.linearA = askDouble(
+                "Coefficient a",
+                current.linearA
+            );
+
+            current.linearB = askDouble(
+                "Coefficient b",
+                current.linearB
+            );
+
+            current.delay = askPositiveInt(
+                "Input delay k",
+                current.delay
+            );
+
+            models.at(index) =
+                std::make_unique<DelayedLinearModel>(
+                    current.linearA,
+                    current.linearB,
+                    current.delay
+                );
+        }
+
+        // ============================
+        // Ввод параметров модели 2.6
+        // ============================
+
+        else if (index == 1) {
+
+            current.nonlinearA1 = askDouble(
+                "Coefficient a1",
+                current.nonlinearA1
+            );
+
+            current.nonlinearA2 = askDouble(
+                "Coefficient a2",
+                current.nonlinearA2
+            );
+
+            current.nonlinearB = askDouble(
+                "Coefficient b",
+                current.nonlinearB
+            );
+
+            models.at(index) =
+                std::make_unique<PolynomialNonlinearModel>(
+                    current.nonlinearA1,
+                    current.nonlinearA2,
+                    current.nonlinearB
+                );
+        }
+
+        // ============================
+        // Ввод параметров модели 3.10
+        // ============================
+
+        else {
+
+            current.odeA = askDouble(
+                "Coefficient a",
+                current.odeA
+            );
+
+            current.odeB = askDouble(
+                "Coefficient b",
+                current.odeB
+            );
+
+            current.dt = askDouble(
+                "Euler step dt",
+                current.dt,
+                true
+            );
+
+            models.at(index) =
+                std::make_unique<OffsetEulerModel>(
+                    current.odeA,
+                    current.odeB
+                );
+        }
+
+        // Запуск вычислений
+        runSelectedModel(
+            *models.at(index),
+            current
+        );
+    }
+
+    catch (const std::exception& e) {
+        std::cerr
+            << "Calculation error: "
+            << e.what()
+            << '\n';
+    }
+}
+
 int main(int argc, char* argv[]) {
     try {
 
@@ -611,7 +732,7 @@ int main(int argc, char* argv[]) {
             if (!std::getline(std::cin, choice)) {
                 std::cout
                     << "\nInput closed. Exiting.\n";
-                break;
+                return 0;
             }
 
             choice = trim(choice);
@@ -633,127 +754,12 @@ int main(int argc, char* argv[]) {
             }
 
             // Перевод выбора в индекс массива
-            const std::size_t index =
+            const auto index =
                 static_cast<std::size_t>(
                     choice[0] - '1'
                 );
 
-            // Отдельные настройки выбранного запуска
-            Options current = defaults;
-
-            try {
-
-                std::cout
-                    << "\nEnter parameters for "
-                    << models.at(index)->title()
-                    << "\n";
-
-                // Количество шагов
-                current.steps = askPositiveInt(
-                    "Number of steps n",
-                    current.steps
-                );
-
-                // ============================
-                // Ввод параметров модели 1.2
-                // ============================
-
-                if (index == 0) {
-
-                    current.linearA = askDouble(
-                        "Coefficient a",
-                        current.linearA
-                    );
-
-                    current.linearB = askDouble(
-                        "Coefficient b",
-                        current.linearB
-                    );
-
-                    current.delay = askPositiveInt(
-                        "Input delay k",
-                        current.delay
-                    );
-
-                    models.at(index) =
-                        std::make_unique<DelayedLinearModel>(
-                            current.linearA,
-                            current.linearB,
-                            current.delay
-                        );
-                }
-
-                // ============================
-                // Ввод параметров модели 2.6
-                // ============================
-
-                else if (index == 1) {
-
-                    current.nonlinearA1 = askDouble(
-                        "Coefficient a1",
-                        current.nonlinearA1
-                    );
-
-                    current.nonlinearA2 = askDouble(
-                        "Coefficient a2",
-                        current.nonlinearA2
-                    );
-
-                    current.nonlinearB = askDouble(
-                        "Coefficient b",
-                        current.nonlinearB
-                    );
-
-                    models.at(index) =
-                        std::make_unique<PolynomialNonlinearModel>(
-                            current.nonlinearA1,
-                            current.nonlinearA2,
-                            current.nonlinearB
-                        );
-                }
-
-                // ============================
-                // Ввод параметров модели 3.10
-                // ============================
-
-                else {
-
-                    current.odeA = askDouble(
-                        "Coefficient a",
-                        current.odeA
-                    );
-
-                    current.odeB = askDouble(
-                        "Coefficient b",
-                        current.odeB
-                    );
-
-                    current.dt = askDouble(
-                        "Euler step dt",
-                        current.dt,
-                        true
-                    );
-
-                    models.at(index) =
-                        std::make_unique<OffsetEulerModel>(
-                            current.odeA,
-                            current.odeB
-                        );
-                }
-
-                // Запуск вычислений
-                runSelectedModel(
-                    *models.at(index),
-                    current
-                );
-            }
-
-            catch (const std::exception& e) {
-                std::cerr
-                    << "Calculation error: "
-                    << e.what()
-                    << '\n';
-            }
+            runMenuSelection(index, defaults, models);
         }
 
         return 0;

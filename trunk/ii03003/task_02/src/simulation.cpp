@@ -1,4 +1,3 @@
-
 #include "simulation.hpp"
 
 #include <algorithm>
@@ -134,7 +133,7 @@ void writeCsv(
     std::ofstream out(path);
 
     if (!out) {
-        throw std::runtime_error(
+        throw std::ios_base::failure(
             "Cannot open CSV: " + path.string()
         );
     }
@@ -150,7 +149,7 @@ void writeCsv(
     }
 
     if (!out) {
-        throw std::runtime_error(
+        throw std::ios_base::failure(
             "Error writing CSV: " + path.string()
         );
     }
@@ -262,43 +261,46 @@ void writeSvg(
     std::ofstream out(path);
 
     if (!out) {
-        throw std::runtime_error(
+        throw std::ios_base::failure(
             "Cannot open SVG: " + path.string()
         );
     }
 
     // Начало SVG
-    out << "<svg xmlns=\"http://www.w3.org/2000/svg\" "
-           "width=\"1130\" height=\"650\" "
-           "viewBox=\"0 0 1130 650\">\n";
+    out << R"svg(<svg xmlns="http://www.w3.org/2000/svg" )svg"
+           R"svg(width="1130" height="650" )svg"
+           R"svg(viewBox="0 0 1130 650">
+)svg";
 
     // Белый фон
-    out << "<rect width=\"1130\" height=\"650\" "
-           "fill=\"#ffffff\"/>\n";
+    out << R"svg(<rect width="1130" height="650" )svg"
+           R"svg(fill="#ffffff"/>
+)svg";
 
     // Название модели
-    out << "<text x=\"88\" y=\"48\" "
-           "font-family=\"Arial\" "
-           "font-size=\"25\" "
-           "font-weight=\"bold\" "
-           "fill=\"#172135\">"
+    out << R"svg(<text x="88" y="48" )svg"
+           R"svg(font-family="Arial" )svg"
+           R"svg(font-size="25" )svg"
+           R"svg(font-weight="bold" )svg"
+           R"svg(fill="#172135">)svg"
         << model.title()
         << "</text>\n";
 
     // Название входного сигнала
-    out << "<text x=\"88\" y=\"80\" "
-           "font-family=\"Arial\" "
-           "font-size=\"18\" "
-           "fill=\"#51627a\">"
+    out << R"svg(<text x="88" y="80" )svg"
+           R"svg(font-family="Arial" )svg"
+           R"svg(font-size="18" )svg"
+           R"svg(fill="#51627a">)svg"
         << signalName
         << "</text>\n";
 
     // Область построения
-    out << "<rect x=\"" << L
-        << "\" y=\"" << T
-        << "\" width=\"" << W
-        << "\" height=\"" << H
-        << "\" fill=\"#f8fafc\"/>\n";
+    out << R"svg(<rect x=")svg" << L
+        << R"svg(" y=")svg" << T
+        << R"svg(" width=")svg" << W
+        << R"svg(" height=")svg" << H
+        << R"svg(" fill="#f8fafc"/>
+)svg";
 
     // Горизонтальные линии сетки
     for (int i = 0; i <= 5; ++i) {
@@ -308,19 +310,20 @@ void writeSvg(
         const double value =
             maxY - (maxY - minY) * i / 5.0;
 
-        out << "<line x1=\"" << L
-            << "\" x2=\"" << (L + W)
-            << "\" y1=\"" << y
-            << "\" y2=\"" << y
-            << "\" stroke=\"#d8e0ea\"/>\n";
+        out << R"svg(<line x1=")svg" << L
+            << R"svg(" x2=")svg" << (L + W)
+            << R"svg(" y1=")svg" << y
+            << R"svg(" y2=")svg" << y
+            << R"svg(" stroke="#d8e0ea"/>
+)svg";
 
         // Числовая подпись Y
-        out << "<text x=\"" << (L - 13)
-            << "\" y=\"" << (y + 5)
-            << "\" text-anchor=\"end\" "
-               "font-family=\"Arial\" "
-               "font-size=\"13\" "
-               "fill=\"#51627a\">"
+        out << R"svg(<text x=")svg" << (L - 13)
+            << R"svg(" y=")svg" << (y + 5)
+            << R"svg(" text-anchor="end" )svg"
+               R"svg(font-family="Arial" )svg"
+               R"svg(font-size="13" )svg"
+               R"svg(fill="#51627a">)svg"
             << number(value)
             << "</text>\n";
     }
@@ -333,29 +336,30 @@ void writeSvg(
         const auto step =
             1 + static_cast<std::size_t>(
                 std::llround(
-                    (rows.size() - 1) * i / 5.0
+                    static_cast<double>(rows.size() - 1) * i / 5.0
                 )
             );
 
-        out << "<line x1=\"" << x
-            << "\" x2=\"" << x
-            << "\" y1=\"" << T
-            << "\" y2=\"" << (T + H)
-            << "\" stroke=\"#e7edf4\"/>\n";
+        out << R"svg(<line x1=")svg" << x
+            << R"svg(" x2=")svg" << x
+            << R"svg(" y1=")svg" << T
+            << R"svg(" y2=")svg" << (T + H)
+            << R"svg(" stroke="#e7edf4"/>
+)svg";
 
         // Подпись шага
-        out << "<text x=\"" << x
-            << "\" y=\"" << (T + H + 26)
-            << "\" text-anchor=\"middle\" "
-               "font-family=\"Arial\" "
-               "font-size=\"13\" "
-               "fill=\"#51627a\">"
+        out << R"svg(<text x=")svg" << x
+            << R"svg(" y=")svg" << (T + H + 26)
+            << R"svg(" text-anchor="middle" )svg"
+               R"svg(font-family="Arial" )svg"
+               R"svg(font-size="13" )svg"
+               R"svg(fill="#51627a">)svg"
             << step
             << "</text>\n";
     }
 
     // Основная линия графика
-    out << "<polyline points=\""
+    out << R"svg(<polyline points=")svg"
         << polyline(
             rows,
             L,
@@ -365,11 +369,12 @@ void writeSvg(
             minY,
             maxY
         )
-        << "\" fill=\"none\" "
-           "stroke=\"" << color
-        << "\" stroke-width=\"3\" "
-           "stroke-linecap=\"round\" "
-           "stroke-linejoin=\"round\"/>\n";
+        << R"svg(" fill="none" )svg"
+           R"svg(stroke=")svg" << color
+        << R"svg(" stroke-width="3" )svg"
+           R"svg(stroke-linecap="round" )svg"
+           R"svg(stroke-linejoin="round"/>
+)svg";
 
     // Если всего одна точка
     if (rows.size() == 1) {
@@ -378,36 +383,37 @@ void writeSvg(
             T + (maxY - rows[0].yNext) /
                 (maxY - minY) * H;
 
-        out << "<circle cx=\"" << L
-            << "\" cy=\"" << pointY
-            << "\" r=\"4\" "
-               "fill=\"" << color
-            << "\"/>\n";
+        out << R"svg(<circle cx=")svg" << L
+            << R"svg(" cy=")svg" << pointY
+            << R"svg(" r="4" )svg"
+               R"svg(fill=")svg" << color
+            << R"svg("/>
+)svg";
     }
 
     // Подпись оси X
-    out << "<text x=\"568\" y=\"580\" "
-           "font-family=\"Arial\" "
-           "font-size=\"15\" "
-           "text-anchor=\"middle\" "
-           "fill=\"#334155\">"
+    out << R"svg(<text x="568" y="580" )svg"
+           R"svg(font-family="Arial" )svg"
+           R"svg(font-size="15" )svg"
+           R"svg(text-anchor="middle" )svg"
+           R"svg(fill="#334155">)svg"
            "tau+1</text>\n";
 
     // Подпись оси Y
     // a.u. = условные единицы
-    out << "<text x=\"27\" y=\"326\" "
-           "font-family=\"Arial\" "
-           "font-size=\"15\" "
-           "text-anchor=\"middle\" "
-           "fill=\"#334155\" "
-           "transform=\"rotate(-90 27 326)\">"
+    out << R"svg(<text x="27" y="326" )svg"
+           R"svg(font-family="Arial" )svg"
+           R"svg(font-size="15" )svg"
+           R"svg(text-anchor="middle" )svg"
+           R"svg(fill="#334155" )svg"
+           R"svg(transform="rotate(-90 27 326)">)svg"
            "y (a.u.)</text>\n";
 
     // Завершение SVG
     out << "</svg>\n";
 
     if (!out) {
-        throw std::runtime_error(
+        throw std::ios_base::failure(
             "Error writing SVG: " + path.string()
         );
     }

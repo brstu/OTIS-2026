@@ -8,12 +8,12 @@ $allCovered = 0
 
 foreach ($module in @('models.cpp', 'simulation.cpp', 'stability.cpp')) {
     $notes = Join-Path $objects "$module.gcno"
-    if (!(Test-Path -LiteralPath (Join-Path $build $notes))) {
+    if (-not (Test-Path -LiteralPath (Join-Path $build $notes))) {
         $notes = Join-Path $objects "$module.o.gcno"
     }
 
     $data = [IO.Path]::ChangeExtension($notes, '.gcda')
-    if (!(Test-Path -LiteralPath (Join-Path $build $data))) {
+    if (-not (Test-Path -LiteralPath (Join-Path $build $data))) {
         throw "Missing coverage data for $module"
     }
 
