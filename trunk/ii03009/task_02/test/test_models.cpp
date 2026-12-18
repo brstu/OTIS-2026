@@ -2,49 +2,49 @@
 #include <gtest/gtest.h>
 #include "../src/Model_1_8.h"
 
-TEST(Model1_8_Basic, Initialization) {
-    Model_1_8 model(0.5, 0.2, 1.0, 0.0);
+TEST(AutoregressiveSuite, ConstructValidModel) {
+    AutoregressiveModel plant(0.5, 0.2, 1.0, 0.0);
     SUCCEED();
 }
 
-TEST(Model1_8_Basic, StepResponseZero) {
-    Model_1_8 model(0.5, 0.2, 1.0, 0.0);
-    double val = model.step(0.0);
-    EXPECT_GE(val, -1e-5);
+TEST(AutoregressiveSuite, ZeroInputStaysNonNegative) {
+    AutoregressiveModel plant(0.5, 0.2, 1.0, 0.0);
+    const double result = plant.advance(0.0);
+    EXPECT_GE(result, -1e-5);
 }
 
-TEST(Model1_8_Basic, StepResponsePositive) {
-    Model_1_8 model(0.5, 0.2, 1.0, 0.0);
-    double val = model.step(1.0);
-    EXPECT_NE(val, 0.0);
+TEST(AutoregressiveSuite, UnitInputProducesOutput) {
+    AutoregressiveModel plant(0.5, 0.2, 1.0, 0.0);
+    const double result = plant.advance(1.0);
+    EXPECT_NE(result, 0.0);
 }
 
-struct TrajectoryParams {
-    int id;
-    double input;
+struct InputSample {
+    int index;
+    double amplitude;
 };
 
-class ModelParameterizedTest : public ::testing::TestWithParam<TrajectoryParams> {};
+class ModelSweepTest : public ::testing::TestWithParam<InputSample> {};
 
-TEST_P(ModelParameterizedTest, CalculationCheck) {
-    auto p = GetParam();
-    Model_1_8 model(0.5, 0.2, 1.0, 0.0);
-    double output = model.step(p.input);
-    EXPECT_TRUE(std::isfinite(output));
+TEST_P(ModelSweepTest, OutputIsFinite) {
+    const InputSample sample = GetParam();
+    AutoregressiveModel plant(0.5, 0.2, 1.0, 0.0);
+    const double result = plant.advance(sample.amplitude);
+    EXPECT_TRUE(std::isfinite(result));
 }
 
 INSTANTIATE_TEST_SUITE_P(
-    Model1_8_Suite,
-    ModelParameterizedTest,
+    SweepCases,
+    ModelSweepTest,
     ::testing::Values(
-        TrajectoryParams{1, 0.1}, TrajectoryParams{2, 0.2}, TrajectoryParams{3, 0.3},
-        TrajectoryParams{4, 0.4}, TrajectoryParams{5, 0.5}, TrajectoryParams{6, 0.6},
-        TrajectoryParams{7, 0.7}, TrajectoryParams{8, 0.8}, TrajectoryParams{9, 0.9},
-        TrajectoryParams{10, 1.0}, TrajectoryParams{11, 1.1}, TrajectoryParams{12, 1.2},
-        TrajectoryParams{13, 1.3}, TrajectoryParams{14, 1.4}, TrajectoryParams{15, 1.5},
-        TrajectoryParams{16, 1.6}, TrajectoryParams{17, 1.7}, TrajectoryParams{18, 1.8},
-        TrajectoryParams{19, 1.9}, TrajectoryParams{20, 2.0}, TrajectoryParams{21, 2.5},
-        TrajectoryParams{22, 3.0}, TrajectoryParams{23, 3.5}, TrajectoryParams{24, 4.0},
-        TrajectoryParams{25, 5.0}
+        InputSample{1, 0.1}, InputSample{2, 0.2}, InputSample{3, 0.3},
+        InputSample{4, 0.4}, InputSample{5, 0.5}, InputSample{6, 0.6},
+        InputSample{7, 0.7}, InputSample{8, 0.8}, InputSample{9, 0.9},
+        InputSample{10, 1.0}, InputSample{11, 1.1}, InputSample{12, 1.2},
+        InputSample{13, 1.3}, InputSample{14, 1.4}, InputSample{15, 1.5},
+        InputSample{16, 1.6}, InputSample{17, 1.7}, InputSample{18, 1.8},
+        InputSample{19, 1.9}, InputSample{20, 2.0}, InputSample{21, 2.5},
+        InputSample{22, 3.0}, InputSample{23, 3.5}, InputSample{24, 4.0},
+        InputSample{25, 5.0}
     )
 );

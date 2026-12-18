@@ -1,30 +1,34 @@
 #pragma once
 #include "StabilityAnalyzer.h"
 
-class Model_1_8 {
-private:
-    double a1, a2, b1, b2;
-    double y_prev1 = 0.0;
-    double y_prev2 = 0.0;
-    double u_prev = 0.0;
-
+class AutoregressiveModel {
 public:
-    Model_1_8(double a1, double a2, double b1, double b2) 
-        : a1(a1), a2(a2), b1(b1), b2(b2) {
-        StabilityAnalyzer::checkAndWarn(a1, a2);
+    AutoregressiveModel(double alpha1, double alpha2, double beta1, double beta2)
+        : alpha1_(alpha1), alpha2_(alpha2), beta1_(beta1), beta2_(beta2) {
+        StabilityCheck::warnIfUnstable(alpha1_, alpha2_);
     }
 
-    void reset(double y0 = 0.0, double y_1 = 0.0) {
-        y_prev1 = y0;
-        y_prev2 = y_1;
-        u_prev = 0.0;
+    void reinit(double initY = 0.0, double prevY = 0.0) {
+        yLag1_ = initY;
+        yLag2_ = prevY;
+        uLag1_ = 0.0;
     }
 
-    double step(double u_tau) {
-        double y_next = a1 * y_prev1 + a2 * y_prev2 + b1 * u_tau + b2 * u_prev;
-        y_prev2 = y_prev1;
-        y_prev1 = y_next;
-        u_prev = u_tau;
-        return y_next;
+    double advance(double inputVal) {
+        const double nextState = alpha1_ * yLag1_ + alpha2_ * yLag2_
+                               + beta1_ * inputVal + beta2_ * uLag1_;
+        yLag2_ = yLag1_;
+        yLag1_ = nextState;
+        uLag1_ = inputVal;
+        return nextState;
     }
+
+private:
+    double alpha1_;
+    double alpha2_;
+    double beta1_;
+    double beta2_;
+    double yLag1_ = 0.0;
+    double yLag2_ = 0.0;
+    double uLag1_ = 0.0;
 };

@@ -1,10 +1,10 @@
 #include <gtest/gtest.h>
 #include "../src/StabilityAnalyzer.h"
 
-TEST(StabilityAnalyzerTest, ValidStableCoefficients) {
-    EXPECT_TRUE(StabilityAnalyzer::isStableLinear2ndOrder(0.5, 0.2));
+TEST(StabilitySuite, AcceptsStablePair) {
+    EXPECT_TRUE(StabilityCheck::isSecondOrderStable(0.5, 0.2));
 }
 
-TEST(StabilityAnalyzerTest, UnstableCoefficients) {
-    EXPECT_FALSE(StabilityAnalyzer::isStableLinear2ndOrder(1.5, 0.2));
+TEST(StabilitySuite, RejectsUnstablePair) {
+    EXPECT_FALSE(StabilityCheck::isSecondOrderStable(1.5, 0.2));
 }

@@ -1,17 +1,18 @@
 #pragma once
 #include "Model.h"
 
-class Model1_8 : public Model {
-private:
-    double a1 = 0.0;
-    double a2 = 0.0;
-    double b1 = 0.0;
-    double b2 = 0.0;
-    double y_prev1 = 0.0;
-    double y_prev2 = 0.0;
-
+class Model1_8 final : public PlantModel {
 public:
-    Model1_8(double a1_val, double a2_val, double b1_val, double b2_val);
-    double calculateStep(double u_current, double u_prev1, double u_prev2) override;
-    void reset() override;
+    Model1_8(double kA1, double kA2, double kB1, double kB2);
+
+    double advance(double uNow, double uPrev1, double uPrev2) override;
+    void clearState() override;
+
+private:
+    double kA1_;
+    double kA2_;
+    double kB1_;
+    double kB2_;
+    double prevY1_ = 0.0;
+    double prevY2_ = 0.0;
 };

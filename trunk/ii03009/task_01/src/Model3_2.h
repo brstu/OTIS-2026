@@ -1,13 +1,14 @@
 #pragma once
 #include "Model.h"
 
-class Model3_2 : public Model {
-private:
-    double b_coef = 0.0;
-    double y_prev = 0.0;
-
+class Model3_2 final : public PlantModel {
 public:
-    explicit Model3_2(double b_val);
-    double calculateStep(double u_current, double u_prev1, double u_prev2) override;
-    void reset() override;
+    explicit Model3_2(double kB);
+
+    double advance(double uNow, double uPrev1, double uPrev2) override;
+    void clearState() override;
+
+private:
+    double kB_;
+    double stateY_ = 0.0;
 };

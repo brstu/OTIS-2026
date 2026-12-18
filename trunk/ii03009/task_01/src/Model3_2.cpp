@@ -1,16 +1,14 @@
 #include "Model3_2.h"
 
-Model3_2::Model3_2(double b_val)
-    : Model(0.0, "Model 3.2 (Pure Constant Input Drive)[cite: 3]"), b_coef(b_val) {}
+Model3_2::Model3_2(double kB)
+    : PlantModel(0.0, "Model 3.2 (Pure Constant Input Drive)"),
+      kB_(kB) {}
 
-double Model3_2::calculateStep(double u_current, double u_prev1, double u_prev2) {
-    (void)u_prev1;
-    (void)u_prev2;
-    double y_next = y_prev + b_coef * u_current;
-    y_prev = y_next;
-    return y_next;
+double Model3_2::advance(double uNow, double, double) {
+    stateY_ += kB_ * uNow;
+    return stateY_;
 }
 
-void Model3_2::reset() {
-    y_prev = 0.0;
+void Model3_2::clearState() {
+    stateY_ = 0.0;
 }

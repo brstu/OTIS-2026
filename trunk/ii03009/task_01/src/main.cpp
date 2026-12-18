@@ -1,8 +1,9 @@
-#include <iostream>
-#include <vector>
 #include <fstream>
 #include <iomanip>
+#include <iostream>
 #include <memory>
+#include <vector>
+
 #include "InputSignal.h"
 #include "Model1_8.h"
 #include "Model2_10.h"
@@ -12,119 +13,124 @@
 #include <windows.h>
 #endif
 
+namespace {
+
+struct SimRow {
+    int tau;
+    double input;
+    double output;
+};
+
+double readDouble(const char* prompt) {
+    double value = 0.0;
+    std::cout << prompt;
+    std::cin >> value;
+    return value;
+}
+
+std::unique_ptr<PlantModel> createSelectedModel(int selection) {
+    if (selection == 1) {
+        std::cout << "\nПараметры для Model 1.8:\n";
+        const double a1 = readDouble("a1 = ");
+        const double a2 = readDouble("a2 = ");
+        const double b1 = readDouble("b1 = ");
+        const double b2 = readDouble("b2 = ");
+        return std::make_unique<Model1_8>(a1, a2, b1, b2);
+    }
+    if (selection == 2) {
+        std::cout << "\nПараметры для Model 2.10:\n";
+        const double a = readDouble("a = ");
+        const double b = readDouble("b = ");
+        return std::make_unique<Model2_10>(a, b);
+    }
+    std::cout << "\nПараметры для Model 3.2:\n";
+    const double b = readDouble("b = ");
+    return std::make_unique<Model3_2>(b);
+}
+
+SignalKind selectSignalKind(int code) {
+    switch (code) {
+        case 2:
+            return SignalKind::ImpulseSignal;
+        case 3:
+            return SignalKind::HarmonicSignal;
+        default:
+            return SignalKind::StepSignal;
+    }
+}
+
+void writeCsv(const std::string& path, const std::vector<SimRow>& rows) {
+    std::ofstream file(path);
+    file << "tau,u,y\n";
+    for (const SimRow& row : rows) {
+        file << row.tau << ',' << row.input << ',' << row.output << '\n';
+    }
+}
+
+}
+
 int main() {
-    #ifdef _WIN32
+#ifdef _WIN32
     SetConsoleOutputCP(65001);
     SetConsoleCP(65001);
-    #endif
+#endif
 
-    std::cout << "=========================================\n";
-    std::cout << " OTIS-2026 | Лабораторная работа №1\n";
-    std::cout << " Вариант 8\n";
-    std::cout << "=========================================\n\n";
+    std::cout << "OTIS-2026 | ЛР №1 | Вариант 8 (ii03009)\n\n";
+    std::cout << "Доступные модели:\n"
+              << "  1) Model 1.8 (ARX linear)\n"
+              << "  2) Model 2.10 (tanh smoothing)\n"
+              << "  3) Model 3.2 (constant drive)\n"
+              << "Выбор: ";
 
-    std::cout << "Выберите модель:\n";
-    std::cout << "1 - Model 1.8 (Generalized Autoregressive Linear Model)\n";
-    std::cout << "2 - Model 2.10 (Hyperbolic Tangent Smoothing)\n";
-    std::cout << "3 - Model 3.2 (Pure Constant Input Drive)\n";
-    std::cout << "Ваш выбор: ";
-    
-    int choice = 0;
-    std::cin >> choice;
+    int modelOption = 0;
+    std::cin >> modelOption;
+    std::unique_ptr<PlantModel> activeModel = createSelectedModel(modelOption);
 
-    std::unique_ptr<Model> model;
-    
-    double a1 = 0.0;
-    double a2 = 0.0;
-    double b1 = 0.0;
-    double b2 = 0.0;
-    double a_val = 0.0;
-    double b_val = 0.0;
+    std::cout << "\nВходной сигнал:\n"
+              << "  1) ступенчатый\n"
+              << "  2) импульсный\n"
+              << "  3) гармонический\n"
+              << "Выбор: ";
 
-    if (choice == 1) {
-        std::cout << "\nВведите коэффициенты по одному:\n";
-        std::cout << "Введите a1: "; std::cin >> a1;
-        std::cout << "Введите a2: "; std::cin >> a2;
-        std::cout << "Введите b1: "; std::cin >> b1;
-        std::cout << "Введите b2: "; std::cin >> b2;
-        model = std::make_unique<Model1_8>(a1, a2, b1, b2);
-    } else if (choice == 2) {
-        std::cout << "\nВведите коэффициенты по одному:\n";
-        std::cout << "Введите a: "; std::cin >> a_val;
-        std::cout << "Введите b: "; std::cin >> b_val;
-        model = std::make_unique<Model2_10>(a_val, b_val);
-    } else {
-        std::cout << "\nВведите коэффициент по одному:\n";
-        std::cout << "Введите b: "; std::cin >> b_val;
-        model = std::make_unique<Model3_2>(b_val);
+    int signalOption = 0;
+    std::cin >> signalOption;
+    const SignalKind signalKind = selectSignalKind(signalOption);
+
+    const double gain = readDouble("\nАмплитуда A = ");
+    std::cout << "Число тактов n = ";
+    int stepCount = 10;
+    std::cin >> stepCount;
+    readDouble("Начальное состояние y0 = ");
+
+    std::cout << "\nВыбрана: " << activeModel->title() << "\n\n";
+    std::cout << std::left
+              << std::setw(10) << "tau"
+              << std::setw(16) << "u"
+              << std::setw(16) << "y" << '\n';
+    std::cout << std::string(42, '-') << '\n';
+
+    std::vector<SimRow> history;
+    history.reserve(stepCount > 0 ? static_cast<size_t>(stepCount) : 0);
+
+    double uLag1 = 0.0;
+    double uLag2 = 0.0;
+
+    for (int step = 1; step <= stepCount; ++step) {
+        const double uVal = SignalGenerator::evaluate(signalKind, step, gain);
+        const double yVal = activeModel->advance(uVal, uLag1, uLag2);
+
+        uLag2 = uLag1;
+        uLag1 = uVal;
+
+        history.push_back(SimRow{step, uVal, yVal});
+
+        std::cout << std::left
+                  << std::setw(10) << step
+                  << std::setw(16) << std::defaultfloat << uVal
+                  << std::setw(16) << std::defaultfloat << yVal << '\n';
     }
 
-    std::cout << "\nТип входного воздействия:\n";
-    std::cout << "1 - ступенчатое\n";
-    std::cout << "2 - импульсное\n";
-    std::cout << "3 - гармоническое\n";
-    std::cout << "Ваш выбор: ";
-    
-    int sigChoice = 0;
-    std::cin >> sigChoice;
-    
-    InputType inputType = InputType::Step;
-    if (sigChoice == 2) {
-        inputType = InputType::Impulse;
-    } else if (sigChoice == 3) {
-        inputType = InputType::Harmonic;
-    }
-
-    double amplitude = 1.0;
-    int steps = 10;
-    double y0 = 0.0;
-
-    std::cout << "\nВведите параметры моделирования:\n";
-    std::cout << "Амплитуда A: "; std::cin >> amplitude;
-    std::cout << "Количество шагов n: "; std::cin >> steps;
-    std::cout << "Начальное значение y0: "; std::cin >> y0;
-
-    std::cout << "\nМодель: " << model->getName() << "\n\n";
-
-    std::cout << std::left 
-              << std::setw(14) << "tau" 
-              << std::setw(16) << "u" 
-              << std::setw(16) << "y" << "\n";
-    std::cout << "----------------------------------------------\n";
-
-    std::vector<double> tau_vec;
-    std::vector<double> u_vec;
-    std::vector<double> y_vec;
-
-    double u_prev1 = 0.0;
-    double u_prev2 = 0.0;
-
-    for (int t = 1; t <= steps; ++t) {
-        double current_u = InputSignal::getSignal(inputType, t, amplitude);
-        double current_y = model->calculateStep(current_u, u_prev1, u_prev2);
-        
-        u_prev2 = u_prev1;
-        u_prev1 = current_u;
-
-        tau_vec.push_back(t);
-        u_vec.push_back(current_u);
-        y_vec.push_back(current_y);
-
-        std::cout << std::left 
-                  << std::setw(14) << t 
-                  << std::setw(16) << std::defaultfloat << current_u 
-                  << std::setw(16) << std::defaultfloat << current_y << "\n";
-    }
-
-    std::ofstream outFile("doc/results.csv");
-    outFile << "tau,u,y\n";
-    for (size_t i = 0; i < tau_vec.size(); ++i) {
-        outFile << tau_vec[i] << "," << u_vec[i] << "," << y_vec[i] << "\n";
-    }
-    outFile.close();
-
-    std::cout << "\nРезультаты сохранены в doc/results.csv\n";
-    std::cout << "Генерация графиков...\n";
-
+    writeCsv("doc/results.csv", history);
+    std::cout << "\nФайл doc/results.csv обновлён.\n";
     return 0;
 }

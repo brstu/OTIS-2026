@@ -2,19 +2,19 @@
 #include <cmath>
 #include <iostream>
 
-class StabilityAnalyzer {
-public:
-    static bool isStableLinear2ndOrder(double a1, double a2) {
-        bool cond1 = (1.0 - a1 - a2 > 0.0);
-        bool cond2 = (1.0 + a1 - a2 > 0.0);
-        bool cond3 = (std::abs(a2) < 1.0);
-        return cond1 && cond2 && cond3;
+namespace StabilityCheck {
+    inline bool isSecondOrderStable(double alpha1, double alpha2) {
+        const bool firstBound = (1.0 - alpha1 - alpha2) > 0.0;
+        const bool secondBound = (1.0 + alpha1 - alpha2) > 0.0;
+        const bool thirdBound = std::abs(alpha2) < 1.0;
+        return firstBound && secondBound && thirdBound;
     }
 
-    static void checkAndWarn(double a1, double a2) {
-        if (!isStableLinear2ndOrder(a1, a2)) {
-            std::cout << "[WARNING] Coefficients a1 = " << a1 
-                      << ", a2 = " << a2 << " lead to an UNSTABLE process!\n";
+    inline void warnIfUnstable(double alpha1, double alpha2) {
+        if (isSecondOrderStable(alpha1, alpha2)) {
+            return;
         }
+        std::cout << "[WARN] Unstable linear model parameters: a1="
+                  << alpha1 << ", a2=" << alpha2 << '\n';
     }
-};
+}
