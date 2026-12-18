@@ -1,10 +1,10 @@
 include(GoogleTest)
 
-add_executable(unit_tests
+add_executable(ii03009_unit_tests
     test_models.cpp
     test_stability.cpp
     test_signals.cpp
 )
 
-target_link_libraries(unit_tests PRIVATE GTest::gtest_main ModelLibrary)
-gtest_discover_tests(unit_tests)
+target_link_libraries(ii03009_unit_tests PRIVATE GTest::gtest_main ii03009_ModelLibrary)
+gtest_discover_tests(ii03009_unit_tests)
