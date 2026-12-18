@@ -6,9 +6,9 @@
 	skipped="0"
 	hostname="fu"
 	time="0"
-	timestamp="2026-12-18T23:46:51"
+	timestamp="2026-12-19T00:00:24"
 	>
-	<testcase name="Stability.RejectsNonFiniteCoefficients" classname="Stability.RejectsNonFiniteCoefficients" time="0.045214" status="run">
+	<testcase name="Stability.RejectsNonFiniteCoefficients" classname="Stability.RejectsNonFiniteCoefficients" time="0.0410264" status="run">
 		<properties/>
 		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
 Note: Google Test filter = Stability.RejectsNonFiniteCoefficients
@@ -24,7 +24,7 @@ Note: Google Test filter = Stability.RejectsNonFiniteCoefficients
 [  PASSED  ] 1 test.
 </system-out>
 	</testcase>
-	<testcase name="NonlinearSimulation.UsesPreviousStateAndSquaresInput" classname="NonlinearSimulation.UsesPreviousStateAndSquaresInput" time="0.0291319" status="run">
+	<testcase name="NonlinearSimulation.UsesPreviousStateAndSquaresInput" classname="NonlinearSimulation.UsesPreviousStateAndSquaresInput" time="0.041052" status="run">
 		<properties/>
 		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
 Note: Google Test filter = NonlinearSimulation.UsesPreviousStateAndSquaresInput
@@ -40,7 +40,7 @@ Note: Google Test filter = NonlinearSimulation.UsesPreviousStateAndSquaresInput
 [  PASSED  ] 1 test.
 </system-out>
 	</testcase>
-	<testcase name="NonlinearSimulation.StaysAtRestWithZeroInput" classname="NonlinearSimulation.StaysAtRestWithZeroInput" time="0.0264335" status="run">
+	<testcase name="NonlinearSimulation.StaysAtRestWithZeroInput" classname="NonlinearSimulation.StaysAtRestWithZeroInput" time="0.0270561" status="run">
 		<properties/>
 		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
 Note: Google Test filter = NonlinearSimulation.StaysAtRestWithZeroInput
@@ -56,7 +56,7 @@ Note: Google Test filter = NonlinearSimulation.StaysAtRestWithZeroInput
 [  PASSED  ] 1 test.
 </system-out>
 	</testcase>
-	<testcase name="EulerSimulation.MatchesFirstTwoSteps" classname="EulerSimulation.MatchesFirstTwoSteps" time="0.0205864" status="run">
+	<testcase name="EulerSimulation.MatchesFirstTwoSteps" classname="EulerSimulation.MatchesFirstTwoSteps" time="0.0247095" status="run">
 		<properties/>
 		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
 Note: Google Test filter = EulerSimulation.MatchesFirstTwoSteps
@@ -72,7 +72,7 @@ Note: Google Test filter = EulerSimulation.MatchesFirstTwoSteps
 [  PASSED  ] 1 test.
 </system-out>
 	</testcase>
-	<testcase name="EulerSimulation.ConstantBiasActsEvenWhenInputIsZero" classname="EulerSimulation.ConstantBiasActsEvenWhenInputIsZero" time="0.0214297" status="run">
+	<testcase name="EulerSimulation.ConstantBiasActsEvenWhenInputIsZero" classname="EulerSimulation.ConstantBiasActsEvenWhenInputIsZero" time="0.0203867" status="run">
 		<properties/>
 		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
 Note: Google Test filter = EulerSimulation.ConstantBiasActsEvenWhenInputIsZero
@@ -88,7 +88,7 @@ Note: Google Test filter = EulerSimulation.ConstantBiasActsEvenWhenInputIsZero
 [  PASSED  ] 1 test.
 </system-out>
 	</testcase>
-	<testcase name="EulerSimulation.ApproximatesAnalyticSolutionAtOneSecond" classname="EulerSimulation.ApproximatesAnalyticSolutionAtOneSecond" time="0.0212055" status="run">
+	<testcase name="EulerSimulation.ApproximatesAnalyticSolutionAtOneSecond" classname="EulerSimulation.ApproximatesAnalyticSolutionAtOneSecond" time="0.0197126" status="run">
 		<properties/>
 		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
 Note: Google Test filter = EulerSimulation.ApproximatesAnalyticSolutionAtOneSecond
@@ -104,7 +104,7 @@ Note: Google Test filter = EulerSimulation.ApproximatesAnalyticSolutionAtOneSeco
 [  PASSED  ] 1 test.
 </system-out>
 	</testcase>
-	<testcase name="Simulation.RejectsInvalidSettings" classname="Simulation.RejectsInvalidSettings" time="0.021788" status="run">
+	<testcase name="Simulation.RejectsInvalidSettings" classname="Simulation.RejectsInvalidSettings" time="0.018288" status="run">
 		<properties/>
 		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
 Note: Google Test filter = Simulation.RejectsInvalidSettings
@@ -120,7 +120,7 @@ Note: Google Test filter = Simulation.RejectsInvalidSettings
 [  PASSED  ] 1 test.
 </system-out>
 	</testcase>
-	<testcase name="Simulation.ReportsDivergence" classname="Simulation.ReportsDivergence" time="0.0207062" status="run">
+	<testcase name="Simulation.ReportsDivergence" classname="Simulation.ReportsDivergence" time="0.0196706" status="run">
 		<properties/>
 		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
 Note: Google Test filter = Simulation.ReportsDivergence
@@ -136,7 +136,7 @@ Note: Google Test filter = Simulation.ReportsDivergence
 [  PASSED  ] 1 test.
 </system-out>
 	</testcase>
-	<testcase name="Export.UsesDistinctModelIdentifiersAndTitles" classname="Export.UsesDistinctModelIdentifiersAndTitles" time="0.021485" status="run">
+	<testcase name="Export.UsesDistinctModelIdentifiersAndTitles" classname="Export.UsesDistinctModelIdentifiersAndTitles" time="0.0207028" status="run">
 		<properties/>
 		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
 Note: Google Test filter = Export.UsesDistinctModelIdentifiersAndTitles
@@ -152,7 +152,7 @@ Note: Google Test filter = Export.UsesDistinctModelIdentifiersAndTitles
 [  PASSED  ] 1 test.
 </system-out>
 	</testcase>
-	<testcase name="Export.WritesCsvAndSvg" classname="Export.WritesCsvAndSvg" time="0.0300953" status="run">
+	<testcase name="Export.WritesCsvAndSvg" classname="Export.WritesCsvAndSvg" time="0.0278805" status="run">
 		<properties/>
 		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
 Note: Google Test filter = Export.WritesCsvAndSvg
@@ -160,15 +160,15 @@ Note: Google Test filter = Export.WritesCsvAndSvg
 [----------] Global test environment set-up.
 [----------] 1 test from Export
 [ RUN      ] Export.WritesCsvAndSvg
-[       OK ] Export.WritesCsvAndSvg (10 ms)
-[----------] 1 test from Export (10 ms total)
+[       OK ] Export.WritesCsvAndSvg (9 ms)
+[----------] 1 test from Export (9 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (10 ms total)
+[==========] 1 test from 1 test suite ran. (9 ms total)
 [  PASSED  ] 1 test.
 </system-out>
 	</testcase>
-	<testcase name="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/0" classname="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/0" time="0.0310478" status="run">
+	<testcase name="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/0" classname="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/0" time="0.0189357" status="run">
 		<properties/>
 		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
 Note: Google Test filter = RealRoots/StabilityTest.ClassifiesCharacteristicRoot/0
@@ -184,7 +184,7 @@ Note: Google Test filter = RealRoots/StabilityTest.ClassifiesCharacteristicRoot/
 [  PASSED  ] 1 test.
 </system-out>
 	</testcase>
-	<testcase name="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/1" classname="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/1" time="0.0227277" status="run">
+	<testcase name="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/1" classname="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/1" time="0.0214585" status="run">
 		<properties/>
 		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
 Note: Google Test filter = RealRoots/StabilityTest.ClassifiesCharacteristicRoot/1
@@ -200,7 +200,7 @@ Note: Google Test filter = RealRoots/StabilityTest.ClassifiesCharacteristicRoot/
 [  PASSED  ] 1 test.
 </system-out>
 	</testcase>
-	<testcase name="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/2" classname="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/2" time="0.0221277" status="run">
+	<testcase name="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/2" classname="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/2" time="0.0208735" status="run">
 		<properties/>
 		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
 Note: Google Test filter = RealRoots/StabilityTest.ClassifiesCharacteristicRoot/2
@@ -216,7 +216,7 @@ Note: Google Test filter = RealRoots/StabilityTest.ClassifiesCharacteristicRoot/
 [  PASSED  ] 1 test.
 </system-out>
 	</testcase>
-	<testcase name="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/3" classname="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/3" time="0.0257204" status="run">
+	<testcase name="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/3" classname="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/3" time="0.0195524" status="run">
 		<properties/>
 		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
 Note: Google Test filter = RealRoots/StabilityTest.ClassifiesCharacteristicRoot/3
@@ -232,7 +232,7 @@ Note: Google Test filter = RealRoots/StabilityTest.ClassifiesCharacteristicRoot/
 [  PASSED  ] 1 test.
 </system-out>
 	</testcase>
-	<testcase name="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/4" classname="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/4" time="0.0339877" status="run">
+	<testcase name="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/4" classname="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/4" time="0.019203" status="run">
 		<properties/>
 		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
 Note: Google Test filter = RealRoots/StabilityTest.ClassifiesCharacteristicRoot/4
@@ -248,7 +248,7 @@ Note: Google Test filter = RealRoots/StabilityTest.ClassifiesCharacteristicRoot/
 [  PASSED  ] 1 test.
 </system-out>
 	</testcase>
-	<testcase name="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/5" classname="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/5" time="0.0265225" status="run">
+	<testcase name="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/5" classname="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/5" time="0.0189335" status="run">
 		<properties/>
 		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
 Note: Google Test filter = RealRoots/StabilityTest.ClassifiesCharacteristicRoot/5
@@ -264,7 +264,7 @@ Note: Google Test filter = RealRoots/StabilityTest.ClassifiesCharacteristicRoot/
 [  PASSED  ] 1 test.
 </system-out>
 	</testcase>
-	<testcase name="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/6" classname="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/6" time="0.025797" status="run">
+	<testcase name="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/6" classname="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/6" time="0.0189608" status="run">
 		<properties/>
 		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
 Note: Google Test filter = RealRoots/StabilityTest.ClassifiesCharacteristicRoot/6
@@ -280,7 +280,7 @@ Note: Google Test filter = RealRoots/StabilityTest.ClassifiesCharacteristicRoot/
 [  PASSED  ] 1 test.
 </system-out>
 	</testcase>
-	<testcase name="StepResponse/LinearSimulation.MatchesHandCalculatedStepsAndSteadyState/0" classname="StepResponse/LinearSimulation.MatchesHandCalculatedStepsAndSteadyState/0" time="0.0222716" status="run">
+	<testcase name="StepResponse/LinearSimulation.MatchesHandCalculatedStepsAndSteadyState/0" classname="StepResponse/LinearSimulation.MatchesHandCalculatedStepsAndSteadyState/0" time="0.0184151" status="run">
 		<properties/>
 		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
 Note: Google Test filter = StepResponse/LinearSimulation.MatchesHandCalculatedStepsAndSteadyState/0
@@ -296,7 +296,7 @@ Note: Google Test filter = StepResponse/LinearSimulation.MatchesHandCalculatedSt
 [  PASSED  ] 1 test.
 </system-out>
 	</testcase>
-	<testcase name="StepResponse/LinearSimulation.MatchesHandCalculatedStepsAndSteadyState/1" classname="StepResponse/LinearSimulation.MatchesHandCalculatedStepsAndSteadyState/1" time="0.0222052" status="run">
+	<testcase name="StepResponse/LinearSimulation.MatchesHandCalculatedStepsAndSteadyState/1" classname="StepResponse/LinearSimulation.MatchesHandCalculatedStepsAndSteadyState/1" time="0.0206016" status="run">
 		<properties/>
 		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
 Note: Google Test filter = StepResponse/LinearSimulation.MatchesHandCalculatedStepsAndSteadyState/1
@@ -312,7 +312,7 @@ Note: Google Test filter = StepResponse/LinearSimulation.MatchesHandCalculatedSt
 [  PASSED  ] 1 test.
 </system-out>
 	</testcase>
-	<testcase name="StepResponse/LinearSimulation.MatchesHandCalculatedStepsAndSteadyState/2" classname="StepResponse/LinearSimulation.MatchesHandCalculatedStepsAndSteadyState/2" time="0.0235397" status="run">
+	<testcase name="StepResponse/LinearSimulation.MatchesHandCalculatedStepsAndSteadyState/2" classname="StepResponse/LinearSimulation.MatchesHandCalculatedStepsAndSteadyState/2" time="0.0215173" status="run">
 		<properties/>
 		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
 Note: Google Test filter = StepResponse/LinearSimulation.MatchesHandCalculatedStepsAndSteadyState/2
@@ -328,7 +328,7 @@ Note: Google Test filter = StepResponse/LinearSimulation.MatchesHandCalculatedSt
 [  PASSED  ] 1 test.
 </system-out>
 	</testcase>
-	<testcase name="StepResponse/LinearSimulation.MatchesHandCalculatedStepsAndSteadyState/3" classname="StepResponse/LinearSimulation.MatchesHandCalculatedStepsAndSteadyState/3" time="0.0245409" status="run">
+	<testcase name="StepResponse/LinearSimulation.MatchesHandCalculatedStepsAndSteadyState/3" classname="StepResponse/LinearSimulation.MatchesHandCalculatedStepsAndSteadyState/3" time="0.0225688" status="run">
 		<properties/>
 		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
 Note: Google Test filter = StepResponse/LinearSimulation.MatchesHandCalculatedStepsAndSteadyState/3
@@ -344,7 +344,7 @@ Note: Google Test filter = StepResponse/LinearSimulation.MatchesHandCalculatedSt
 [  PASSED  ] 1 test.
 </system-out>
 	</testcase>
-	<testcase name="InputModes/SignalSimulation.PassesSamplesAndHistoryToModel/0" classname="InputModes/SignalSimulation.PassesSamplesAndHistoryToModel/0" time="0.0232074" status="run">
+	<testcase name="InputModes/SignalSimulation.PassesSamplesAndHistoryToModel/0" classname="InputModes/SignalSimulation.PassesSamplesAndHistoryToModel/0" time="0.0203249" status="run">
 		<properties/>
 		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
 Note: Google Test filter = InputModes/SignalSimulation.PassesSamplesAndHistoryToModel/0
@@ -360,7 +360,7 @@ Note: Google Test filter = InputModes/SignalSimulation.PassesSamplesAndHistoryTo
 [  PASSED  ] 1 test.
 </system-out>
 	</testcase>
-	<testcase name="InputModes/SignalSimulation.PassesSamplesAndHistoryToModel/1" classname="InputModes/SignalSimulation.PassesSamplesAndHistoryToModel/1" time="0.0229576" status="run">
+	<testcase name="InputModes/SignalSimulation.PassesSamplesAndHistoryToModel/1" classname="InputModes/SignalSimulation.PassesSamplesAndHistoryToModel/1" time="0.0196605" status="run">
 		<properties/>
 		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
 Note: Google Test filter = InputModes/SignalSimulation.PassesSamplesAndHistoryToModel/1
@@ -376,7 +376,7 @@ Note: Google Test filter = InputModes/SignalSimulation.PassesSamplesAndHistoryTo
 [  PASSED  ] 1 test.
 </system-out>
 	</testcase>
-	<testcase name="InputModes/SignalSimulation.PassesSamplesAndHistoryToModel/2" classname="InputModes/SignalSimulation.PassesSamplesAndHistoryToModel/2" time="0.0223767" status="run">
+	<testcase name="InputModes/SignalSimulation.PassesSamplesAndHistoryToModel/2" classname="InputModes/SignalSimulation.PassesSamplesAndHistoryToModel/2" time="0.019104" status="run">
 		<properties/>
 		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
 Note: Google Test filter = InputModes/SignalSimulation.PassesSamplesAndHistoryToModel/2
@@ -392,7 +392,7 @@ Note: Google Test filter = InputModes/SignalSimulation.PassesSamplesAndHistoryTo
 [  PASSED  ] 1 test.
 </system-out>
 	</testcase>
-	<testcase name="ConsoleStability" classname="ConsoleStability" time="0.203351" status="run">
+	<testcase name="ConsoleStability" classname="ConsoleStability" time="0.197983" status="run">
 		<properties/>
 		<system-out></system-out>
 	</testcase>
