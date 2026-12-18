@@ -259,7 +259,11 @@ double askDouble(
 
             return value;
         }
-        catch (const std::logic_error&) {
+        catch (const std::invalid_argument&) {
+            std::cout
+                << "Invalid number. Try again.\n";
+        }
+        catch (const std::out_of_range&) {
             std::cout
                 << "Invalid number. Try again.\n";
         }
@@ -295,7 +299,11 @@ std::size_t askPositiveInt(
         try {
             return parsePositiveInt(text, label);
         }
-        catch (const std::logic_error&) {
+        catch (const std::invalid_argument&) {
+            std::cout
+                << "Enter an integer from 1 to 100000.\n";
+        }
+        catch (const std::out_of_range&) {
             std::cout
                 << "Enter an integer from 1 to 100000.\n";
         }
@@ -664,7 +672,19 @@ void runMenuSelection(std::size_t index, const Options& defaults,
         );
     }
 
-    catch (const std::exception& e) {
+    catch (const std::invalid_argument& e) {
+        std::cerr
+            << "Calculation error: "
+            << e.what()
+            << '\n';
+    }
+    catch (const std::overflow_error& e) {
+        std::cerr
+            << "Calculation error: "
+            << e.what()
+            << '\n';
+    }
+    catch (const std::ios_base::failure& e) {
         std::cerr
             << "Calculation error: "
             << e.what()
