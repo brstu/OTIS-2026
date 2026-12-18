@@ -1,0 +1,399 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Win32-ninja"
+	tests="25"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="fu"
+	time="0"
+	timestamp="2026-12-17T19:21:10"
+	>
+	<testcase name="Stability.RejectsNonFiniteCoefficients" classname="Stability.RejectsNonFiniteCoefficients" time="0.0221185" status="run">
+		<properties/>
+		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = Stability.RejectsNonFiniteCoefficients
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Stability
+[ RUN      ] Stability.RejectsNonFiniteCoefficients
+[       OK ] Stability.RejectsNonFiniteCoefficients (0 ms)
+[----------] 1 test from Stability (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+</system-out>
+	</testcase>
+	<testcase name="NonlinearSimulation.UsesPreviousStateAndSquaresInput" classname="NonlinearSimulation.UsesPreviousStateAndSquaresInput" time="0.0194829" status="run">
+		<properties/>
+		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = NonlinearSimulation.UsesPreviousStateAndSquaresInput
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from NonlinearSimulation
+[ RUN      ] NonlinearSimulation.UsesPreviousStateAndSquaresInput
+[       OK ] NonlinearSimulation.UsesPreviousStateAndSquaresInput (0 ms)
+[----------] 1 test from NonlinearSimulation (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+</system-out>
+	</testcase>
+	<testcase name="NonlinearSimulation.StaysAtRestWithZeroInput" classname="NonlinearSimulation.StaysAtRestWithZeroInput" time="0.0189339" status="run">
+		<properties/>
+		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = NonlinearSimulation.StaysAtRestWithZeroInput
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from NonlinearSimulation
+[ RUN      ] NonlinearSimulation.StaysAtRestWithZeroInput
+[       OK ] NonlinearSimulation.StaysAtRestWithZeroInput (0 ms)
+[----------] 1 test from NonlinearSimulation (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+</system-out>
+	</testcase>
+	<testcase name="EulerSimulation.MatchesFirstTwoSteps" classname="EulerSimulation.MatchesFirstTwoSteps" time="0.0210374" status="run">
+		<properties/>
+		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = EulerSimulation.MatchesFirstTwoSteps
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from EulerSimulation
+[ RUN      ] EulerSimulation.MatchesFirstTwoSteps
+[       OK ] EulerSimulation.MatchesFirstTwoSteps (0 ms)
+[----------] 1 test from EulerSimulation (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+</system-out>
+	</testcase>
+	<testcase name="EulerSimulation.ConstantBiasActsEvenWhenInputIsZero" classname="EulerSimulation.ConstantBiasActsEvenWhenInputIsZero" time="0.0202852" status="run">
+		<properties/>
+		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = EulerSimulation.ConstantBiasActsEvenWhenInputIsZero
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from EulerSimulation
+[ RUN      ] EulerSimulation.ConstantBiasActsEvenWhenInputIsZero
+[       OK ] EulerSimulation.ConstantBiasActsEvenWhenInputIsZero (0 ms)
+[----------] 1 test from EulerSimulation (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+</system-out>
+	</testcase>
+	<testcase name="EulerSimulation.ApproximatesAnalyticSolutionAtOneSecond" classname="EulerSimulation.ApproximatesAnalyticSolutionAtOneSecond" time="0.0190848" status="run">
+		<properties/>
+		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = EulerSimulation.ApproximatesAnalyticSolutionAtOneSecond
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from EulerSimulation
+[ RUN      ] EulerSimulation.ApproximatesAnalyticSolutionAtOneSecond
+[       OK ] EulerSimulation.ApproximatesAnalyticSolutionAtOneSecond (0 ms)
+[----------] 1 test from EulerSimulation (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+</system-out>
+	</testcase>
+	<testcase name="Simulation.RejectsInvalidSettings" classname="Simulation.RejectsInvalidSettings" time="0.0198004" status="run">
+		<properties/>
+		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = Simulation.RejectsInvalidSettings
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Simulation
+[ RUN      ] Simulation.RejectsInvalidSettings
+[       OK ] Simulation.RejectsInvalidSettings (0 ms)
+[----------] 1 test from Simulation (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+</system-out>
+	</testcase>
+	<testcase name="Simulation.ReportsDivergence" classname="Simulation.ReportsDivergence" time="0.0185122" status="run">
+		<properties/>
+		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = Simulation.ReportsDivergence
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Simulation
+[ RUN      ] Simulation.ReportsDivergence
+[       OK ] Simulation.ReportsDivergence (0 ms)
+[----------] 1 test from Simulation (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+</system-out>
+	</testcase>
+	<testcase name="Export.UsesDistinctModelIdentifiersAndTitles" classname="Export.UsesDistinctModelIdentifiersAndTitles" time="0.0185283" status="run">
+		<properties/>
+		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = Export.UsesDistinctModelIdentifiersAndTitles
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Export
+[ RUN      ] Export.UsesDistinctModelIdentifiersAndTitles
+[       OK ] Export.UsesDistinctModelIdentifiersAndTitles (0 ms)
+[----------] 1 test from Export (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+</system-out>
+	</testcase>
+	<testcase name="Export.WritesCsvAndSvg" classname="Export.WritesCsvAndSvg" time="0.0204801" status="run">
+		<properties/>
+		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = Export.WritesCsvAndSvg
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Export
+[ RUN      ] Export.WritesCsvAndSvg
+[       OK ] Export.WritesCsvAndSvg (2 ms)
+[----------] 1 test from Export (2 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (2 ms total)
+[  PASSED  ] 1 test.
+</system-out>
+	</testcase>
+	<testcase name="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/0" classname="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/0" time="0.0173539" status="run">
+		<properties/>
+		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = RealRoots/StabilityTest.ClassifiesCharacteristicRoot/0
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RealRoots/StabilityTest
+[ RUN      ] RealRoots/StabilityTest.ClassifiesCharacteristicRoot/0
+[       OK ] RealRoots/StabilityTest.ClassifiesCharacteristicRoot/0 (0 ms)
+[----------] 1 test from RealRoots/StabilityTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+</system-out>
+	</testcase>
+	<testcase name="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/1" classname="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/1" time="0.0207974" status="run">
+		<properties/>
+		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = RealRoots/StabilityTest.ClassifiesCharacteristicRoot/1
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RealRoots/StabilityTest
+[ RUN      ] RealRoots/StabilityTest.ClassifiesCharacteristicRoot/1
+[       OK ] RealRoots/StabilityTest.ClassifiesCharacteristicRoot/1 (0 ms)
+[----------] 1 test from RealRoots/StabilityTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+</system-out>
+	</testcase>
+	<testcase name="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/2" classname="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/2" time="0.0198441" status="run">
+		<properties/>
+		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = RealRoots/StabilityTest.ClassifiesCharacteristicRoot/2
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RealRoots/StabilityTest
+[ RUN      ] RealRoots/StabilityTest.ClassifiesCharacteristicRoot/2
+[       OK ] RealRoots/StabilityTest.ClassifiesCharacteristicRoot/2 (0 ms)
+[----------] 1 test from RealRoots/StabilityTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+</system-out>
+	</testcase>
+	<testcase name="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/3" classname="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/3" time="0.0182419" status="run">
+		<properties/>
+		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = RealRoots/StabilityTest.ClassifiesCharacteristicRoot/3
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RealRoots/StabilityTest
+[ RUN      ] RealRoots/StabilityTest.ClassifiesCharacteristicRoot/3
+[       OK ] RealRoots/StabilityTest.ClassifiesCharacteristicRoot/3 (0 ms)
+[----------] 1 test from RealRoots/StabilityTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+</system-out>
+	</testcase>
+	<testcase name="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/4" classname="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/4" time="0.0261165" status="run">
+		<properties/>
+		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = RealRoots/StabilityTest.ClassifiesCharacteristicRoot/4
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RealRoots/StabilityTest
+[ RUN      ] RealRoots/StabilityTest.ClassifiesCharacteristicRoot/4
+[       OK ] RealRoots/StabilityTest.ClassifiesCharacteristicRoot/4 (0 ms)
+[----------] 1 test from RealRoots/StabilityTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+</system-out>
+	</testcase>
+	<testcase name="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/5" classname="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/5" time="0.0184987" status="run">
+		<properties/>
+		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = RealRoots/StabilityTest.ClassifiesCharacteristicRoot/5
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RealRoots/StabilityTest
+[ RUN      ] RealRoots/StabilityTest.ClassifiesCharacteristicRoot/5
+[       OK ] RealRoots/StabilityTest.ClassifiesCharacteristicRoot/5 (0 ms)
+[----------] 1 test from RealRoots/StabilityTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+</system-out>
+	</testcase>
+	<testcase name="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/6" classname="RealRoots/StabilityTest.ClassifiesCharacteristicRoot/6" time="0.0187965" status="run">
+		<properties/>
+		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = RealRoots/StabilityTest.ClassifiesCharacteristicRoot/6
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RealRoots/StabilityTest
+[ RUN      ] RealRoots/StabilityTest.ClassifiesCharacteristicRoot/6
+[       OK ] RealRoots/StabilityTest.ClassifiesCharacteristicRoot/6 (0 ms)
+[----------] 1 test from RealRoots/StabilityTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+</system-out>
+	</testcase>
+	<testcase name="StepResponse/LinearSimulation.MatchesHandCalculatedStepsAndSteadyState/0" classname="StepResponse/LinearSimulation.MatchesHandCalculatedStepsAndSteadyState/0" time="0.0214561" status="run">
+		<properties/>
+		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = StepResponse/LinearSimulation.MatchesHandCalculatedStepsAndSteadyState/0
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from StepResponse/LinearSimulation
+[ RUN      ] StepResponse/LinearSimulation.MatchesHandCalculatedStepsAndSteadyState/0
+[       OK ] StepResponse/LinearSimulation.MatchesHandCalculatedStepsAndSteadyState/0 (0 ms)
+[----------] 1 test from StepResponse/LinearSimulation (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+</system-out>
+	</testcase>
+	<testcase name="StepResponse/LinearSimulation.MatchesHandCalculatedStepsAndSteadyState/1" classname="StepResponse/LinearSimulation.MatchesHandCalculatedStepsAndSteadyState/1" time="0.0210655" status="run">
+		<properties/>
+		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = StepResponse/LinearSimulation.MatchesHandCalculatedStepsAndSteadyState/1
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from StepResponse/LinearSimulation
+[ RUN      ] StepResponse/LinearSimulation.MatchesHandCalculatedStepsAndSteadyState/1
+[       OK ] StepResponse/LinearSimulation.MatchesHandCalculatedStepsAndSteadyState/1 (0 ms)
+[----------] 1 test from StepResponse/LinearSimulation (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+</system-out>
+	</testcase>
+	<testcase name="StepResponse/LinearSimulation.MatchesHandCalculatedStepsAndSteadyState/2" classname="StepResponse/LinearSimulation.MatchesHandCalculatedStepsAndSteadyState/2" time="0.0209605" status="run">
+		<properties/>
+		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = StepResponse/LinearSimulation.MatchesHandCalculatedStepsAndSteadyState/2
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from StepResponse/LinearSimulation
+[ RUN      ] StepResponse/LinearSimulation.MatchesHandCalculatedStepsAndSteadyState/2
+[       OK ] StepResponse/LinearSimulation.MatchesHandCalculatedStepsAndSteadyState/2 (0 ms)
+[----------] 1 test from StepResponse/LinearSimulation (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+</system-out>
+	</testcase>
+	<testcase name="StepResponse/LinearSimulation.MatchesHandCalculatedStepsAndSteadyState/3" classname="StepResponse/LinearSimulation.MatchesHandCalculatedStepsAndSteadyState/3" time="0.0187607" status="run">
+		<properties/>
+		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = StepResponse/LinearSimulation.MatchesHandCalculatedStepsAndSteadyState/3
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from StepResponse/LinearSimulation
+[ RUN      ] StepResponse/LinearSimulation.MatchesHandCalculatedStepsAndSteadyState/3
+[       OK ] StepResponse/LinearSimulation.MatchesHandCalculatedStepsAndSteadyState/3 (0 ms)
+[----------] 1 test from StepResponse/LinearSimulation (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+</system-out>
+	</testcase>
+	<testcase name="InputModes/SignalSimulation.PassesSamplesAndHistoryToModel/0" classname="InputModes/SignalSimulation.PassesSamplesAndHistoryToModel/0" time="0.0174288" status="run">
+		<properties/>
+		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = InputModes/SignalSimulation.PassesSamplesAndHistoryToModel/0
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from InputModes/SignalSimulation
+[ RUN      ] InputModes/SignalSimulation.PassesSamplesAndHistoryToModel/0
+[       OK ] InputModes/SignalSimulation.PassesSamplesAndHistoryToModel/0 (0 ms)
+[----------] 1 test from InputModes/SignalSimulation (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+</system-out>
+	</testcase>
+	<testcase name="InputModes/SignalSimulation.PassesSamplesAndHistoryToModel/1" classname="InputModes/SignalSimulation.PassesSamplesAndHistoryToModel/1" time="0.018608" status="run">
+		<properties/>
+		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = InputModes/SignalSimulation.PassesSamplesAndHistoryToModel/1
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from InputModes/SignalSimulation
+[ RUN      ] InputModes/SignalSimulation.PassesSamplesAndHistoryToModel/1
+[       OK ] InputModes/SignalSimulation.PassesSamplesAndHistoryToModel/1 (0 ms)
+[----------] 1 test from InputModes/SignalSimulation (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+</system-out>
+	</testcase>
+	<testcase name="InputModes/SignalSimulation.PassesSamplesAndHistoryToModel/2" classname="InputModes/SignalSimulation.PassesSamplesAndHistoryToModel/2" time="0.0177106" status="run">
+		<properties/>
+		<system-out>Running main() from _deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = InputModes/SignalSimulation.PassesSamplesAndHistoryToModel/2
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from InputModes/SignalSimulation
+[ RUN      ] InputModes/SignalSimulation.PassesSamplesAndHistoryToModel/2
+[       OK ] InputModes/SignalSimulation.PassesSamplesAndHistoryToModel/2 (0 ms)
+[----------] 1 test from InputModes/SignalSimulation (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+</system-out>
+	</testcase>
+	<testcase name="ConsoleStability" classname="ConsoleStability" time="0.117514" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+</testsuite>

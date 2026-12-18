@@ -1,0 +1,27 @@
+set(model_sources models.cpp simulation.cpp stability.cpp)
+add_library(otis_ii03003_task02_models STATIC ${model_sources})
+target_include_directories(otis_ii03003_task02_models PUBLIC include)
+target_compile_features(otis_ii03003_task02_models PUBLIC cxx_std_17)
+
+if(OTIS_COVERAGE)
+    if(NOT CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+        message(FATAL_ERROR "OTIS_COVERAGE requires GCC and gcov")
+    endif()
+    target_compile_options(otis_ii03003_task02_models PRIVATE --coverage -O0 -g)
+    target_link_options(otis_ii03003_task02_models INTERFACE --coverage)
+endif()
+
+add_executable(otis_ii03003_task02 main.cpp)
+if(OTIS_COVERAGE)
+    # The interactive application can run independently of the coverage environment.
+    add_library(otis_ii03003_task02_app_models STATIC ${model_sources})
+    target_include_directories(otis_ii03003_task02_app_models PUBLIC include)
+    target_compile_features(otis_ii03003_task02_app_models PUBLIC cxx_std_17)
+    target_link_libraries(otis_ii03003_task02 PRIVATE otis_ii03003_task02_app_models)
+else()
+    target_link_libraries(otis_ii03003_task02 PRIVATE otis_ii03003_task02_models)
+endif()
+if(WIN32)
+    target_link_libraries(otis_ii03003_task02 PRIVATE shell32)
+endif()
+

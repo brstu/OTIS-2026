@@ -1,0 +1,5 @@
+Module | Covered lines / total | Line coverage
+models.cpp | 29/29 | 100,00%
+simulation.cpp | 143/167 | 85,63%
+stability.cpp | 4/4 | 100,00%
+Total | 176/200 | 88,00%

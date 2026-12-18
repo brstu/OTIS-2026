@@ -1,0 +1,89 @@
+
+#pragma once
+
+#include <cstddef>
+#include <string>
+#include <vector>
+
+struct SimulationState {
+    std::size_t step;
+    double y;
+    double yPrevious;
+    double u;
+    const std::vector<double>& inputs;
+    double dt;
+};
+
+// Абстрактный базовый класс
+class Model {
+public:
+    virtual ~Model() = default;
+
+    virtual std::string id() const = 0;
+    virtual std::string title() const = 0;
+
+    virtual double nextStep(
+        const SimulationState& state
+    ) const = 0;
+};
+
+// Модель 1.2 — линейная с задержкой
+class DelayedLinearModel final : public Model {
+public:
+    DelayedLinearModel(
+        double a,
+        double b,
+        std::size_t delay
+    );
+
+    std::string id() const override;
+    std::string title() const override;
+
+    double nextStep(
+        const SimulationState& state
+    ) const override;
+
+private:
+    double a_;
+    double b_;
+    std::size_t delay_;
+};
+
+// Модель 2.6 — нелинейная
+class PolynomialNonlinearModel final : public Model {
+public:
+    PolynomialNonlinearModel(
+        double a1,
+        double a2,
+        double b
+    );
+
+    std::string id() const override;
+    std::string title() const override;
+
+    double nextStep(
+        const SimulationState& state
+    ) const override;
+
+private:
+    double a1_;
+    double a2_;
+    double b_;
+};
+
+// Модель 3.10 — метод Эйлера
+class OffsetEulerModel final : public Model {
+public:
+    OffsetEulerModel(double a, double b);
+
+    std::string id() const override;
+    std::string title() const override;
+
+    double nextStep(
+        const SimulationState& state
+    ) const override;
+
+private:
+    double a_;
+    double b_;
+};
