@@ -1,0 +1,10 @@
+PROJECT_NAME = "OTIS Lab 3 - Variant 12"
+OUTPUT_DIRECTORY = doc
+INPUT = src ../task_01/src/include/models.hpp
+RECURSIVE = YES
+FILE_PATTERNS = *.hpp *.cpp
+GENERATE_HTML = YES
+GENERATE_LATEX = NO
+QUIET = YES
+WARN_IF_UNDOCUMENTED = NO
+
