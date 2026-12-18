@@ -1,0 +1,8 @@
+var searchData=
+[
+  ['save_5ftable_5fto_5ffile_0',['save_table_to_file',['../_table_output_8cpp.html#a15c806248fb729d1b09edc7ae4e879ff',1,'save_table_to_file(const vector&lt; SimRow &gt; &amp;rows, const string &amp;filename):&#160;TableOutput.cpp'],['../_table_output_8h.html#aba0e4de39edb21ca2e8edd7c997f401a',1,'save_table_to_file(const std::vector&lt; SimRow &gt; &amp;rows, const std::string &amp;filename):&#160;TableOutput.h']]],
+  ['selectmode_1',['selectMode',['../task__03_2src_2main_8cpp.html#abd9c5882f22b514430241ad0e25c6082',1,'main.cpp']]],
+  ['simple_5fdifferential_5fequation_2',['Simple_Differential_Equation',['../class_simple___differential___equation.html#a9c82eb3daf43a72a1d51215790b97d80',1,'Simple_Differential_Equation']]],
+  ['simulate_3',['simulate',['../task__03_2src_2main_8cpp.html#a73287fa2c7a641f1317b46a2a9bcf246',1,'simulate(IPlant &amp;plant, PIDController &amp;pid, double w, int mode, int n, double eps, std::ofstream &amp;file):&#160;main.cpp'],['../_table_output_8cpp.html#ae2b7f8d00546b6e480b1c3f8403c49a2',1,'simulate(Model &amp;m, int steps):&#160;TableOutput.cpp'],['../_table_output_8h.html#a99ccd5500a54975cce6b7f29badee310',1,'simulate(Model &amp;m, int steps):&#160;TableOutput.cpp']]],
+  ['step_4',['step',['../class_i_plant.html#a6dd0fb035389a266fdc235902e8480df',1,'IPlant::step()'],['../class_linear_plant.html#a87f2d85733bfb85dea4d60db515491f9',1,'LinearPlant::step()'],['../class_non_linear_plant.html#a9fc760f4428316b9066dfee98602531e',1,'NonLinearPlant::step()'],['../class_diff_eq_plant.html#ac82a4a0328b4eaa4b053682e8db2d52c',1,'DiffEqPlant::step()']]]
+];

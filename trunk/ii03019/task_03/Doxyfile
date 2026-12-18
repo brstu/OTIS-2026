@@ -1,0 +1,11 @@
+PROJECT_NAME      = "OTIS task_03 - PID"
+OUTPUT_DIRECTORY  = doc
+INPUT             = src/ ../task_01/src ../task_02/src
+FILE_PATTERNS     = *.h *.cpp
+RECURSIVE         = YES
+EXCLUDE           = ../task_01/src/main.cpp
+EXCLUDE           = ../task_01/src/Plotter.h ../task_01/src/Plotter.cpp
+GENERATE_HTML     = YES
+GENERATE_LATEX    = NO
+EXTRACT_ALL       = YES
+QUIET             = YES
