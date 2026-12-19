@@ -11,8 +11,9 @@
 <br><br><br>
 
 <p align="right">Выполнил:</p>
-<p align="right">студент 2 курса группы ИИ-29</p>
-<p align="right">Годованный Юрий Максимович</p>
+<p align="right">Студент 2 курса</p>
+<p align="right">Группы ИИ-29</p>
+<p align="right">Годованный Ю.М.</p>
 
 <p align="right">Проверил:</p>
 <p align="right">Дворанинович Д. А.</p>
