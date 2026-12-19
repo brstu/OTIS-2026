@@ -304,7 +304,7 @@ void printParameters(
 }
 
 bool runSimulation(
-    model& plant,
+    const model& plant,
     PIDController& pid,
     const SimulationMode& mode,
     double setpoint
