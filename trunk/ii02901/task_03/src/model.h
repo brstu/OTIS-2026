@@ -1,51 +1,51 @@
 #pragma once
 
-class model {
+// Реализация моделей для задания 03.
+class IModel {
 public:
+    virtual ~IModel() = default;
 
-	virtual ~model() = default;
-	virtual double step(double y_tau, double u_tau) = 0;
-
+    virtual double step(double previous_state, double control_input) const = 0;
 };
 
-class model1_1 : public model {
+class LinearStateUpdate final : public IModel {
 private:
-
-	double a;
-	double b;
+    double state_multiplier_;
+    double control_multiplier_;
 
 public:
+    LinearStateUpdate(double state_multiplier, double control_multiplier);
 
-	model1_1(double a, double b);
-	double step(double y_tau, double u_tau) override;
-
+    double step(double previous_state, double control_input) const override;
 };
 
-class model2_3 : public model {
+class DeadZoneStateUpdate final : public IModel {
 private:
+    double state_multiplier_;
+    double control_multiplier_;
+    double limit_;
 
-	double a;
-	double b;
-	double delta;
-
-	double deadzone(double u) const;
+    static double apply_limit(double value, double limit);
 
 public:
+    DeadZoneStateUpdate(double state_multiplier, double control_multiplier, double limit);
 
-	model2_3(double a, double b, double delta);
-	double step(double y_tau, double u_tau) override;
-
+    double step(double previous_state, double control_input) const override;
 };
 
-class model3_5 : public model {
+class SinusoidalStateUpdate final : public IModel {
 private:
-
-	double b;
-	double dt;
+    double control_multiplier_;
+    double time_delta_;
 
 public:
+    SinusoidalStateUpdate(double control_multiplier, double time_delta);
 
-	model3_5(double b, double dt);
-	double step(double y_tau, double u_tau) override;
-
+    double step(double previous_state, double control_input) const override;
 };
+
+// Совместимость со старыми именами.
+using model = IModel;
+using model1_1 = LinearStateUpdate;
+using model2_3 = DeadZoneStateUpdate;
+using model3_5 = SinusoidalStateUpdate;

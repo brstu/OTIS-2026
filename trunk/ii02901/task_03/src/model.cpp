@@ -1,30 +1,50 @@
 #include <cmath>
 #include "model.h"
 
-model1_1::model1_1(double a, double b) : a(a), b(b) {}
+LinearStateUpdate::LinearStateUpdate(double state_multiplier, double control_multiplier)
+    : state_multiplier_(state_multiplier),
+      control_multiplier_(control_multiplier) {}
 
-double model1_1::step(double y_tau, double u_tau) {
-	return a * y_tau + b * u_tau;
+double LinearStateUpdate::step(double previous_state, double control_input) const {
+    return state_multiplier_ * previous_state + control_multiplier_ * control_input;
 }
 
-double model2_3::deadzone(double u) const {
-	if (u > delta) {
-		return u - delta;
-	}
-	if (u < -delta) {
-		return u + delta;
-	}
-	return 0.0;
+DeadZoneStateUpdate::DeadZoneStateUpdate(
+    double state_multiplier,
+    double control_multiplier,
+    double limit
+)
+    : state_multiplier_(state_multiplier),
+      control_multiplier_(control_multiplier),
+      limit_(limit) {}
+
+double DeadZoneStateUpdate::apply_limit(double value, double limit) {
+    if (value > limit) {
+        return value - limit;
+    }
+
+    if (value < -limit) {
+        return value + limit;
+    }
+
+    return 0.0;
 }
 
-model2_3::model2_3(double a, double b, double delta) : a(a), b(b), delta(delta) {}
+double DeadZoneStateUpdate::step(double previous_state, double control_input) const {
+    const double corrected_input = apply_limit(control_input, limit_);
 
-double model2_3::step(double y_tau, double u_tau) {
-	return a * y_tau + b * deadzone(u_tau);
+    return state_multiplier_ * previous_state + control_multiplier_ * corrected_input;
 }
 
-model3_5::model3_5(double b, double dt) : b(b), dt(dt) {}
+SinusoidalStateUpdate::SinusoidalStateUpdate(
+    double control_multiplier,
+    double time_delta
+)
+    : control_multiplier_(control_multiplier),
+      time_delta_(time_delta) {}
 
-double model3_5::step(double y_tau, double u_tau) {
-	return y_tau + dt * b * std::sin(u_tau);
+double SinusoidalStateUpdate::step(double previous_state, double control_input) const {
+    const double sinus_component = std::sin(control_input);
+
+    return previous_state + time_delta_ * control_multiplier_ * sinus_component;
 }
