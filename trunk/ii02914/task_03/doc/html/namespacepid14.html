@@ -1,0 +1,421 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.18.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>ОТИС • Лабораторная работа № 3: Пространство имен pid14</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="codefolding.js"></script>
+<script type="text/javascript" src="clipboard.js"></script>
+<script type="text/javascript" src="cookie.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr id="projectrow">
+  <td id="projectalign">
+   <div id="projectname">ОТИС • Лабораторная работа № 3<span id="projectnumber">&#160;Вариант 13</span>
+   </div>
+   <div id="projectbrief">Курилюк А. С. · ИИ-29 · ПИД-регулятор температуры</div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Создано системой Doxygen 1.18.0 -->
+<script type="text/javascript">
+let searchBox = new SearchBox("searchBox", "search/",'.html');
+</script>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', codefold.init);
+</script>
+<script type="application/json" id="doxygen-config">
+{
+  "relPath": "",
+  "generateTreeView": false,
+  "searchEngine": true,
+  "serverBasedSearch": false,
+  "disableIndex": false,
+  "dynamicMenus": true,
+  "fullSidebar": false
+}
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<div id="main-nav-mobile">
+<div class="sm sm-dox"><input id="main-menu-state" type="checkbox"/>
+<label class="main-menu-btn" for="main-menu-state">
+<span class="main-menu-btn-icon"></span> Toggle main menu visibility</label>
+<span id="searchBoxPos1"></span>
+</div>
+</div><!-- main-nav-mobile -->
+<div id="main-nav">
+  <ul class="sm sm-dox" id="main-menu">
+    <li id="searchBoxPos2">
+        <div id="MSearchBox" class="MSearchBoxInactive">
+        <span class="left">
+          <span id="MSearchSelect" class="search-icon"><span class="search-icon-dropdown"></span></span>
+          <input type="text" id="MSearchField" value="" placeholder="Поиск" accesskey="S"/>
+          </span><span class="right">
+            <a id="MSearchClose" href="javascript:searchBox.CloseResultsWindow()"><div id="MSearchCloseImg" class="close-icon"></div></a>
+          </span>
+        </div>
+    </li>
+  </ul>
+</div><!-- main-nav -->
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Загрузка...</div>
+<div class="SRStatus" id="Searching">Поиск...</div>
+<div class="SRStatus" id="NoMatches">Не найдено</div>
+</div>
+</div>
+</div>
+</div>
+
+</div><!-- top -->
+<div id="doc-content">
+<div class="header">
+  <div class="summary">
+<a href="#nested-classes">Классы</a> &#124;
+<a href="#enum-members">Перечисления</a> &#124;
+<a href="#func-members">Функции</a>  </div>
+  <div class="headertitle"><div class="title">Пространство имен pid14</div></div>
+</div><!--header-->
+<div class="contents">
+
+<p>Модели и дискретный регулятор группы ИИ-29, вариант 13.  
+<a href="#details">Подробнее...</a></p>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Классы</h2></td></tr>
+<tr class="memitem:Controller" id="r_Controller"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classpid14_1_1_controller.html">Controller</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Регулятор с памятью двух ошибок и ограничением управляющего сигнала.  <a href="classpid14_1_1_controller.html#details">Подробнее...</a><br /></td></tr>
+<tr class="memitem:Decay" id="r_Decay"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classpid14_1_1_decay.html">Decay</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Модель 3.1. Свободное затухание не зависит от управляющего воздействия.  <a href="classpid14_1_1_decay.html#details">Подробнее...</a><br /></td></tr>
+<tr class="memitem:Experiment" id="r_Experiment"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structpid14_1_1_experiment.html">Experiment</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Настройки одного запуска. По умолчанию воспроизводится опыт при 20 °C.  <a href="structpid14_1_1_experiment.html#details">Подробнее...</a><br /></td></tr>
+<tr class="memitem:Gains" id="r_Gains"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structpid14_1_1_gains.html">Gains</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Коэффициенты регулятора в параллельной форме.  <a href="structpid14_1_1_gains.html#details">Подробнее...</a><br /></td></tr>
+<tr class="memitem:Linear" id="r_Linear"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classpid14_1_1_linear.html">Linear</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Модель 1.3 с двумя отсчётами температуры и y(-1) = y(0) = 0.  <a href="classpid14_1_1_linear.html#details">Подробнее...</a><br /></td></tr>
+<tr class="memitem:Plant" id="r_Plant"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classpid14_1_1_plant.html">Plant</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Абстрактный объект. Каждый экземпляр хранит собственное состояние.  <a href="classpid14_1_1_plant.html#details">Подробнее...</a><br /></td></tr>
+<tr class="memitem:Relay" id="r_Relay"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classpid14_1_1_relay.html">Relay</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Модель 2.7 с реле и порогами ±0,2.  <a href="classpid14_1_1_relay.html#details">Подробнее...</a><br /></td></tr>
+<tr class="memitem:Result" id="r_Result"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structpid14_1_1_result.html">Result</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">История опыта, включая случай остановки без единого шага.  <a href="structpid14_1_1_result.html#details">Подробнее...</a><br /></td></tr>
+<tr class="memitem:Sample" id="r_Sample"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structpid14_1_1_sample.html">Sample</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Одна строка таблицы с синхронными значениями обеих траекторий.  <a href="structpid14_1_1_sample.html#details">Подробнее...</a><br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
+Перечисления</h2></td></tr>
+<tr class="memitem:add6c3a894c28d72cbe00d14e316b9f97" id="r_add6c3a894c28d72cbe00d14e316b9f97"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#add6c3a894c28d72cbe00d14e316b9f97">Mode</a> { <b>fixed</b>
+, <b>tolerance</b>
+ }</td></tr>
+<tr class="memdesc:add6c3a894c28d72cbe00d14e316b9f97"><td class="mdescLeft">&#160;</td><td class="mdescRight">Фиксированная длина или первое попадание в заданный допуск.  <a href="#add6c3a894c28d72cbe00d14e316b9f97">Подробнее...</a><br /></td></tr>
+<tr class="memitem:a19a8dcbdaf51f82703f5a371c0ef5402" id="r_a19a8dcbdaf51f82703f5a371c0ef5402"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#a19a8dcbdaf51f82703f5a371c0ef5402">Stop</a> { <b>completed</b>
+, <b>reached</b>
+, <b>exhausted</b>
+ }</td></tr>
+<tr class="memdesc:a19a8dcbdaf51f82703f5a371c0ef5402"><td class="mdescLeft">&#160;</td><td class="mdescRight">Причина завершения расчёта.  <a href="#a19a8dcbdaf51f82703f5a371c0ef5402">Подробнее...</a><br /></td></tr>
+<tr class="memitem:ab0a25210e039eb3153e1ad957e6e8f8a" id="r_ab0a25210e039eb3153e1ad957e6e8f8a"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#ab0a25210e039eb3153e1ad957e6e8f8a">Kind</a> { <b>linear</b> = 1
+, <b>relay</b> = 2
+, <b>decay</b> = 3
+ }</td></tr>
+<tr class="memdesc:ab0a25210e039eb3153e1ad957e6e8f8a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Номер пункта меню соответствует одному из трёх объектов.  <a href="#ab0a25210e039eb3153e1ad957e6e8f8a">Подробнее...</a><br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
+Функции</h2></td></tr>
+<tr class="memitem:a4de3a958240c65216a31944b976a56f1" id="r_a4de3a958240c65216a31944b976a56f1"><td class="memItemLeft"><a class="el" href="structpid14_1_1_result.html">Result</a>&#160;</td><td class="memItemRight"><a class="el" href="#a4de3a958240c65216a31944b976a56f1">simulate</a> (const <a class="el" href="structpid14_1_1_experiment.html">Experiment</a> &amp;config)</td></tr>
+<tr class="memdesc:a4de3a958240c65216a31944b976a56f1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Моделирует контур ПИД и реакцию на постоянную ступень.  <br /></td></tr>
+<tr class="memitem:a734f5643c7e8ed5cf8811925f9389674" id="r_a734f5643c7e8ed5cf8811925f9389674"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a734f5643c7e8ed5cf8811925f9389674">writeCsv</a> (std::ostream &amp;out, const <a class="el" href="structpid14_1_1_result.html">Result</a> &amp;result)</td></tr>
+<tr class="memdesc:a734f5643c7e8ed5cf8811925f9389674"><td class="mdescLeft">&#160;</td><td class="mdescRight">Записывает заголовок и ровно одну строку на каждое применение управления.  <br /></td></tr>
+<tr class="memitem:a8ec84143f8188a2bae3ac70cbae757d7" id="r_a8ec84143f8188a2bae3ac70cbae757d7"><td class="memItemLeft">const char *&#160;</td><td class="memItemRight"><a class="el" href="#a8ec84143f8188a2bae3ac70cbae757d7">message</a> (<a class="el" href="#a19a8dcbdaf51f82703f5a371c0ef5402">Stop</a> stop)</td></tr>
+<tr class="memdesc:a8ec84143f8188a2bae3ac70cbae757d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Возвращает сообщение о фактической причине остановки.  <br /></td></tr>
+<tr class="memitem:a11f840c796476d3adae21580954e4f0f" id="r_a11f840c796476d3adae21580954e4f0f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a11f840c796476d3adae21580954e4f0f">writeSvg</a> (std::ostream &amp;out, const <a class="el" href="structpid14_1_1_result.html">Result</a> &amp;result)</td></tr>
+<tr class="memdesc:a11f840c796476d3adae21580954e4f0f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Изображает температуру, задание, разомкнутый контур и управление.  <br /></td></tr>
+<tr class="memitem:a1b59224cb49a6539f4ab90c472931c76" id="r_a1b59224cb49a6539f4ab90c472931c76"><td class="memItemLeft">std::unique_ptr&lt; <a class="el" href="classpid14_1_1_plant.html">Plant</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a1b59224cb49a6539f4ab90c472931c76">makePlant</a> (<a class="el" href="#ab0a25210e039eb3153e1ad957e6e8f8a">Kind</a> kind)</td></tr>
+<tr class="memdesc:a1b59224cb49a6539f4ab90c472931c76"><td class="mdescLeft">&#160;</td><td class="mdescRight">Создаёт новый объект с начальными условиями первой работы.  <br /></td></tr>
+<tr class="memitem:a70597ba276e3e41f10136d54a5fe4262" id="r_a70597ba276e3e41f10136d54a5fe4262"><td class="memItemLeft">double&#160;</td><td class="memItemRight"><a class="el" href="#a70597ba276e3e41f10136d54a5fe4262">period</a> (<a class="el" href="#ab0a25210e039eb3153e1ad957e6e8f8a">Kind</a> kind)</td></tr>
+<tr class="memdesc:a70597ba276e3e41f10136d54a5fe4262"><td class="mdescLeft">&#160;</td><td class="mdescRight">Возвращает период дискретизации объекта и регулятора.  <br /></td></tr>
+<tr class="memitem:a7076d583a004802c77dca5f89d7f10f1" id="r_a7076d583a004802c77dca5f89d7f10f1"><td class="memItemLeft">const char *&#160;</td><td class="memItemRight"><a class="el" href="#a7076d583a004802c77dca5f89d7f10f1">label</a> (<a class="el" href="#ab0a25210e039eb3153e1ad957e6e8f8a">Kind</a> kind)</td></tr>
+<tr class="memdesc:a7076d583a004802c77dca5f89d7f10f1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Возвращает номер математической модели для заголовка графика.  <br /></td></tr>
+</table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Подробное описание</h2>
+<div class="textblock"><p>Модели и дискретный регулятор группы ИИ-29, вариант 13. </p>
+</div><a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Перечисления</h2>
+<a id="ab0a25210e039eb3153e1ad957e6e8f8a" name="ab0a25210e039eb3153e1ad957e6e8f8a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab0a25210e039eb3153e1ad957e6e8f8a">&#9670;&#160;</a></span>Kind</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#ab0a25210e039eb3153e1ad957e6e8f8a">pid14::Kind</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Номер пункта меню соответствует одному из трёх объектов. </p>
+
+<p class="definition">См. определение в файле <a class="el" href="_plant_8h_source.html">Plant.h</a> строка <a class="el" href="_plant_8h_source.html#l00010">10</a></p>
+
+</div>
+</div>
+<a id="add6c3a894c28d72cbe00d14e316b9f97" name="add6c3a894c28d72cbe00d14e316b9f97"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#add6c3a894c28d72cbe00d14e316b9f97">&#9670;&#160;</a></span>Mode</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#add6c3a894c28d72cbe00d14e316b9f97">pid14::Mode</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Фиксированная длина или первое попадание в заданный допуск. </p>
+
+<p class="definition">См. определение в файле <a class="el" href="_control_8h_source.html">Control.h</a> строка <a class="el" href="_control_8h_source.html#l00044">44</a></p>
+
+</div>
+</div>
+<a id="a19a8dcbdaf51f82703f5a371c0ef5402" name="a19a8dcbdaf51f82703f5a371c0ef5402"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a19a8dcbdaf51f82703f5a371c0ef5402">&#9670;&#160;</a></span>Stop</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#a19a8dcbdaf51f82703f5a371c0ef5402">pid14::Stop</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Причина завершения расчёта. </p>
+
+<p class="definition">См. определение в файле <a class="el" href="_control_8h_source.html">Control.h</a> строка <a class="el" href="_control_8h_source.html#l00046">46</a></p>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Функции</h2>
+<a id="a7076d583a004802c77dca5f89d7f10f1" name="a7076d583a004802c77dca5f89d7f10f1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7076d583a004802c77dca5f89d7f10f1">&#9670;&#160;</a></span>label()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const char * pid14::label </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#ab0a25210e039eb3153e1ad957e6e8f8a">Kind</a></td>          <td class="paramname"><span class="paramname"><em>kind</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Возвращает номер математической модели для заголовка графика. </p>
+
+<p class="definition">См. определение в файле <a class="el" href="_plant_8cpp_source.html">Plant.cpp</a> строка <a class="el" href="_plant_8cpp_source.html#l00042">42</a></p>
+
+</div>
+</div>
+<a id="a1b59224cb49a6539f4ab90c472931c76" name="a1b59224cb49a6539f4ab90c472931c76"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1b59224cb49a6539f4ab90c472931c76">&#9670;&#160;</a></span>makePlant()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::unique_ptr&lt; <a class="el" href="classpid14_1_1_plant.html">Plant</a> &gt; pid14::makePlant </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#ab0a25210e039eb3153e1ad957e6e8f8a">Kind</a></td>          <td class="paramname"><span class="paramname"><em>kind</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Создаёт новый объект с начальными условиями первой работы. </p>
+
+<p class="definition">См. определение в файле <a class="el" href="_plant_8cpp_source.html">Plant.cpp</a> строка <a class="el" href="_plant_8cpp_source.html#l00029">29</a></p>
+
+</div>
+</div>
+<a id="a8ec84143f8188a2bae3ac70cbae757d7" name="a8ec84143f8188a2bae3ac70cbae757d7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8ec84143f8188a2bae3ac70cbae757d7">&#9670;&#160;</a></span>message()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const char * pid14::message </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#a19a8dcbdaf51f82703f5a371c0ef5402">Stop</a></td>          <td class="paramname"><span class="paramname"><em>stop</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Возвращает сообщение о фактической причине остановки. </p>
+
+<p class="definition">См. определение в файле <a class="el" href="_output_8cpp_source.html">Output.cpp</a> строка <a class="el" href="_output_8cpp_source.html#l00025">25</a></p>
+
+</div>
+</div>
+<a id="a70597ba276e3e41f10136d54a5fe4262" name="a70597ba276e3e41f10136d54a5fe4262"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a70597ba276e3e41f10136d54a5fe4262">&#9670;&#160;</a></span>period()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">double pid14::period </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#ab0a25210e039eb3153e1ad957e6e8f8a">Kind</a></td>          <td class="paramname"><span class="paramname"><em>kind</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Возвращает период дискретизации объекта и регулятора. </p>
+
+<p class="definition">См. определение в файле <a class="el" href="_plant_8cpp_source.html">Plant.cpp</a> строка <a class="el" href="_plant_8cpp_source.html#l00038">38</a></p>
+
+</div>
+</div>
+<a id="a4de3a958240c65216a31944b976a56f1" name="a4de3a958240c65216a31944b976a56f1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4de3a958240c65216a31944b976a56f1">&#9670;&#160;</a></span>simulate()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structpid14_1_1_result.html">Result</a> pid14::simulate </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structpid14_1_1_experiment.html">Experiment</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>config</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Моделирует контур ПИД и реакцию на постоянную ступень. </p>
+<dl class="params"><dt>Аргументы</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">config</td><td>Модель, коэффициенты, задание и ограничение длительности. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Возвращает</dt><dd>Измерения и признак достижения допуска. </dd></dl>
+<dl class="exception"><dt>Исключения</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">std::invalid_argument</td><td>Некорректные параметры эксперимента. </td></tr>
+    <tr><td class="paramname">std::overflow_error</td><td>Переполнение при расчёте сигнала. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">См. определение в файле <a class="el" href="_control_8cpp_source.html">Control.cpp</a> строка <a class="el" href="_control_8cpp_source.html#l00036">36</a></p>
+
+</div>
+</div>
+<a id="a734f5643c7e8ed5cf8811925f9389674" name="a734f5643c7e8ed5cf8811925f9389674"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a734f5643c7e8ed5cf8811925f9389674">&#9670;&#160;</a></span>writeCsv()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void pid14::writeCsv </td>
+          <td>(</td>
+          <td class="paramtype">std::ostream &amp;</td>          <td class="paramname"><span class="paramname"><em>out</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structpid14_1_1_result.html">Result</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>r</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Записывает заголовок и ровно одну строку на каждое применение управления. </p>
+
+<p class="definition">См. определение в файле <a class="el" href="_output_8cpp_source.html">Output.cpp</a> строка <a class="el" href="_output_8cpp_source.html#l00012">12</a></p>
+
+</div>
+</div>
+<a id="a11f840c796476d3adae21580954e4f0f" name="a11f840c796476d3adae21580954e4f0f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a11f840c796476d3adae21580954e4f0f">&#9670;&#160;</a></span>writeSvg()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void pid14::writeSvg </td>
+          <td>(</td>
+          <td class="paramtype">std::ostream &amp;</td>          <td class="paramname"><span class="paramname"><em>out</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structpid14_1_1_result.html">Result</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>r</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Изображает температуру, задание, разомкнутый контур и управление. </p>
+
+<p class="definition">См. определение в файле <a class="el" href="_output_8cpp_source.html">Output.cpp</a> строка <a class="el" href="_output_8cpp_source.html#l00094">94</a></p>
+
+</div>
+</div>
+</div><!-- contents -->
+<!-- start footer part -->
+<hr class="footer"/><address class="footer"><small>
+Создано системой&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0
+</small></address>
+</div><!-- doc-content -->
+</body>
+</html>

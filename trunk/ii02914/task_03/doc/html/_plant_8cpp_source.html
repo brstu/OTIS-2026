@@ -1,0 +1,182 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.18.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>ОТИС • Лабораторная работа № 3: Исходный файл Plant.cpp</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="codefolding.js"></script>
+<script type="text/javascript" src="clipboard.js"></script>
+<script type="text/javascript" src="cookie.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr id="projectrow">
+  <td id="projectalign">
+   <div id="projectname">ОТИС • Лабораторная работа № 3<span id="projectnumber">&#160;Вариант 13</span>
+   </div>
+   <div id="projectbrief">Курилюк А. С. · ИИ-29 · ПИД-регулятор температуры</div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Создано системой Doxygen 1.18.0 -->
+<script type="text/javascript">
+let searchBox = new SearchBox("searchBox", "search/",'.html');
+</script>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', codefold.init);
+</script>
+<script type="application/json" id="doxygen-config">
+{
+  "relPath": "",
+  "generateTreeView": false,
+  "searchEngine": true,
+  "serverBasedSearch": false,
+  "disableIndex": false,
+  "dynamicMenus": true,
+  "fullSidebar": false
+}
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<div id="main-nav-mobile">
+<div class="sm sm-dox"><input id="main-menu-state" type="checkbox"/>
+<label class="main-menu-btn" for="main-menu-state">
+<span class="main-menu-btn-icon"></span> Toggle main menu visibility</label>
+<span id="searchBoxPos1"></span>
+</div>
+</div><!-- main-nav-mobile -->
+<div id="main-nav">
+  <ul class="sm sm-dox" id="main-menu">
+    <li id="searchBoxPos2">
+        <div id="MSearchBox" class="MSearchBoxInactive">
+        <span class="left">
+          <span id="MSearchSelect" class="search-icon"><span class="search-icon-dropdown"></span></span>
+          <input type="text" id="MSearchField" value="" placeholder="Поиск" accesskey="S"/>
+          </span><span class="right">
+            <a id="MSearchClose" href="javascript:searchBox.CloseResultsWindow()"><div id="MSearchCloseImg" class="close-icon"></div></a>
+          </span>
+        </div>
+    </li>
+  </ul>
+</div><!-- main-nav -->
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Загрузка...</div>
+<div class="SRStatus" id="Searching">Поиск...</div>
+<div class="SRStatus" id="NoMatches">Не найдено</div>
+</div>
+</div>
+</div>
+</div>
+
+<div id="nav-path" class="navpath">
+  <ul>
+<li class="navelem"><b>src</b></li>  </ul>
+</div>
+</div><!-- top -->
+<div id="doc-content">
+<div class="header">
+  <div class="headertitle"><div class="title">Plant.cpp</div></div>
+</div><!--header-->
+<div class="contents">
+<a href="_plant_8cpp.html">См. документацию.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#include &quot;<a class="code" href="_plant_8h.html">Plant.h</a>&quot;</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#include &lt;stdexcept&gt;</span></div>
+<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span> </div>
+<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacepid14.html">pid14</a> {</div>
+<div class="foldopen" id="foldopen00008" data-start="{" data-end="}">
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno"><a class="line" href="classpid14_1_1_linear.html#a4254d8c87222de577f16fa2ef3513ea9">    8</a></span><span class="keywordtype">double</span> <a class="code hl_function" href="classpid14_1_1_linear.html#a4254d8c87222de577f16fa2ef3513ea9">Linear::step</a>(<span class="keywordtype">double</span> u) {</div>
+<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> current = <a class="code hl_function" href="classpid14_1_1_plant.html#a3b9f7a6f5afe91dcac8cf00040db8382">value</a>();</div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> next = 0.6 * current - 0.15 * previous + 0.4 * u;</div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span>    previous = current;</div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span>    <a class="code hl_function" href="classpid14_1_1_plant.html#a494cf3dedd34123b6b64dd02e3ea0012">setValue</a>(next);</div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span>    <span class="keywordflow">return</span> next;</div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span>}</div>
+</div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span> </div>
+<div class="foldopen" id="foldopen00016" data-start="{" data-end="}">
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno"><a class="line" href="classpid14_1_1_relay.html#a190ca85d7f9c0a9c385dbbc1e414fbc7">   16</a></span><span class="keywordtype">double</span> <a class="code hl_function" href="classpid14_1_1_relay.html#a190ca85d7f9c0a9c385dbbc1e414fbc7">Relay::step</a>(<span class="keywordtype">double</span> u) {</div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> current = <a class="code hl_function" href="classpid14_1_1_plant.html#a3b9f7a6f5afe91dcac8cf00040db8382">value</a>();</div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>    <span class="keyword">const</span> <span class="keywordtype">bool</span> positive = u &gt; 0.2 || (u &gt;= -0.2 &amp;&amp; current &gt; 0);</div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>    <a class="code hl_function" href="classpid14_1_1_plant.html#a494cf3dedd34123b6b64dd02e3ea0012">setValue</a>(0.75 * current + (positive ? 0.5 : -0.5));</div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="classpid14_1_1_plant.html#a3b9f7a6f5afe91dcac8cf00040db8382">value</a>();</div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>}</div>
+</div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span> </div>
+<div class="foldopen" id="foldopen00023" data-start="{" data-end="}">
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno"><a class="line" href="classpid14_1_1_decay.html#a39cad8f34a160938831663df52263c3b">   23</a></span><span class="keywordtype">double</span> <a class="code hl_function" href="classpid14_1_1_decay.html#a39cad8f34a160938831663df52263c3b">Decay::step</a>(<span class="keywordtype">double</span>) {</div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> current = <a class="code hl_function" href="classpid14_1_1_plant.html#a3b9f7a6f5afe91dcac8cf00040db8382">value</a>();</div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>    <a class="code hl_function" href="classpid14_1_1_plant.html#a494cf3dedd34123b6b64dd02e3ea0012">setValue</a>(current - <a class="code hl_function" href="namespacepid14.html#a70597ba276e3e41f10136d54a5fe4262">period</a>(Kind::decay) * 0.15 * current);</div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="classpid14_1_1_plant.html#a3b9f7a6f5afe91dcac8cf00040db8382">value</a>();</div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>}</div>
+</div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span> </div>
+<div class="foldopen" id="foldopen00029" data-start="{" data-end="}">
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno"><a class="line" href="namespacepid14.html#a1b59224cb49a6539f4ab90c472931c76">   29</a></span>std::unique_ptr&lt;Plant&gt; <a class="code hl_function" href="namespacepid14.html#a1b59224cb49a6539f4ab90c472931c76">makePlant</a>(<a class="code hl_enumeration" href="namespacepid14.html#ab0a25210e039eb3153e1ad957e6e8f8a">Kind</a> kind) {</div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>    <span class="keywordflow">switch</span> (kind) {</div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>    <span class="keywordflow">case</span> Kind::linear: <span class="keywordflow">return</span> std::make_unique&lt;Linear&gt;();</div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>    <span class="keywordflow">case</span> Kind::relay: <span class="keywordflow">return</span> std::make_unique&lt;Relay&gt;();</div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>    <span class="keywordflow">case</span> Kind::decay: <span class="keywordflow">return</span> std::make_unique&lt;Decay&gt;();</div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>    }</div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>    <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;Choose model 1, 2 or 3&quot;</span>);</div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>}</div>
+</div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span> </div>
+<div class="foldopen" id="foldopen00038" data-start="{" data-end="}">
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno"><a class="line" href="namespacepid14.html#a70597ba276e3e41f10136d54a5fe4262">   38</a></span><span class="keywordtype">double</span> <a class="code hl_function" href="namespacepid14.html#a70597ba276e3e41f10136d54a5fe4262">period</a>(<a class="code hl_enumeration" href="namespacepid14.html#ab0a25210e039eb3153e1ad957e6e8f8a">Kind</a> kind) {</div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>    <span class="keywordflow">return</span> kind == Kind::decay ? 0.5 : 1.0;</div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>}</div>
+</div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span> </div>
+<div class="foldopen" id="foldopen00042" data-start="{" data-end="}">
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno"><a class="line" href="namespacepid14.html#a7076d583a004802c77dca5f89d7f10f1">   42</a></span><span class="keyword">const</span> <span class="keywordtype">char</span>* <a class="code hl_function" href="namespacepid14.html#a7076d583a004802c77dca5f89d7f10f1">label</a>(<a class="code hl_enumeration" href="namespacepid14.html#ab0a25210e039eb3153e1ad957e6e8f8a">Kind</a> kind) {</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>    <span class="keywordflow">switch</span> (kind) {</div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>    <span class="keywordflow">case</span> Kind::linear: <span class="keywordflow">return</span> <span class="stringliteral">&quot;1.3&quot;</span>;</div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>    <span class="keywordflow">case</span> Kind::relay: <span class="keywordflow">return</span> <span class="stringliteral">&quot;2.7&quot;</span>;</div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>    <span class="keywordflow">case</span> Kind::decay: <span class="keywordflow">return</span> <span class="stringliteral">&quot;3.1&quot;</span>;</div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>    }</div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>    <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;Unknown model&quot;</span>);</div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>}</div>
+</div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>}</div>
+<div class="ttc" id="a_plant_8h_html"><div class="ttname"><a href="_plant_8h.html">Plant.h</a></div><div class="ttdoc">Три объекта управления варианта 13 с параметрами первой работы.</div></div>
+<div class="ttc" id="aclasspid14_1_1_decay_html_a39cad8f34a160938831663df52263c3b"><div class="ttname"><a href="classpid14_1_1_decay.html#a39cad8f34a160938831663df52263c3b">pid14::Decay::step</a></div><div class="ttdeci">double step(double u) override</div><div class="ttdoc">Выполняет шаг Эйлера для dy/dt = −0,15 y.</div><div class="ttdef"><b>Определения</b> <a href="#l00023">Plant.cpp:23</a></div></div>
+<div class="ttc" id="aclasspid14_1_1_linear_html_a4254d8c87222de577f16fa2ef3513ea9"><div class="ttname"><a href="classpid14_1_1_linear.html#a4254d8c87222de577f16fa2ef3513ea9">pid14::Linear::step</a></div><div class="ttdeci">double step(double u) override</div><div class="ttdoc">Вычисляет 0,6 y(k) − 0,15 y(k−1) + 0,4 u(k).</div><div class="ttdef"><b>Определения</b> <a href="#l00008">Plant.cpp:8</a></div></div>
+<div class="ttc" id="aclasspid14_1_1_plant_html_a3b9f7a6f5afe91dcac8cf00040db8382"><div class="ttname"><a href="classpid14_1_1_plant.html#a3b9f7a6f5afe91dcac8cf00040db8382">pid14::Plant::value</a></div><div class="ttdeci">double value() const</div><div class="ttdoc">Текущее значение температуры до следующего шага.</div><div class="ttdef"><b>Определения</b> <a href="_plant_8h_source.html#l00017">Plant.h:17</a></div></div>
+<div class="ttc" id="aclasspid14_1_1_plant_html_a494cf3dedd34123b6b64dd02e3ea0012"><div class="ttname"><a href="classpid14_1_1_plant.html#a494cf3dedd34123b6b64dd02e3ea0012">pid14::Plant::setValue</a></div><div class="ttdeci">void setValue(double next)</div><div class="ttdoc">Сохраняет рассчитанную температуру следующего шага.</div><div class="ttdef"><b>Определения</b> <a href="_plant_8h_source.html#l00024">Plant.h:24</a></div></div>
+<div class="ttc" id="aclasspid14_1_1_relay_html_a190ca85d7f9c0a9c385dbbc1e414fbc7"><div class="ttname"><a href="classpid14_1_1_relay.html#a190ca85d7f9c0a9c385dbbc1e414fbc7">pid14::Relay::step</a></div><div class="ttdeci">double step(double u) override</div><div class="ttdoc">Вычисляет 0,75 y(k) + 0,5 R(u,y).</div><div class="ttdef"><b>Определения</b> <a href="#l00016">Plant.cpp:16</a></div></div>
+<div class="ttc" id="anamespacepid14_html"><div class="ttname"><a href="namespacepid14.html">pid14</a></div><div class="ttdoc">Модели и дискретный регулятор группы ИИ-29, вариант 13.</div><div class="ttdef"><b>Определения</b> <a href="_control_8cpp_source.html#l00009">Control.cpp:9</a></div></div>
+<div class="ttc" id="anamespacepid14_html_a1b59224cb49a6539f4ab90c472931c76"><div class="ttname"><a href="namespacepid14.html#a1b59224cb49a6539f4ab90c472931c76">pid14::makePlant</a></div><div class="ttdeci">std::unique_ptr&lt; Plant &gt; makePlant(Kind kind)</div><div class="ttdoc">Создаёт новый объект с начальными условиями первой работы.</div><div class="ttdef"><b>Определения</b> <a href="#l00029">Plant.cpp:29</a></div></div>
+<div class="ttc" id="anamespacepid14_html_a70597ba276e3e41f10136d54a5fe4262"><div class="ttname"><a href="namespacepid14.html#a70597ba276e3e41f10136d54a5fe4262">pid14::period</a></div><div class="ttdeci">double period(Kind kind)</div><div class="ttdoc">Возвращает период дискретизации объекта и регулятора.</div><div class="ttdef"><b>Определения</b> <a href="#l00038">Plant.cpp:38</a></div></div>
+<div class="ttc" id="anamespacepid14_html_a7076d583a004802c77dca5f89d7f10f1"><div class="ttname"><a href="namespacepid14.html#a7076d583a004802c77dca5f89d7f10f1">pid14::label</a></div><div class="ttdeci">const char * label(Kind kind)</div><div class="ttdoc">Возвращает номер математической модели для заголовка графика.</div><div class="ttdef"><b>Определения</b> <a href="#l00042">Plant.cpp:42</a></div></div>
+<div class="ttc" id="anamespacepid14_html_ab0a25210e039eb3153e1ad957e6e8f8a"><div class="ttname"><a href="namespacepid14.html#ab0a25210e039eb3153e1ad957e6e8f8a">pid14::Kind</a></div><div class="ttdeci">Kind</div><div class="ttdoc">Номер пункта меню соответствует одному из трёх объектов.</div><div class="ttdef"><b>Определения</b> <a href="_plant_8h_source.html#l00010">Plant.h:10</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+<!-- start footer part -->
+<hr class="footer"/><address class="footer"><small>
+Создано системой&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0
+</small></address>
+</div><!-- doc-content -->
+</body>
+</html>

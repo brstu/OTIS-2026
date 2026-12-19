@@ -1,0 +1,160 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.18.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>ОТИС • Лабораторная работа № 3: Файл Plant.h</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="codefolding.js"></script>
+<script type="text/javascript" src="clipboard.js"></script>
+<script type="text/javascript" src="cookie.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr id="projectrow">
+  <td id="projectalign">
+   <div id="projectname">ОТИС • Лабораторная работа № 3<span id="projectnumber">&#160;Вариант 13</span>
+   </div>
+   <div id="projectbrief">Курилюк А. С. · ИИ-29 · ПИД-регулятор температуры</div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Создано системой Doxygen 1.18.0 -->
+<script type="text/javascript">
+let searchBox = new SearchBox("searchBox", "search/",'.html');
+</script>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', codefold.init);
+</script>
+<script type="application/json" id="doxygen-config">
+{
+  "relPath": "",
+  "generateTreeView": false,
+  "searchEngine": true,
+  "serverBasedSearch": false,
+  "disableIndex": false,
+  "dynamicMenus": true,
+  "fullSidebar": false
+}
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<div id="main-nav-mobile">
+<div class="sm sm-dox"><input id="main-menu-state" type="checkbox"/>
+<label class="main-menu-btn" for="main-menu-state">
+<span class="main-menu-btn-icon"></span> Toggle main menu visibility</label>
+<span id="searchBoxPos1"></span>
+</div>
+</div><!-- main-nav-mobile -->
+<div id="main-nav">
+  <ul class="sm sm-dox" id="main-menu">
+    <li id="searchBoxPos2">
+        <div id="MSearchBox" class="MSearchBoxInactive">
+        <span class="left">
+          <span id="MSearchSelect" class="search-icon"><span class="search-icon-dropdown"></span></span>
+          <input type="text" id="MSearchField" value="" placeholder="Поиск" accesskey="S"/>
+          </span><span class="right">
+            <a id="MSearchClose" href="javascript:searchBox.CloseResultsWindow()"><div id="MSearchCloseImg" class="close-icon"></div></a>
+          </span>
+        </div>
+    </li>
+  </ul>
+</div><!-- main-nav -->
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Загрузка...</div>
+<div class="SRStatus" id="Searching">Поиск...</div>
+<div class="SRStatus" id="NoMatches">Не найдено</div>
+</div>
+</div>
+</div>
+</div>
+
+<div id="nav-path" class="navpath">
+  <ul>
+<li class="navelem"><b>src</b></li>  </ul>
+</div>
+</div><!-- top -->
+<div id="doc-content">
+<div class="header">
+  <div class="summary">
+<a href="#nested-classes">Классы</a> &#124;
+<a href="#namespaces">Пространства имен</a> &#124;
+<a href="#enum-members">Перечисления</a> &#124;
+<a href="#func-members">Функции</a>  </div>
+  <div class="headertitle"><div class="title">Файл Plant.h</div></div>
+</div><!--header-->
+<div class="contents">
+
+<p>Три объекта управления варианта 13 с параметрами первой работы.  
+<a href="#details">Подробнее...</a></p>
+<div class="textblock"><code>#include &lt;memory&gt;</code><br />
+</div>
+<p><a href="_plant_8h_source.html">См. исходные тексты.</a></p>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Классы</h2></td></tr>
+<tr class="memitem:pid14_3A_3APlant" id="r_pid14_3A_3APlant"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classpid14_1_1_plant.html">pid14::Plant</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Абстрактный объект. Каждый экземпляр хранит собственное состояние.  <a href="classpid14_1_1_plant.html#details">Подробнее...</a><br /></td></tr>
+<tr class="memitem:pid14_3A_3ALinear" id="r_pid14_3A_3ALinear"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classpid14_1_1_linear.html">pid14::Linear</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Модель 1.3 с двумя отсчётами температуры и y(-1) = y(0) = 0.  <a href="classpid14_1_1_linear.html#details">Подробнее...</a><br /></td></tr>
+<tr class="memitem:pid14_3A_3ARelay" id="r_pid14_3A_3ARelay"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classpid14_1_1_relay.html">pid14::Relay</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Модель 2.7 с реле и порогами ±0,2.  <a href="classpid14_1_1_relay.html#details">Подробнее...</a><br /></td></tr>
+<tr class="memitem:pid14_3A_3ADecay" id="r_pid14_3A_3ADecay"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classpid14_1_1_decay.html">pid14::Decay</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Модель 3.1. Свободное затухание не зависит от управляющего воздействия.  <a href="classpid14_1_1_decay.html#details">Подробнее...</a><br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
+Пространства имен</h2></td></tr>
+<tr class="memitem:pid14" id="r_pid14"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacepid14.html">pid14</a></td></tr>
+<tr class="memdesc:namespacepid14"><td class="mdescLeft">&#160;</td><td class="mdescRight">Модели и дискретный регулятор группы ИИ-29, вариант 13. <br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
+Перечисления</h2></td></tr>
+<tr class="memitem:ab0a25210e039eb3153e1ad957e6e8f8a" id="r_ab0a25210e039eb3153e1ad957e6e8f8a"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="namespacepid14.html#ab0a25210e039eb3153e1ad957e6e8f8a">pid14::Kind</a> { <b>linear</b> = 1
+, <b>relay</b> = 2
+, <b>decay</b> = 3
+ }</td></tr>
+<tr class="memdesc:ab0a25210e039eb3153e1ad957e6e8f8a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Номер пункта меню соответствует одному из трёх объектов.  <a href="namespacepid14.html#ab0a25210e039eb3153e1ad957e6e8f8a">Подробнее...</a><br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
+Функции</h2></td></tr>
+<tr class="memitem:a1b59224cb49a6539f4ab90c472931c76" id="r_a1b59224cb49a6539f4ab90c472931c76"><td class="memItemLeft">std::unique_ptr&lt; <a class="el" href="classpid14_1_1_plant.html">Plant</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespacepid14.html#a1b59224cb49a6539f4ab90c472931c76">pid14::makePlant</a> (<a class="el" href="namespacepid14.html#ab0a25210e039eb3153e1ad957e6e8f8a">Kind</a> kind)</td></tr>
+<tr class="memdesc:a1b59224cb49a6539f4ab90c472931c76"><td class="mdescLeft">&#160;</td><td class="mdescRight">Создаёт новый объект с начальными условиями первой работы.  <br /></td></tr>
+<tr class="memitem:a70597ba276e3e41f10136d54a5fe4262" id="r_a70597ba276e3e41f10136d54a5fe4262"><td class="memItemLeft">double&#160;</td><td class="memItemRight"><a class="el" href="namespacepid14.html#a70597ba276e3e41f10136d54a5fe4262">pid14::period</a> (<a class="el" href="namespacepid14.html#ab0a25210e039eb3153e1ad957e6e8f8a">Kind</a> kind)</td></tr>
+<tr class="memdesc:a70597ba276e3e41f10136d54a5fe4262"><td class="mdescLeft">&#160;</td><td class="mdescRight">Возвращает период дискретизации объекта и регулятора.  <br /></td></tr>
+<tr class="memitem:a7076d583a004802c77dca5f89d7f10f1" id="r_a7076d583a004802c77dca5f89d7f10f1"><td class="memItemLeft">const char *&#160;</td><td class="memItemRight"><a class="el" href="namespacepid14.html#a7076d583a004802c77dca5f89d7f10f1">pid14::label</a> (<a class="el" href="namespacepid14.html#ab0a25210e039eb3153e1ad957e6e8f8a">Kind</a> kind)</td></tr>
+<tr class="memdesc:a7076d583a004802c77dca5f89d7f10f1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Возвращает номер математической модели для заголовка графика.  <br /></td></tr>
+</table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Подробное описание</h2>
+<div class="textblock"><p>Три объекта управления варианта 13 с параметрами первой работы. </p>
+
+<p class="definition">См. определение в файле <a class="el" href="_plant_8h_source.html">Plant.h</a></p>
+</div></div><!-- contents -->
+<!-- start footer part -->
+<hr class="footer"/><address class="footer"><small>
+Создано системой&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0
+</small></address>
+</div><!-- doc-content -->
+</body>
+</html>

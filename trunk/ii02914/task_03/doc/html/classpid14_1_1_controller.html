@@ -1,0 +1,216 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.18.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>ОТИС • Лабораторная работа № 3: Класс pid14::Controller</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="codefolding.js"></script>
+<script type="text/javascript" src="clipboard.js"></script>
+<script type="text/javascript" src="cookie.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr id="projectrow">
+  <td id="projectalign">
+   <div id="projectname">ОТИС • Лабораторная работа № 3<span id="projectnumber">&#160;Вариант 13</span>
+   </div>
+   <div id="projectbrief">Курилюк А. С. · ИИ-29 · ПИД-регулятор температуры</div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Создано системой Doxygen 1.18.0 -->
+<script type="text/javascript">
+let searchBox = new SearchBox("searchBox", "search/",'.html');
+</script>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', codefold.init);
+</script>
+<script type="application/json" id="doxygen-config">
+{
+  "relPath": "",
+  "generateTreeView": false,
+  "searchEngine": true,
+  "serverBasedSearch": false,
+  "disableIndex": false,
+  "dynamicMenus": true,
+  "fullSidebar": false
+}
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<div id="main-nav-mobile">
+<div class="sm sm-dox"><input id="main-menu-state" type="checkbox"/>
+<label class="main-menu-btn" for="main-menu-state">
+<span class="main-menu-btn-icon"></span> Toggle main menu visibility</label>
+<span id="searchBoxPos1"></span>
+</div>
+</div><!-- main-nav-mobile -->
+<div id="main-nav">
+  <ul class="sm sm-dox" id="main-menu">
+    <li id="searchBoxPos2">
+        <div id="MSearchBox" class="MSearchBoxInactive">
+        <span class="left">
+          <span id="MSearchSelect" class="search-icon"><span class="search-icon-dropdown"></span></span>
+          <input type="text" id="MSearchField" value="" placeholder="Поиск" accesskey="S"/>
+          </span><span class="right">
+            <a id="MSearchClose" href="javascript:searchBox.CloseResultsWindow()"><div id="MSearchCloseImg" class="close-icon"></div></a>
+          </span>
+        </div>
+    </li>
+  </ul>
+</div><!-- main-nav -->
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Загрузка...</div>
+<div class="SRStatus" id="Searching">Поиск...</div>
+<div class="SRStatus" id="NoMatches">Не найдено</div>
+</div>
+</div>
+</div>
+</div>
+
+<div id="nav-path" class="navpath">
+  <ul>
+<li class="navelem"><a href="namespacepid14.html">pid14</a></li><li class="navelem"><a href="classpid14_1_1_controller.html">Controller</a></li>  </ul>
+</div>
+</div><!-- top -->
+<div id="doc-content">
+<div class="header">
+  <div class="summary">
+<a href="#pub-methods">Открытые члены</a> &#124;
+<a href="#pub-static-attribs">Статические открытые данные</a> &#124;
+<a href="classpid14_1_1_controller-members.html">Полный список членов класса</a>  </div>
+  <div class="headertitle"><div class="title">Класс pid14::Controller</div></div>
+</div><!--header-->
+<div class="contents">
+
+<p>Регулятор с памятью двух ошибок и ограничением управляющего сигнала.  
+ <a href="#details">Подробнее...</a></p>
+
+<p><code>#include &lt;<a class="el" href="_control_8h_source.html">Control.h</a>&gt;</code></p>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
+Открытые члены</h2></td></tr>
+<tr class="memitem:a6facedce1eee428615db340f9e85aef2" id="r_a6facedce1eee428615db340f9e85aef2"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a6facedce1eee428615db340f9e85aef2">Controller</a> (<a class="el" href="structpid14_1_1_gains.html">Gains</a> gains, double dt)</td></tr>
+<tr class="memdesc:a6facedce1eee428615db340f9e85aef2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Проверяет конечность коэффициентов и положительность периода.  <br /></td></tr>
+<tr class="memitem:ae078b946308916fcac52b8c57d7e874d" id="r_ae078b946308916fcac52b8c57d7e874d"><td class="memItemLeft">double&#160;</td><td class="memItemRight"><a class="el" href="#ae078b946308916fcac52b8c57d7e874d">update</a> (double error)</td></tr>
+<tr class="memdesc:ae078b946308916fcac52b8c57d7e874d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Возвращает ограниченный сигнал по текущей ошибке w − y(k).  <br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
+Статические открытые данные</h2></td></tr>
+<tr class="memitem:adf9ffcc094b09cf4f508deb20df1b670" id="r_adf9ffcc094b09cf4f508deb20df1b670"><td class="memItemLeft">static constexpr double&#160;</td><td class="memItemRight"><a class="el" href="#adf9ffcc094b09cf4f508deb20df1b670">limit</a> = 100</td></tr>
+<tr class="memdesc:adf9ffcc094b09cf4f508deb20df1b670"><td class="mdescLeft">&#160;</td><td class="mdescRight">Максимальный модуль сигнала.  <br /></td></tr>
+</table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Подробное описание</h2>
+<div class="textblock"><p>Регулятор с памятью двух ошибок и ограничением управляющего сигнала. </p>
+
+<p class="definition">См. определение в файле <a class="el" href="_control_8h_source.html">Control.h</a> строка <a class="el" href="_control_8h_source.html#l00028">28</a></p>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Конструктор(ы)</h2>
+<a id="a6facedce1eee428615db340f9e85aef2" name="a6facedce1eee428615db340f9e85aef2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6facedce1eee428615db340f9e85aef2">&#9670;&#160;</a></span>Controller()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">pid14::Controller::Controller </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structpid14_1_1_gains.html">Gains</a></td>          <td class="paramname"><span class="paramname"><em>gains</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>dt</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Проверяет конечность коэффициентов и положительность периода. </p>
+
+<p class="definition">См. определение в файле <a class="el" href="_control_8cpp_source.html">Control.cpp</a> строка <a class="el" href="_control_8cpp_source.html#l00010">10</a></p>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Методы</h2>
+<a id="ae078b946308916fcac52b8c57d7e874d" name="ae078b946308916fcac52b8c57d7e874d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae078b946308916fcac52b8c57d7e874d">&#9670;&#160;</a></span>update()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">double pid14::Controller::update </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>error</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Возвращает ограниченный сигнал по текущей ошибке w − y(k). </p>
+
+<p class="definition">См. определение в файле <a class="el" href="_control_8cpp_source.html">Control.cpp</a> строка <a class="el" href="_control_8cpp_source.html#l00018">18</a></p>
+
+</div>
+</div>
+<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Данные класса</h2>
+<a id="adf9ffcc094b09cf4f508deb20df1b670" name="adf9ffcc094b09cf4f508deb20df1b670"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adf9ffcc094b09cf4f508deb20df1b670">&#9670;&#160;</a></span>limit</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">double pid14::Controller::limit = 100</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Максимальный модуль сигнала. </p>
+
+<p class="definition">См. определение в файле <a class="el" href="_control_8h_source.html">Control.h</a> строка <a class="el" href="_control_8h_source.html#l00034">34</a></p>
+
+</div>
+</div>
+<hr/>Объявления и описания членов классов находятся в файлах:<ul>
+<li><a class="el" href="_control_8h_source.html">Control.h</a></li>
+<li><a class="el" href="_control_8cpp_source.html">Control.cpp</a></li>
+</ul>
+</div><!-- contents -->
+<!-- start footer part -->
+<hr class="footer"/><address class="footer"><small>
+Создано системой&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0
+</small></address>
+</div><!-- doc-content -->
+</body>
+</html>

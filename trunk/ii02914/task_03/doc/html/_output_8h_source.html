@@ -1,0 +1,128 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.18.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>ОТИС • Лабораторная работа № 3: Исходный файл Output.h</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="codefolding.js"></script>
+<script type="text/javascript" src="clipboard.js"></script>
+<script type="text/javascript" src="cookie.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr id="projectrow">
+  <td id="projectalign">
+   <div id="projectname">ОТИС • Лабораторная работа № 3<span id="projectnumber">&#160;Вариант 13</span>
+   </div>
+   <div id="projectbrief">Курилюк А. С. · ИИ-29 · ПИД-регулятор температуры</div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Создано системой Doxygen 1.18.0 -->
+<script type="text/javascript">
+let searchBox = new SearchBox("searchBox", "search/",'.html');
+</script>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', codefold.init);
+</script>
+<script type="application/json" id="doxygen-config">
+{
+  "relPath": "",
+  "generateTreeView": false,
+  "searchEngine": true,
+  "serverBasedSearch": false,
+  "disableIndex": false,
+  "dynamicMenus": true,
+  "fullSidebar": false
+}
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<div id="main-nav-mobile">
+<div class="sm sm-dox"><input id="main-menu-state" type="checkbox"/>
+<label class="main-menu-btn" for="main-menu-state">
+<span class="main-menu-btn-icon"></span> Toggle main menu visibility</label>
+<span id="searchBoxPos1"></span>
+</div>
+</div><!-- main-nav-mobile -->
+<div id="main-nav">
+  <ul class="sm sm-dox" id="main-menu">
+    <li id="searchBoxPos2">
+        <div id="MSearchBox" class="MSearchBoxInactive">
+        <span class="left">
+          <span id="MSearchSelect" class="search-icon"><span class="search-icon-dropdown"></span></span>
+          <input type="text" id="MSearchField" value="" placeholder="Поиск" accesskey="S"/>
+          </span><span class="right">
+            <a id="MSearchClose" href="javascript:searchBox.CloseResultsWindow()"><div id="MSearchCloseImg" class="close-icon"></div></a>
+          </span>
+        </div>
+    </li>
+  </ul>
+</div><!-- main-nav -->
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Загрузка...</div>
+<div class="SRStatus" id="Searching">Поиск...</div>
+<div class="SRStatus" id="NoMatches">Не найдено</div>
+</div>
+</div>
+</div>
+</div>
+
+<div id="nav-path" class="navpath">
+  <ul>
+<li class="navelem"><b>src</b></li>  </ul>
+</div>
+</div><!-- top -->
+<div id="doc-content">
+<div class="header">
+  <div class="headertitle"><div class="title">Output.h</div></div>
+</div><!--header-->
+<div class="contents">
+<a href="_output_8h.html">См. документацию.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#pragma once</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#include &quot;<a class="code" href="_control_8h.html">Control.h</a>&quot;</span></div>
+<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="preprocessor">#include &lt;iosfwd&gt;</span></div>
+<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span> </div>
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacepid14.html">pid14</a> {</div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="keywordtype">void</span> <a class="code hl_function" href="namespacepid14.html#a734f5643c7e8ed5cf8811925f9389674">writeCsv</a>(std::ostream&amp; out, <span class="keyword">const</span> <a class="code hl_struct" href="structpid14_1_1_result.html">Result</a>&amp; result);</div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="keywordtype">void</span> <a class="code hl_function" href="namespacepid14.html#a11f840c796476d3adae21580954e4f0f">writeSvg</a>(std::ostream&amp; out, <span class="keyword">const</span> <a class="code hl_struct" href="structpid14_1_1_result.html">Result</a>&amp; result);</div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="keyword">const</span> <span class="keywordtype">char</span>* <a class="code hl_function" href="namespacepid14.html#a8ec84143f8188a2bae3ac70cbae757d7">message</a>(<a class="code hl_enumeration" href="namespacepid14.html#a19a8dcbdaf51f82703f5a371c0ef5402">Stop</a> stop);</div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>}</div>
+<div class="ttc" id="a_control_8h_html"><div class="ttname"><a href="_control_8h.html">Control.h</a></div><div class="ttdoc">Инкрементный ПИД-регулятор и два режима расчёта.</div></div>
+<div class="ttc" id="anamespacepid14_html"><div class="ttname"><a href="namespacepid14.html">pid14</a></div><div class="ttdoc">Модели и дискретный регулятор группы ИИ-29, вариант 13.</div><div class="ttdef"><b>Определения</b> <a href="_control_8cpp_source.html#l00009">Control.cpp:9</a></div></div>
+<div class="ttc" id="anamespacepid14_html_a11f840c796476d3adae21580954e4f0f"><div class="ttname"><a href="namespacepid14.html#a11f840c796476d3adae21580954e4f0f">pid14::writeSvg</a></div><div class="ttdeci">void writeSvg(std::ostream &amp;out, const Result &amp;r)</div><div class="ttdoc">Изображает температуру, задание, разомкнутый контур и управление.</div><div class="ttdef"><b>Определения</b> <a href="_output_8cpp_source.html#l00094">Output.cpp:94</a></div></div>
+<div class="ttc" id="anamespacepid14_html_a19a8dcbdaf51f82703f5a371c0ef5402"><div class="ttname"><a href="namespacepid14.html#a19a8dcbdaf51f82703f5a371c0ef5402">pid14::Stop</a></div><div class="ttdeci">Stop</div><div class="ttdoc">Причина завершения расчёта.</div><div class="ttdef"><b>Определения</b> <a href="_control_8h_source.html#l00046">Control.h:46</a></div></div>
+<div class="ttc" id="anamespacepid14_html_a734f5643c7e8ed5cf8811925f9389674"><div class="ttname"><a href="namespacepid14.html#a734f5643c7e8ed5cf8811925f9389674">pid14::writeCsv</a></div><div class="ttdeci">void writeCsv(std::ostream &amp;out, const Result &amp;r)</div><div class="ttdoc">Записывает заголовок и ровно одну строку на каждое применение управления.</div><div class="ttdef"><b>Определения</b> <a href="_output_8cpp_source.html#l00012">Output.cpp:12</a></div></div>
+<div class="ttc" id="anamespacepid14_html_a8ec84143f8188a2bae3ac70cbae757d7"><div class="ttname"><a href="namespacepid14.html#a8ec84143f8188a2bae3ac70cbae757d7">pid14::message</a></div><div class="ttdeci">const char * message(Stop stop)</div><div class="ttdoc">Возвращает сообщение о фактической причине остановки.</div><div class="ttdef"><b>Определения</b> <a href="_output_8cpp_source.html#l00025">Output.cpp:25</a></div></div>
+<div class="ttc" id="astructpid14_1_1_result_html"><div class="ttname"><a href="structpid14_1_1_result.html">pid14::Result</a></div><div class="ttdoc">История опыта, включая случай остановки без единого шага.</div><div class="ttdef"><b>Определения</b> <a href="_control_8h_source.html#l00068">Control.h:68</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+<!-- start footer part -->
+<hr class="footer"/><address class="footer"><small>
+Создано системой&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0
+</small></address>
+</div><!-- doc-content -->
+</body>
+</html>

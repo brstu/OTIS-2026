@@ -1,0 +1,265 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.18.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>ОТИС • Лабораторная работа № 3: Исходный файл Output.cpp</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="codefolding.js"></script>
+<script type="text/javascript" src="clipboard.js"></script>
+<script type="text/javascript" src="cookie.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr id="projectrow">
+  <td id="projectalign">
+   <div id="projectname">ОТИС • Лабораторная работа № 3<span id="projectnumber">&#160;Вариант 13</span>
+   </div>
+   <div id="projectbrief">Курилюк А. С. · ИИ-29 · ПИД-регулятор температуры</div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Создано системой Doxygen 1.18.0 -->
+<script type="text/javascript">
+let searchBox = new SearchBox("searchBox", "search/",'.html');
+</script>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', codefold.init);
+</script>
+<script type="application/json" id="doxygen-config">
+{
+  "relPath": "",
+  "generateTreeView": false,
+  "searchEngine": true,
+  "serverBasedSearch": false,
+  "disableIndex": false,
+  "dynamicMenus": true,
+  "fullSidebar": false
+}
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<div id="main-nav-mobile">
+<div class="sm sm-dox"><input id="main-menu-state" type="checkbox"/>
+<label class="main-menu-btn" for="main-menu-state">
+<span class="main-menu-btn-icon"></span> Toggle main menu visibility</label>
+<span id="searchBoxPos1"></span>
+</div>
+</div><!-- main-nav-mobile -->
+<div id="main-nav">
+  <ul class="sm sm-dox" id="main-menu">
+    <li id="searchBoxPos2">
+        <div id="MSearchBox" class="MSearchBoxInactive">
+        <span class="left">
+          <span id="MSearchSelect" class="search-icon"><span class="search-icon-dropdown"></span></span>
+          <input type="text" id="MSearchField" value="" placeholder="Поиск" accesskey="S"/>
+          </span><span class="right">
+            <a id="MSearchClose" href="javascript:searchBox.CloseResultsWindow()"><div id="MSearchCloseImg" class="close-icon"></div></a>
+          </span>
+        </div>
+    </li>
+  </ul>
+</div><!-- main-nav -->
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Загрузка...</div>
+<div class="SRStatus" id="Searching">Поиск...</div>
+<div class="SRStatus" id="NoMatches">Не найдено</div>
+</div>
+</div>
+</div>
+</div>
+
+<div id="nav-path" class="navpath">
+  <ul>
+<li class="navelem"><b>src</b></li>  </ul>
+</div>
+</div><!-- top -->
+<div id="doc-content">
+<div class="header">
+  <div class="headertitle"><div class="title">Output.cpp</div></div>
+</div><!--header-->
+<div class="contents">
+<a href="_output_8cpp.html">См. документацию.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#include &quot;<a class="code" href="_output_8h.html">Output.h</a>&quot;</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#include &lt;algorithm&gt;</span></div>
+<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="preprocessor">#include &lt;cmath&gt;</span></div>
+<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="preprocessor">#include &lt;iomanip&gt;</span></div>
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="preprocessor">#include &lt;ostream&gt;</span></div>
+<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="preprocessor">#include &lt;stdexcept&gt;</span></div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span> </div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacepid14.html">pid14</a> {</div>
+<div class="foldopen" id="foldopen00012" data-start="{" data-end="}">
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno"><a class="line" href="namespacepid14.html#a734f5643c7e8ed5cf8811925f9389674">   12</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="namespacepid14.html#a734f5643c7e8ed5cf8811925f9389674">writeCsv</a>(std::ostream&amp; out, <span class="keyword">const</span> <a class="code hl_struct" href="structpid14_1_1_result.html">Result</a>&amp; r) {</div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span>    out &lt;&lt; <span class="stringliteral">&quot;k,t_k,w,y_k,e_k,u_k,t_next,y_next,e_next,open_next\n&quot;</span></div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span>        &lt;&lt; std::setprecision(15);</div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>    <span class="keyword">const</span> <span class="keyword">auto</span> dt = <a class="code hl_function" href="namespacepid14.html#a70597ba276e3e41f10136d54a5fe4262">period</a>(r.<a class="code hl_variable" href="structpid14_1_1_result.html#a6d677b97b9684a7d5606caecf1a6296a">config</a>.<a class="code hl_variable" href="structpid14_1_1_experiment.html#a0f8f0875b937a1a3eff6a5cacdabbbe4">kind</a>);</div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span>    <span class="keywordflow">for</span> (std::size_t k = 0; k &lt; r.<a class="code hl_variable" href="structpid14_1_1_result.html#a7bc9989bcc7cead308fc6030cfe646e0">rows</a>.size(); ++k) {</div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span>        <span class="keyword">const</span> <span class="keyword">auto</span>&amp; s = r.<a class="code hl_variable" href="structpid14_1_1_result.html#a7bc9989bcc7cead308fc6030cfe646e0">rows</a>[k];</div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> step = <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(k);</div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>        out &lt;&lt; k &lt;&lt; <span class="charliteral">&#39;,&#39;</span> &lt;&lt; step * dt &lt;&lt; <span class="charliteral">&#39;,&#39;</span> &lt;&lt; r.<a class="code hl_variable" href="structpid14_1_1_result.html#a6d677b97b9684a7d5606caecf1a6296a">config</a>.<a class="code hl_variable" href="structpid14_1_1_experiment.html#aa4ebab3b34cd9fa467c6977f0aa8e283">target</a> &lt;&lt; <span class="charliteral">&#39;,&#39;</span> &lt;&lt; s.before</div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>            &lt;&lt; <span class="charliteral">&#39;,&#39;</span> &lt;&lt; s.error &lt;&lt; <span class="charliteral">&#39;,&#39;</span> &lt;&lt; s.u &lt;&lt; <span class="charliteral">&#39;,&#39;</span> &lt;&lt; (step + 1.0) * dt &lt;&lt; <span class="charliteral">&#39;,&#39;</span></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>            &lt;&lt; s.after &lt;&lt; <span class="charliteral">&#39;,&#39;</span> &lt;&lt; r.<a class="code hl_variable" href="structpid14_1_1_result.html#a6d677b97b9684a7d5606caecf1a6296a">config</a>.<a class="code hl_variable" href="structpid14_1_1_experiment.html#aa4ebab3b34cd9fa467c6977f0aa8e283">target</a> - s.after &lt;&lt; <span class="charliteral">&#39;,&#39;</span> &lt;&lt; s.open &lt;&lt; <span class="charliteral">&#39;\n&#39;</span>;</div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>    }</div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>}</div>
+</div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span> </div>
+<div class="foldopen" id="foldopen00025" data-start="{" data-end="}">
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno"><a class="line" href="namespacepid14.html#a8ec84143f8188a2bae3ac70cbae757d7">   25</a></span><span class="keyword">const</span> <span class="keywordtype">char</span>* <a class="code hl_function" href="namespacepid14.html#a8ec84143f8188a2bae3ac70cbae757d7">message</a>(<a class="code hl_enumeration" href="namespacepid14.html#a19a8dcbdaf51f82703f5a371c0ef5402">Stop</a> stop) {</div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>    <span class="keywordflow">switch</span> (stop) {</div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>    <span class="keywordflow">case</span> Stop::completed: <span class="keywordflow">return</span> <span class="stringliteral">&quot;Fixed step count completed&quot;</span>;</div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>    <span class="keywordflow">case</span> Stop::reached: <span class="keywordflow">return</span> <span class="stringliteral">&quot;Tolerance reached&quot;</span>;</div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>    <span class="keywordflow">case</span> Stop::exhausted: <span class="keywordflow">return</span> <span class="stringliteral">&quot;Step limit reached: target outside tolerance&quot;</span>;</div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>    }</div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>    <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;Invalid stop reason&quot;</span>);</div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>}</div>
+</div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span> </div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span><span class="keyword">namespace </span>{</div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span><span class="keyword">struct </span>Axis {</div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>    <span class="keywordtype">double</span> top;</div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>    <span class="keywordtype">double</span> height;</div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>    <span class="keywordtype">double</span> low = 0;</div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>    <span class="keywordtype">double</span> high = 0;</div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>    <span class="keywordtype">void</span> include(<span class="keywordtype">double</span> value) {</div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>        low = std::min(low, value);</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>        high = std::max(high, value);</div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>    }</div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>    <span class="keywordtype">double</span> span()<span class="keyword"> const </span>{ <span class="keywordflow">return</span> high == low ? 1.0 : high - low; }</div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>    <span class="keywordtype">double</span> y(<span class="keywordtype">double</span> value)<span class="keyword"> const </span>{</div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>        <span class="keywordflow">return</span> top + height * (1 - (value - low) / span());</div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>    }</div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>};</div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span> </div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span><span class="keywordtype">double</span> x(std::size_t k, std::size_t n) {</div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>    <span class="keyword">const</span> <span class="keyword">auto</span> intervals = std::max&lt;std::size_t&gt;(n, 1);</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>    <span class="keywordflow">return</span> 102 + 850.0 * <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(k) / <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(intervals);</div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>}</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span> </div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span><span class="keywordtype">void</span> grid(std::ostream&amp; out, <span class="keyword">const</span> Axis&amp; axis, <span class="keywordtype">int</span> lines) {</div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> j = 0; j &lt;= lines; ++j) {</div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> value = axis.low + axis.span() * (double(j) / lines);</div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> y = axis.y(value);</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>        out &lt;&lt; <span class="stringliteral">&quot;&lt;path d=&#39;M102 &quot;</span> &lt;&lt; y &lt;&lt; <span class="stringliteral">&quot;h850&#39; stroke=&#39;#d7e1e9&#39;/&gt;&quot;</span></div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>            &lt;&lt; <span class="stringliteral">&quot;&lt;text text-anchor=&#39;end&#39; x=&#39;90&#39; y=&#39;&quot;</span> &lt;&lt; y + 5 &lt;&lt; <span class="stringliteral">&quot;&#39;&gt;&quot;</span></div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>            &lt;&lt; std::setprecision(4) &lt;&lt; value &lt;&lt; std::setprecision(8) &lt;&lt; <span class="stringliteral">&quot;&lt;/text&gt;\n&quot;</span>;</div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>    }</div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>}</div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span> </div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span><span class="keywordtype">void</span> temperature(std::ostream&amp; out, <span class="keyword">const</span> <a class="code hl_struct" href="structpid14_1_1_result.html">Result</a>&amp; r, <span class="keyword">const</span> Axis&amp; axis, <span class="keywordtype">bool</span> open) {</div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>    <span class="keyword">const</span> <span class="keyword">auto</span> n = r.rows.size();</div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> start = axis.y(r.initial);</div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>    <span class="keyword">const</span> <span class="keywordtype">char</span>* color = open ? <span class="stringliteral">&quot;#178253&quot;</span> : <span class="stringliteral">&quot;#1259ad&quot;</span>;</div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>    out &lt;&lt; <span class="stringliteral">&quot;&lt;circle cx=&#39;102&#39; cy=&#39;&quot;</span> &lt;&lt; start &lt;&lt; <span class="stringliteral">&quot;&#39; r=&#39;4&#39; fill=&#39;&quot;</span> &lt;&lt; color &lt;&lt; <span class="stringliteral">&quot;&#39;/&gt;&quot;</span></div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>        &lt;&lt; <span class="stringliteral">&quot;&lt;path fill=&#39;none&#39; stroke=&#39;&quot;</span> &lt;&lt; color &lt;&lt; <span class="stringliteral">&quot;&#39; stroke-width=&#39;3.4&#39; d=&#39;M102 &quot;</span> &lt;&lt; start;</div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>    <span class="keywordflow">for</span> (std::size_t i = 0; i &lt; n; ++i) {</div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>        <span class="keyword">const</span> <span class="keyword">auto</span>&amp; s = r.rows[i];</div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>        out &lt;&lt; <span class="stringliteral">&quot;L&quot;</span> &lt;&lt; x(i + 1, n) &lt;&lt; <span class="charliteral">&#39; &#39;</span> &lt;&lt; axis.y(open ? s.open : s.after);</div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>    }</div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>    out &lt;&lt; <span class="stringliteral">&quot;&#39;/&gt;\n&quot;</span>;</div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>}</div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span> </div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span><span class="keywordtype">void</span> action(std::ostream&amp; out, <span class="keyword">const</span> <a class="code hl_struct" href="structpid14_1_1_result.html">Result</a>&amp; r, <span class="keyword">const</span> Axis&amp; axis) {</div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>    <span class="keyword">const</span> <span class="keyword">auto</span> n = r.rows.size();</div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>    <span class="keywordflow">if</span> (n == 0) {</div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>        out &lt;&lt; <span class="stringliteral">&quot;&lt;text x=&#39;115&#39; y=&#39;515&#39;&gt;Управление не потребовалось&lt;/text&gt;&quot;</span>;</div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>        <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>    }</div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>    out &lt;&lt; <span class="stringliteral">&quot;&lt;path stroke=&#39;#c63838&#39; fill=&#39;none&#39; stroke-width=&#39;3&#39; d=&#39;M102 &quot;</span></div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>        &lt;&lt; axis.y(r.rows.front().u);</div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>    <span class="keywordflow">for</span> (std::size_t k = 0; k &lt; n; ++k) {</div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>        out &lt;&lt; <span class="stringliteral">&quot;V&quot;</span> &lt;&lt; axis.y(r.rows[k].u) &lt;&lt; <span class="stringliteral">&quot;H&quot;</span> &lt;&lt; x(k + 1, n);</div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>    }</div>
+<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>    out &lt;&lt; <span class="stringliteral">&quot;&#39;/&gt;\n&quot;</span>;</div>
+<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>}</div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>}</div>
+<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span> </div>
+<div class="foldopen" id="foldopen00094" data-start="{" data-end="}">
+<div class="line"><a id="l00094" name="l00094"></a><span class="lineno"><a class="line" href="namespacepid14.html#a11f840c796476d3adae21580954e4f0f">   94</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="namespacepid14.html#a11f840c796476d3adae21580954e4f0f">writeSvg</a>(std::ostream&amp; out, <span class="keyword">const</span> <a class="code hl_struct" href="structpid14_1_1_result.html">Result</a>&amp; r) {</div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>    Axis temp{134, 222};</div>
+<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>    Axis signal{450, 124};</div>
+<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>    temp.include(r.<a class="code hl_variable" href="structpid14_1_1_result.html#ac7325f6028407719d225d046c25f0cf9">initial</a>);</div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>    temp.include(r.<a class="code hl_variable" href="structpid14_1_1_result.html#a6d677b97b9684a7d5606caecf1a6296a">config</a>.<a class="code hl_variable" href="structpid14_1_1_experiment.html#aa4ebab3b34cd9fa467c6977f0aa8e283">target</a>);</div>
+<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; s : r.<a class="code hl_variable" href="structpid14_1_1_result.html#a7bc9989bcc7cead308fc6030cfe646e0">rows</a>) {</div>
+<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>        temp.include(s.open);</div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>        temp.include(s.after);</div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>        signal.include(s.u);</div>
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>    }</div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>    out &lt;&lt; <span class="stringliteral">&quot;&lt;svg xmlns=&#39;http://www.w3.org/2000/svg&#39; width=&#39;1000&#39; height=&#39;640&#39; &quot;</span></div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>           <span class="stringliteral">&quot;viewBox=&#39;0 0 1000 640&#39; font-family=&#39;Arial,sans-serif&#39; font-size=&#39;16&#39; fill=&#39;#26394c&#39;&gt;&quot;</span></div>
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>           <span class="stringliteral">&quot;&lt;rect width=&#39;1000&#39; height=&#39;640&#39; fill=&#39;white&#39;/&gt;&quot;</span></div>
+<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>           <span class="stringliteral">&quot;&lt;text x=&#39;45&#39; y=&#39;45&#39; font-weight=&#39;bold&#39; font-size=&#39;25&#39;&gt;Модель &quot;</span></div>
+<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>        &lt;&lt; <a class="code hl_function" href="namespacepid14.html#a7076d583a004802c77dca5f89d7f10f1">label</a>(r.<a class="code hl_variable" href="structpid14_1_1_result.html#a6d677b97b9684a7d5606caecf1a6296a">config</a>.<a class="code hl_variable" href="structpid14_1_1_experiment.html#a0f8f0875b937a1a3eff6a5cacdabbbe4">kind</a>) &lt;&lt; <span class="stringliteral">&quot;  ·  Задание &quot;</span> &lt;&lt; r.<a class="code hl_variable" href="structpid14_1_1_result.html#a6d677b97b9684a7d5606caecf1a6296a">config</a>.<a class="code hl_variable" href="structpid14_1_1_experiment.html#aa4ebab3b34cd9fa467c6977f0aa8e283">target</a></div>
+<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>        &lt;&lt; <span class="stringliteral">&quot; °C&lt;/text&gt;&lt;text x=&#39;952&#39; text-anchor=&#39;end&#39; y=&#39;44&#39;&gt;Kp = &quot;</span> &lt;&lt; r.<a class="code hl_variable" href="structpid14_1_1_result.html#a6d677b97b9684a7d5606caecf1a6296a">config</a>.<a class="code hl_variable" href="structpid14_1_1_experiment.html#a3cedd9b63af49efdd0a3f0db7ba871fe">gains</a>.<a class="code hl_variable" href="structpid14_1_1_gains.html#ad2cea595ab10564b212980c256b33ff6">kp</a></div>
+<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>        &lt;&lt; <span class="stringliteral">&quot;    Ki = &quot;</span> &lt;&lt; r.<a class="code hl_variable" href="structpid14_1_1_result.html#a6d677b97b9684a7d5606caecf1a6296a">config</a>.<a class="code hl_variable" href="structpid14_1_1_experiment.html#a3cedd9b63af49efdd0a3f0db7ba871fe">gains</a>.<a class="code hl_variable" href="structpid14_1_1_gains.html#a288ef0989982eaf2f77993218ebe119a">ki</a> &lt;&lt; <span class="stringliteral">&quot;    Kd = &quot;</span> &lt;&lt; r.<a class="code hl_variable" href="structpid14_1_1_result.html#a6d677b97b9684a7d5606caecf1a6296a">config</a>.<a class="code hl_variable" href="structpid14_1_1_experiment.html#a3cedd9b63af49efdd0a3f0db7ba871fe">gains</a>.<a class="code hl_variable" href="structpid14_1_1_gains.html#aed4adde37050452974596ecc158649ac">kd</a></div>
+<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>        &lt;&lt; <span class="stringliteral">&quot;&lt;/text&gt;&lt;text x=&#39;102&#39; y=&#39;94&#39; font-weight=&#39;bold&#39;&gt;Температура, °C&lt;/text&gt;&quot;</span></div>
+<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>           <span class="stringliteral">&quot;&lt;text x=&#39;344&#39; y=&#39;94&#39; fill=&#39;#1259ad&#39;&gt;С регулятором&lt;/text&gt;&quot;</span></div>
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>           <span class="stringliteral">&quot;&lt;text x=&#39;542&#39; y=&#39;94&#39; fill=&#39;#178253&#39;&gt;Без регулятора&lt;/text&gt;&quot;</span></div>
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>           <span class="stringliteral">&quot;&lt;path d=&#39;M760 88h45&#39; stroke=&#39;#536273&#39; stroke-dasharray=&#39;7 5&#39; stroke-width=&#39;2&#39;/&gt;&quot;</span></div>
+<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>           <span class="stringliteral">&quot;&lt;text x=&#39;817&#39; y=&#39;94&#39;&gt;Задание&lt;/text&gt;&quot;</span></div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>           <span class="stringliteral">&quot;&lt;text x=&#39;102&#39; y=&#39;415&#39; font-weight=&#39;bold&#39; fill=&#39;#c63838&#39;&gt;Управляющий сигнал u(k)&lt;/text&gt;\n&quot;</span></div>
+<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>        &lt;&lt; std::setprecision(8);</div>
+<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>    grid(out, temp, 4);</div>
+<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>    grid(out, signal, 2);</div>
+<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>    temperature(out, r, temp, <span class="keyword">true</span>);</div>
+<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>    temperature(out, r, temp, <span class="keyword">false</span>);</div>
+<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>    out &lt;&lt; <span class="stringliteral">&quot;&lt;path d=&#39;M102 &quot;</span> &lt;&lt; temp.y(r.<a class="code hl_variable" href="structpid14_1_1_result.html#a6d677b97b9684a7d5606caecf1a6296a">config</a>.<a class="code hl_variable" href="structpid14_1_1_experiment.html#aa4ebab3b34cd9fa467c6977f0aa8e283">target</a>)</div>
+<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>        &lt;&lt; <span class="stringliteral">&quot;h850&#39; stroke=&#39;#536273&#39; stroke-width=&#39;1.8&#39; stroke-dasharray=&#39;7 6&#39;/&gt;&quot;</span>;</div>
+<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>    action(out, r, signal);</div>
+<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>    <span class="keyword">const</span> <span class="keyword">auto</span> n = r.<a class="code hl_variable" href="structpid14_1_1_result.html#a7bc9989bcc7cead308fc6030cfe646e0">rows</a>.size();</div>
+<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>    <span class="keyword">const</span> <span class="keyword">auto</span> count = std::min&lt;std::size_t&gt;(n, 10);</div>
+<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>    <span class="keywordflow">for</span> (std::size_t j = 0; j &lt;= count; ++j) {</div>
+<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>        <span class="keyword">const</span> <span class="keyword">auto</span> k = count ? j * n / count : 0;</div>
+<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>        out &lt;&lt; <span class="stringliteral">&quot;&lt;text x=&#39;&quot;</span> &lt;&lt; x(k, n) &lt;&lt; <span class="stringliteral">&quot;&#39; y=&#39;602&#39; text-anchor=&#39;middle&#39;&gt;&quot;</span> &lt;&lt; k &lt;&lt; <span class="stringliteral">&quot;&lt;/text&gt;&quot;</span>;</div>
+<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>    }</div>
+<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>    out &lt;&lt; <span class="stringliteral">&quot;&lt;text x=&#39;527&#39; y=&#39;630&#39; text-anchor=&#39;middle&#39;&gt;Номер шага k&lt;/text&gt;&lt;/svg&gt;\n&quot;</span>;</div>
+<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>}</div>
+</div>
+<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>}</div>
+<div class="ttc" id="a_output_8h_html"><div class="ttname"><a href="_output_8h.html">Output.h</a></div><div class="ttdoc">Таблица переходного процесса и автономный векторный график.</div></div>
+<div class="ttc" id="anamespacepid14_html"><div class="ttname"><a href="namespacepid14.html">pid14</a></div><div class="ttdoc">Модели и дискретный регулятор группы ИИ-29, вариант 13.</div><div class="ttdef"><b>Определения</b> <a href="_control_8cpp_source.html#l00009">Control.cpp:9</a></div></div>
+<div class="ttc" id="anamespacepid14_html_a11f840c796476d3adae21580954e4f0f"><div class="ttname"><a href="namespacepid14.html#a11f840c796476d3adae21580954e4f0f">pid14::writeSvg</a></div><div class="ttdeci">void writeSvg(std::ostream &amp;out, const Result &amp;r)</div><div class="ttdoc">Изображает температуру, задание, разомкнутый контур и управление.</div><div class="ttdef"><b>Определения</b> <a href="#l00094">Output.cpp:94</a></div></div>
+<div class="ttc" id="anamespacepid14_html_a19a8dcbdaf51f82703f5a371c0ef5402"><div class="ttname"><a href="namespacepid14.html#a19a8dcbdaf51f82703f5a371c0ef5402">pid14::Stop</a></div><div class="ttdeci">Stop</div><div class="ttdoc">Причина завершения расчёта.</div><div class="ttdef"><b>Определения</b> <a href="_control_8h_source.html#l00046">Control.h:46</a></div></div>
+<div class="ttc" id="anamespacepid14_html_a70597ba276e3e41f10136d54a5fe4262"><div class="ttname"><a href="namespacepid14.html#a70597ba276e3e41f10136d54a5fe4262">pid14::period</a></div><div class="ttdeci">double period(Kind kind)</div><div class="ttdoc">Возвращает период дискретизации объекта и регулятора.</div><div class="ttdef"><b>Определения</b> <a href="_plant_8cpp_source.html#l00038">Plant.cpp:38</a></div></div>
+<div class="ttc" id="anamespacepid14_html_a7076d583a004802c77dca5f89d7f10f1"><div class="ttname"><a href="namespacepid14.html#a7076d583a004802c77dca5f89d7f10f1">pid14::label</a></div><div class="ttdeci">const char * label(Kind kind)</div><div class="ttdoc">Возвращает номер математической модели для заголовка графика.</div><div class="ttdef"><b>Определения</b> <a href="_plant_8cpp_source.html#l00042">Plant.cpp:42</a></div></div>
+<div class="ttc" id="anamespacepid14_html_a734f5643c7e8ed5cf8811925f9389674"><div class="ttname"><a href="namespacepid14.html#a734f5643c7e8ed5cf8811925f9389674">pid14::writeCsv</a></div><div class="ttdeci">void writeCsv(std::ostream &amp;out, const Result &amp;r)</div><div class="ttdoc">Записывает заголовок и ровно одну строку на каждое применение управления.</div><div class="ttdef"><b>Определения</b> <a href="#l00012">Output.cpp:12</a></div></div>
+<div class="ttc" id="anamespacepid14_html_a8ec84143f8188a2bae3ac70cbae757d7"><div class="ttname"><a href="namespacepid14.html#a8ec84143f8188a2bae3ac70cbae757d7">pid14::message</a></div><div class="ttdeci">const char * message(Stop stop)</div><div class="ttdoc">Возвращает сообщение о фактической причине остановки.</div><div class="ttdef"><b>Определения</b> <a href="#l00025">Output.cpp:25</a></div></div>
+<div class="ttc" id="astructpid14_1_1_experiment_html_a0f8f0875b937a1a3eff6a5cacdabbbe4"><div class="ttname"><a href="structpid14_1_1_experiment.html#a0f8f0875b937a1a3eff6a5cacdabbbe4">pid14::Experiment::kind</a></div><div class="ttdeci">Kind kind</div><div class="ttdoc">Объект из первой лабораторной.</div><div class="ttdef"><b>Определения</b> <a href="_control_8h_source.html#l00050">Control.h:50</a></div></div>
+<div class="ttc" id="astructpid14_1_1_experiment_html_a3cedd9b63af49efdd0a3f0db7ba871fe"><div class="ttname"><a href="structpid14_1_1_experiment.html#a3cedd9b63af49efdd0a3f0db7ba871fe">pid14::Experiment::gains</a></div><div class="ttdeci">Gains gains</div><div class="ttdoc">Коэффициенты ПИД.</div><div class="ttdef"><b>Определения</b> <a href="_control_8h_source.html#l00055">Control.h:55</a></div></div>
+<div class="ttc" id="astructpid14_1_1_experiment_html_aa4ebab3b34cd9fa467c6977f0aa8e283"><div class="ttname"><a href="structpid14_1_1_experiment.html#aa4ebab3b34cd9fa467c6977f0aa8e283">pid14::Experiment::target</a></div><div class="ttdeci">double target</div><div class="ttdoc">Заданная температура.</div><div class="ttdef"><b>Определения</b> <a href="_control_8h_source.html#l00052">Control.h:52</a></div></div>
+<div class="ttc" id="astructpid14_1_1_gains_html_a288ef0989982eaf2f77993218ebe119a"><div class="ttname"><a href="structpid14_1_1_gains.html#a288ef0989982eaf2f77993218ebe119a">pid14::Gains::ki</a></div><div class="ttdeci">double ki</div><div class="ttdoc">Интегральный коэффициент.</div><div class="ttdef"><b>Определения</b> <a href="_control_8h_source.html#l00023">Control.h:23</a></div></div>
+<div class="ttc" id="astructpid14_1_1_gains_html_ad2cea595ab10564b212980c256b33ff6"><div class="ttname"><a href="structpid14_1_1_gains.html#ad2cea595ab10564b212980c256b33ff6">pid14::Gains::kp</a></div><div class="ttdeci">double kp</div><div class="ttdoc">Пропорциональный коэффициент.</div><div class="ttdef"><b>Определения</b> <a href="_control_8h_source.html#l00022">Control.h:22</a></div></div>
+<div class="ttc" id="astructpid14_1_1_gains_html_aed4adde37050452974596ecc158649ac"><div class="ttname"><a href="structpid14_1_1_gains.html#aed4adde37050452974596ecc158649ac">pid14::Gains::kd</a></div><div class="ttdeci">double kd</div><div class="ttdoc">Дифференциальный коэффициент.</div><div class="ttdef"><b>Определения</b> <a href="_control_8h_source.html#l00024">Control.h:24</a></div></div>
+<div class="ttc" id="astructpid14_1_1_result_html"><div class="ttname"><a href="structpid14_1_1_result.html">pid14::Result</a></div><div class="ttdoc">История опыта, включая случай остановки без единого шага.</div><div class="ttdef"><b>Определения</b> <a href="_control_8h_source.html#l00068">Control.h:68</a></div></div>
+<div class="ttc" id="astructpid14_1_1_result_html_a6d677b97b9684a7d5606caecf1a6296a"><div class="ttname"><a href="structpid14_1_1_result.html#a6d677b97b9684a7d5606caecf1a6296a">pid14::Result::config</a></div><div class="ttdeci">Experiment config</div><div class="ttdoc">Параметры для воспроизведения.</div><div class="ttdef"><b>Определения</b> <a href="_control_8h_source.html#l00069">Control.h:69</a></div></div>
+<div class="ttc" id="astructpid14_1_1_result_html_a7bc9989bcc7cead308fc6030cfe646e0"><div class="ttname"><a href="structpid14_1_1_result.html#a7bc9989bcc7cead308fc6030cfe646e0">pid14::Result::rows</a></div><div class="ttdeci">std::vector&lt; Sample &gt; rows</div><div class="ttdoc">Последовательность шагов.</div><div class="ttdef"><b>Определения</b> <a href="_control_8h_source.html#l00071">Control.h:71</a></div></div>
+<div class="ttc" id="astructpid14_1_1_result_html_ac7325f6028407719d225d046c25f0cf9"><div class="ttname"><a href="structpid14_1_1_result.html#ac7325f6028407719d225d046c25f0cf9">pid14::Result::initial</a></div><div class="ttdeci">double initial</div><div class="ttdoc">Начальная температура.</div><div class="ttdef"><b>Определения</b> <a href="_control_8h_source.html#l00070">Control.h:70</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+<!-- start footer part -->
+<hr class="footer"/><address class="footer"><small>
+Создано системой&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0
+</small></address>
+</div><!-- doc-content -->
+</body>
+</html>

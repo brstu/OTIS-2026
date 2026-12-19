@@ -1,0 +1,144 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.18.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>ОТИС • Лабораторная работа № 3: Файл Output.cpp</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="codefolding.js"></script>
+<script type="text/javascript" src="clipboard.js"></script>
+<script type="text/javascript" src="cookie.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr id="projectrow">
+  <td id="projectalign">
+   <div id="projectname">ОТИС • Лабораторная работа № 3<span id="projectnumber">&#160;Вариант 13</span>
+   </div>
+   <div id="projectbrief">Курилюк А. С. · ИИ-29 · ПИД-регулятор температуры</div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Создано системой Doxygen 1.18.0 -->
+<script type="text/javascript">
+let searchBox = new SearchBox("searchBox", "search/",'.html');
+</script>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', codefold.init);
+</script>
+<script type="application/json" id="doxygen-config">
+{
+  "relPath": "",
+  "generateTreeView": false,
+  "searchEngine": true,
+  "serverBasedSearch": false,
+  "disableIndex": false,
+  "dynamicMenus": true,
+  "fullSidebar": false
+}
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<div id="main-nav-mobile">
+<div class="sm sm-dox"><input id="main-menu-state" type="checkbox"/>
+<label class="main-menu-btn" for="main-menu-state">
+<span class="main-menu-btn-icon"></span> Toggle main menu visibility</label>
+<span id="searchBoxPos1"></span>
+</div>
+</div><!-- main-nav-mobile -->
+<div id="main-nav">
+  <ul class="sm sm-dox" id="main-menu">
+    <li id="searchBoxPos2">
+        <div id="MSearchBox" class="MSearchBoxInactive">
+        <span class="left">
+          <span id="MSearchSelect" class="search-icon"><span class="search-icon-dropdown"></span></span>
+          <input type="text" id="MSearchField" value="" placeholder="Поиск" accesskey="S"/>
+          </span><span class="right">
+            <a id="MSearchClose" href="javascript:searchBox.CloseResultsWindow()"><div id="MSearchCloseImg" class="close-icon"></div></a>
+          </span>
+        </div>
+    </li>
+  </ul>
+</div><!-- main-nav -->
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Загрузка...</div>
+<div class="SRStatus" id="Searching">Поиск...</div>
+<div class="SRStatus" id="NoMatches">Не найдено</div>
+</div>
+</div>
+</div>
+</div>
+
+<div id="nav-path" class="navpath">
+  <ul>
+<li class="navelem"><b>src</b></li>  </ul>
+</div>
+</div><!-- top -->
+<div id="doc-content">
+<div class="header">
+  <div class="summary">
+<a href="#namespaces">Пространства имен</a> &#124;
+<a href="#func-members">Функции</a>  </div>
+  <div class="headertitle"><div class="title">Файл Output.cpp</div></div>
+</div><!--header-->
+<div class="contents">
+
+<p>Экспорт значений и построение двух графиков с общей осью шагов.  
+<a href="#details">Подробнее...</a></p>
+<div class="textblock"><code>#include &quot;<a class="el" href="_output_8h_source.html">Output.h</a>&quot;</code><br />
+<code>#include &lt;algorithm&gt;</code><br />
+<code>#include &lt;cmath&gt;</code><br />
+<code>#include &lt;iomanip&gt;</code><br />
+<code>#include &lt;ostream&gt;</code><br />
+<code>#include &lt;stdexcept&gt;</code><br />
+</div>
+<p><a href="_output_8cpp_source.html">См. исходные тексты.</a></p>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
+Пространства имен</h2></td></tr>
+<tr class="memitem:pid14" id="r_pid14"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacepid14.html">pid14</a></td></tr>
+<tr class="memdesc:namespacepid14"><td class="mdescLeft">&#160;</td><td class="mdescRight">Модели и дискретный регулятор группы ИИ-29, вариант 13. <br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
+Функции</h2></td></tr>
+<tr class="memitem:a734f5643c7e8ed5cf8811925f9389674" id="r_a734f5643c7e8ed5cf8811925f9389674"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="namespacepid14.html#a734f5643c7e8ed5cf8811925f9389674">pid14::writeCsv</a> (std::ostream &amp;out, const <a class="el" href="structpid14_1_1_result.html">Result</a> &amp;result)</td></tr>
+<tr class="memdesc:a734f5643c7e8ed5cf8811925f9389674"><td class="mdescLeft">&#160;</td><td class="mdescRight">Записывает заголовок и ровно одну строку на каждое применение управления.  <br /></td></tr>
+<tr class="memitem:a8ec84143f8188a2bae3ac70cbae757d7" id="r_a8ec84143f8188a2bae3ac70cbae757d7"><td class="memItemLeft">const char *&#160;</td><td class="memItemRight"><a class="el" href="namespacepid14.html#a8ec84143f8188a2bae3ac70cbae757d7">pid14::message</a> (<a class="el" href="namespacepid14.html#a19a8dcbdaf51f82703f5a371c0ef5402">Stop</a> stop)</td></tr>
+<tr class="memdesc:a8ec84143f8188a2bae3ac70cbae757d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Возвращает сообщение о фактической причине остановки.  <br /></td></tr>
+<tr class="memitem:a11f840c796476d3adae21580954e4f0f" id="r_a11f840c796476d3adae21580954e4f0f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="namespacepid14.html#a11f840c796476d3adae21580954e4f0f">pid14::writeSvg</a> (std::ostream &amp;out, const <a class="el" href="structpid14_1_1_result.html">Result</a> &amp;result)</td></tr>
+<tr class="memdesc:a11f840c796476d3adae21580954e4f0f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Изображает температуру, задание, разомкнутый контур и управление.  <br /></td></tr>
+</table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Подробное описание</h2>
+<div class="textblock"><p>Экспорт значений и построение двух графиков с общей осью шагов. </p>
+
+<p class="definition">См. определение в файле <a class="el" href="_output_8cpp_source.html">Output.cpp</a></p>
+</div></div><!-- contents -->
+<!-- start footer part -->
+<hr class="footer"/><address class="footer"><small>
+Создано системой&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0
+</small></address>
+</div><!-- doc-content -->
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.18.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>ОТИС • Лабораторная работа № 3: Структура pid14::Gains</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="codefolding.js"></script>
+<script type="text/javascript" src="clipboard.js"></script>
+<script type="text/javascript" src="cookie.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr id="projectrow">
+  <td id="projectalign">
+   <div id="projectname">ОТИС • Лабораторная работа № 3<span id="projectnumber">&#160;Вариант 13</span>
+   </div>
+   <div id="projectbrief">Курилюк А. С. · ИИ-29 · ПИД-регулятор температуры</div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Создано системой Doxygen 1.18.0 -->
+<script type="text/javascript">
+let searchBox = new SearchBox("searchBox", "search/",'.html');
+</script>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', codefold.init);
+</script>
+<script type="application/json" id="doxygen-config">
+{
+  "relPath": "",
+  "generateTreeView": false,
+  "searchEngine": true,
+  "serverBasedSearch": false,
+  "disableIndex": false,
+  "dynamicMenus": true,
+  "fullSidebar": false
+}
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<div id="main-nav-mobile">
+<div class="sm sm-dox"><input id="main-menu-state" type="checkbox"/>
+<label class="main-menu-btn" for="main-menu-state">
+<span class="main-menu-btn-icon"></span> Toggle main menu visibility</label>
+<span id="searchBoxPos1"></span>
+</div>
+</div><!-- main-nav-mobile -->
+<div id="main-nav">
+  <ul class="sm sm-dox" id="main-menu">
+    <li id="searchBoxPos2">
+        <div id="MSearchBox" class="MSearchBoxInactive">
+        <span class="left">
+          <span id="MSearchSelect" class="search-icon"><span class="search-icon-dropdown"></span></span>
+          <input type="text" id="MSearchField" value="" placeholder="Поиск" accesskey="S"/>
+          </span><span class="right">
+            <a id="MSearchClose" href="javascript:searchBox.CloseResultsWindow()"><div id="MSearchCloseImg" class="close-icon"></div></a>
+          </span>
+        </div>
+    </li>
+  </ul>
+</div><!-- main-nav -->
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Загрузка...</div>
+<div class="SRStatus" id="Searching">Поиск...</div>
+<div class="SRStatus" id="NoMatches">Не найдено</div>
+</div>
+</div>
+</div>
+</div>
+
+<div id="nav-path" class="navpath">
+  <ul>
+<li class="navelem"><a href="namespacepid14.html">pid14</a></li><li class="navelem"><a href="structpid14_1_1_gains.html">Gains</a></li>  </ul>
+</div>
+</div><!-- top -->
+<div id="doc-content">
+<div class="header">
+  <div class="summary">
+<a href="#pub-attribs">Открытые атрибуты</a> &#124;
+<a href="structpid14_1_1_gains-members.html">Полный список членов класса</a>  </div>
+  <div class="headertitle"><div class="title">Структура pid14::Gains</div></div>
+</div><!--header-->
+<div class="contents">
+
+<p>Коэффициенты регулятора в параллельной форме.  
+ <a href="#details">Подробнее...</a></p>
+
+<p><code>#include &lt;<a class="el" href="_control_8h_source.html">Control.h</a>&gt;</code></p>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
+Открытые атрибуты</h2></td></tr>
+<tr class="memitem:ad2cea595ab10564b212980c256b33ff6" id="r_ad2cea595ab10564b212980c256b33ff6"><td class="memItemLeft">double&#160;</td><td class="memItemRight"><a class="el" href="#ad2cea595ab10564b212980c256b33ff6">kp</a> = 1</td></tr>
+<tr class="memdesc:ad2cea595ab10564b212980c256b33ff6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Пропорциональный коэффициент.  <br /></td></tr>
+<tr class="memitem:a288ef0989982eaf2f77993218ebe119a" id="r_a288ef0989982eaf2f77993218ebe119a"><td class="memItemLeft">double&#160;</td><td class="memItemRight"><a class="el" href="#a288ef0989982eaf2f77993218ebe119a">ki</a> = 1</td></tr>
+<tr class="memdesc:a288ef0989982eaf2f77993218ebe119a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Интегральный коэффициент.  <br /></td></tr>
+<tr class="memitem:aed4adde37050452974596ecc158649ac" id="r_aed4adde37050452974596ecc158649ac"><td class="memItemLeft">double&#160;</td><td class="memItemRight"><a class="el" href="#aed4adde37050452974596ecc158649ac">kd</a> = 0.2</td></tr>
+<tr class="memdesc:aed4adde37050452974596ecc158649ac"><td class="mdescLeft">&#160;</td><td class="mdescRight">Дифференциальный коэффициент.  <br /></td></tr>
+</table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Подробное описание</h2>
+<div class="textblock"><p>Коэффициенты регулятора в параллельной форме. </p>
+
+<p class="definition">См. определение в файле <a class="el" href="_control_8h_source.html">Control.h</a> строка <a class="el" href="_control_8h_source.html#l00021">21</a></p>
+</div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Данные класса</h2>
+<a id="aed4adde37050452974596ecc158649ac" name="aed4adde37050452974596ecc158649ac"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aed4adde37050452974596ecc158649ac">&#9670;&#160;</a></span>kd</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">double pid14::Gains::kd = 0.2</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Дифференциальный коэффициент. </p>
+
+<p class="definition">См. определение в файле <a class="el" href="_control_8h_source.html">Control.h</a> строка <a class="el" href="_control_8h_source.html#l00024">24</a></p>
+
+</div>
+</div>
+<a id="a288ef0989982eaf2f77993218ebe119a" name="a288ef0989982eaf2f77993218ebe119a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a288ef0989982eaf2f77993218ebe119a">&#9670;&#160;</a></span>ki</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">double pid14::Gains::ki = 1</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Интегральный коэффициент. </p>
+
+<p class="definition">См. определение в файле <a class="el" href="_control_8h_source.html">Control.h</a> строка <a class="el" href="_control_8h_source.html#l00023">23</a></p>
+
+</div>
+</div>
+<a id="ad2cea595ab10564b212980c256b33ff6" name="ad2cea595ab10564b212980c256b33ff6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad2cea595ab10564b212980c256b33ff6">&#9670;&#160;</a></span>kp</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">double pid14::Gains::kp = 1</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Пропорциональный коэффициент. </p>
+
+<p class="definition">См. определение в файле <a class="el" href="_control_8h_source.html">Control.h</a> строка <a class="el" href="_control_8h_source.html#l00022">22</a></p>
+
+</div>
+</div>
+<hr/>Объявления и описания членов структуры находятся в файле:<ul>
+<li><a class="el" href="_control_8h_source.html">Control.h</a></li>
+</ul>
+</div><!-- contents -->
+<!-- start footer part -->
+<hr class="footer"/><address class="footer"><small>
+Создано системой&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0
+</small></address>
+</div><!-- doc-content -->
+</body>
+</html>

@@ -1,0 +1,271 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.18.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>ОТИС • Лабораторная работа № 3: Класс pid14::Plant</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="codefolding.js"></script>
+<script type="text/javascript" src="clipboard.js"></script>
+<script type="text/javascript" src="cookie.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr id="projectrow">
+  <td id="projectalign">
+   <div id="projectname">ОТИС • Лабораторная работа № 3<span id="projectnumber">&#160;Вариант 13</span>
+   </div>
+   <div id="projectbrief">Курилюк А. С. · ИИ-29 · ПИД-регулятор температуры</div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Создано системой Doxygen 1.18.0 -->
+<script type="text/javascript">
+let searchBox = new SearchBox("searchBox", "search/",'.html');
+</script>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', codefold.init);
+</script>
+<script type="application/json" id="doxygen-config">
+{
+  "relPath": "",
+  "generateTreeView": false,
+  "searchEngine": true,
+  "serverBasedSearch": false,
+  "disableIndex": false,
+  "dynamicMenus": true,
+  "fullSidebar": false
+}
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<div id="main-nav-mobile">
+<div class="sm sm-dox"><input id="main-menu-state" type="checkbox"/>
+<label class="main-menu-btn" for="main-menu-state">
+<span class="main-menu-btn-icon"></span> Toggle main menu visibility</label>
+<span id="searchBoxPos1"></span>
+</div>
+</div><!-- main-nav-mobile -->
+<div id="main-nav">
+  <ul class="sm sm-dox" id="main-menu">
+    <li id="searchBoxPos2">
+        <div id="MSearchBox" class="MSearchBoxInactive">
+        <span class="left">
+          <span id="MSearchSelect" class="search-icon"><span class="search-icon-dropdown"></span></span>
+          <input type="text" id="MSearchField" value="" placeholder="Поиск" accesskey="S"/>
+          </span><span class="right">
+            <a id="MSearchClose" href="javascript:searchBox.CloseResultsWindow()"><div id="MSearchCloseImg" class="close-icon"></div></a>
+          </span>
+        </div>
+    </li>
+  </ul>
+</div><!-- main-nav -->
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Загрузка...</div>
+<div class="SRStatus" id="Searching">Поиск...</div>
+<div class="SRStatus" id="NoMatches">Не найдено</div>
+</div>
+</div>
+</div>
+</div>
+
+<div id="nav-path" class="navpath">
+  <ul>
+<li class="navelem"><a href="namespacepid14.html">pid14</a></li><li class="navelem"><a href="classpid14_1_1_plant.html">Plant</a></li>  </ul>
+</div>
+</div><!-- top -->
+<div id="doc-content">
+<div class="header">
+  <div class="summary">
+<a href="#pub-methods">Открытые члены</a> &#124;
+<a href="#pro-methods">Защищенные члены</a> &#124;
+<a href="classpid14_1_1_plant-members.html">Полный список членов класса</a>  </div>
+  <div class="headertitle"><div class="title">Класс pid14::Plant<span class="mlabels"><span class="mlabel abstract">abstract</span></span></div></div>
+</div><!--header-->
+<div class="contents">
+
+<p>Абстрактный объект. Каждый экземпляр хранит собственное состояние.  
+ <a href="#details">Подробнее...</a></p>
+
+<p><code>#include &lt;<a class="el" href="_plant_8h_source.html">Plant.h</a>&gt;</code></p>
+<div class="dynheader">
+Граф наследования:pid14::Plant:</div>
+<div class="dyncontent">
+ <div class="center">
+  <img src="classpid14_1_1_plant.png" usemap="#pid14_3A_3APlant_map" alt=""/>
+  <map id="pid14_3A_3APlant_map" name="pid14_3A_3APlant_map">
+<area href="classpid14_1_1_decay.html" title="Модель 3.1. Свободное затухание не зависит от управляющего воздействия." alt="pid14::Decay" shape="rect" coords="0,56,86,80"/>
+<area href="classpid14_1_1_linear.html" title="Модель 1.3 с двумя отсчётами температуры и y(-1) = y(0) = 0." alt="pid14::Linear" shape="rect" coords="96,56,182,80"/>
+<area href="classpid14_1_1_relay.html" title="Модель 2.7 с реле и порогами ±0,2." alt="pid14::Relay" shape="rect" coords="192,56,278,80"/>
+  </map>
+</div></div>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
+Открытые члены</h2></td></tr>
+<tr class="memitem:a3b9f7a6f5afe91dcac8cf00040db8382" id="r_a3b9f7a6f5afe91dcac8cf00040db8382"><td class="memItemLeft">double&#160;</td><td class="memItemRight"><a class="el" href="#a3b9f7a6f5afe91dcac8cf00040db8382">value</a> () const</td></tr>
+<tr class="memdesc:a3b9f7a6f5afe91dcac8cf00040db8382"><td class="mdescLeft">&#160;</td><td class="mdescRight">Текущее значение температуры до следующего шага.  <br /></td></tr>
+<tr class="memitem:a57d7844b37a1570d690b09fd020499b0" id="r_a57d7844b37a1570d690b09fd020499b0"><td class="memItemLeft">virtual double&#160;</td><td class="memItemRight"><a class="el" href="#a57d7844b37a1570d690b09fd020499b0">step</a> (double u)=0</td></tr>
+<tr class="memdesc:a57d7844b37a1570d690b09fd020499b0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Применяет сигнал u(k) и возвращает y(k+1).  <br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
+Защищенные члены</h2></td></tr>
+<tr class="memitem:a23ec6f61d2fc70164801c2a2e0d5a233" id="r_a23ec6f61d2fc70164801c2a2e0d5a233"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a23ec6f61d2fc70164801c2a2e0d5a233">Plant</a> (double initial)</td></tr>
+<tr class="memdesc:a23ec6f61d2fc70164801c2a2e0d5a233"><td class="mdescLeft">&#160;</td><td class="mdescRight">Устанавливает начальную температуру.  <br /></td></tr>
+<tr class="memitem:a494cf3dedd34123b6b64dd02e3ea0012" id="r_a494cf3dedd34123b6b64dd02e3ea0012"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a494cf3dedd34123b6b64dd02e3ea0012">setValue</a> (double next)</td></tr>
+<tr class="memdesc:a494cf3dedd34123b6b64dd02e3ea0012"><td class="mdescLeft">&#160;</td><td class="mdescRight">Сохраняет рассчитанную температуру следующего шага.  <br /></td></tr>
+</table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Подробное описание</h2>
+<div class="textblock"><p>Абстрактный объект. Каждый экземпляр хранит собственное состояние. </p>
+
+<p class="definition">См. определение в файле <a class="el" href="_plant_8h_source.html">Plant.h</a> строка <a class="el" href="_plant_8h_source.html#l00013">13</a></p>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Конструктор(ы)</h2>
+<a id="a23ec6f61d2fc70164801c2a2e0d5a233" name="a23ec6f61d2fc70164801c2a2e0d5a233"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a23ec6f61d2fc70164801c2a2e0d5a233">&#9670;&#160;</a></span>Plant()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">pid14::Plant::Plant </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>initial</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel explicit">explicit</span><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Устанавливает начальную температуру. </p>
+
+<p class="definition">См. определение в файле <a class="el" href="_plant_8h_source.html">Plant.h</a> строка <a class="el" href="_plant_8h_source.html#l00022">22</a></p>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Методы</h2>
+<a id="a494cf3dedd34123b6b64dd02e3ea0012" name="a494cf3dedd34123b6b64dd02e3ea0012"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a494cf3dedd34123b6b64dd02e3ea0012">&#9670;&#160;</a></span>setValue()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void pid14::Plant::setValue </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>next</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Сохраняет рассчитанную температуру следующего шага. </p>
+
+<p class="definition">См. определение в файле <a class="el" href="_plant_8h_source.html">Plant.h</a> строка <a class="el" href="_plant_8h_source.html#l00024">24</a></p>
+
+</div>
+</div>
+<a id="a57d7844b37a1570d690b09fd020499b0" name="a57d7844b37a1570d690b09fd020499b0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a57d7844b37a1570d690b09fd020499b0">&#9670;&#160;</a></span>step()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual double pid14::Plant::step </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>u</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel pure-virtual">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Применяет сигнал u(k) и возвращает y(k+1). </p>
+
+<p>Замещается в <a class="el" href="classpid14_1_1_decay.html#a39cad8f34a160938831663df52263c3b">pid14::Decay</a>, <a class="el" href="classpid14_1_1_linear.html#a4254d8c87222de577f16fa2ef3513ea9">pid14::Linear</a> и <a class="el" href="classpid14_1_1_relay.html#a190ca85d7f9c0a9c385dbbc1e414fbc7">pid14::Relay</a>.</p>
+
+</div>
+</div>
+<a id="a3b9f7a6f5afe91dcac8cf00040db8382" name="a3b9f7a6f5afe91dcac8cf00040db8382"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3b9f7a6f5afe91dcac8cf00040db8382">&#9670;&#160;</a></span>value()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">double pid14::Plant::value </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Текущее значение температуры до следующего шага. </p>
+
+<p class="definition">См. определение в файле <a class="el" href="_plant_8h_source.html">Plant.h</a> строка <a class="el" href="_plant_8h_source.html#l00017">17</a></p>
+
+</div>
+</div>
+<hr/>Объявления и описания членов класса находятся в файле:<ul>
+<li><a class="el" href="_plant_8h_source.html">Plant.h</a></li>
+</ul>
+</div><!-- contents -->
+<!-- start footer part -->
+<hr class="footer"/><address class="footer"><small>
+Создано системой&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0
+</small></address>
+</div><!-- doc-content -->
+</body>
+</html>
