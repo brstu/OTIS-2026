@@ -1,0 +1,8 @@
+PROJECT_NAME           = "OTIS Task 03 - PID CONTROLLED (ii02911)"
+INPUT                  = ../src ../test
+RECURSIVE              = YES
+OUTPUT_DIRECTORY       = doc
+HTML_OUTPUT            = html
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+EXTRACT_ALL            = YES
