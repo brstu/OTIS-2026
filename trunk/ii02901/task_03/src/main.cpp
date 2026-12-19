@@ -9,9 +9,15 @@
 #include "model.h"
 #include "pid_controller.h"
 
+enum class ModelId {
+    Model1_1,
+    Model2_3,
+    Model3_5
+};
+
 struct ModelSelection {
     std::unique_ptr<model> ptr;
-    std::string name;
+    ModelId id = ModelId::Model1_1;
     double dt = 1.0;
 };
 
@@ -21,6 +27,36 @@ struct SimulationMode {
     double epsilon = 0.0;
     unsigned int maxSteps = 10000;
 };
+
+struct PidSettings {
+    double setpoint = 50.0;
+    double Kp = 10.0;
+    double Ki = 0.1;
+    double Kd = 0.01;
+    double u_min = 0.0;
+    double u_max = 100.0;
+};
+
+const char* modelName(ModelId id) {
+    switch (id) {
+        case ModelId::Model1_1:
+            return "Model 1.1";
+        case ModelId::Model2_3:
+            return "Model 2.3";
+        case ModelId::Model3_5:
+            return "Model 3.5";
+    }
+
+    return "Unknown";
+}
+
+const char* modeName(unsigned int mode) {
+    if (mode == 1) {
+        return "A (Fixed steps)";
+    }
+
+    return "B (Until epsilon)";
+}
 
 void ignoreBadInput() {
     std::cin.clear();
@@ -62,7 +98,7 @@ bool createModel1(ModelSelection& selection) {
     }
 
     selection.ptr = std::make_unique<model1_1>(a1, b1);
-    selection.name = "Model 1.1";
+    selection.id = ModelId::Model1_1;
     selection.dt = 1.0;
 
     return true;
@@ -82,7 +118,7 @@ bool createModel2(ModelSelection& selection) {
     }
 
     selection.ptr = std::make_unique<model2_3>(a2, b2, delta);
-    selection.name = "Model 2.3";
+    selection.id = ModelId::Model2_3;
     selection.dt = 1.0;
 
     return true;
@@ -101,7 +137,7 @@ bool createModel3(ModelSelection& selection) {
     }
 
     selection.ptr = std::make_unique<model3_5>(b3, dt);
-    selection.name = "Model 3.5";
+    selection.id = ModelId::Model3_5;
     selection.dt = dt;
 
     return true;
@@ -250,22 +286,21 @@ void readActuatorLimits(double& u_min, double& u_max) {
 }
 
 void printParameters(
-    const ModelSelection& selection,
+    ModelId modelId,
     const SimulationMode& mode,
-    double setpoint,
-    double Kp,
-    double Ki,
-    double Kd,
-    double u_min,
-    double u_max
+    const PidSettings& settings,
+    double dt
 ) {
     std::cout << "\n=== Simulation Parameters ===\n";
-    std::cout << "Model: " << selection.name << "\n";
-    std::cout << "Mode: " << (mode.mode == 1 ? "A (Fixed steps)" : "B (Until epsilon)") << "\n";
-    std::cout << "Setpoint: " << setpoint << "\n";
-    std::cout << "PID: Kp=" << Kp << ", Ki=" << Ki << ", Kd=" << Kd << "\n";
-    std::cout << "Actuator limits: [" << u_min << ", " << u_max << "]\n";
-    std::cout << "dt: " << selection.dt << "\n";
+    std::cout << "Model: " << modelName(modelId) << "\n";
+    std::cout << "Mode: " << modeName(mode.mode) << "\n";
+    std::cout << "Setpoint: " << settings.setpoint << "\n";
+    std::cout << "PID: Kp=" << settings.Kp
+              << ", Ki=" << settings.Ki
+              << ", Kd=" << settings.Kd << "\n";
+    std::cout << "Actuator limits: [" << settings.u_min
+              << ", " << settings.u_max << "]\n";
+    std::cout << "dt: " << dt << "\n";
 }
 
 bool runSimulation(
@@ -317,33 +352,35 @@ int main() {
     std::cout << "=== Task 3: PID Controllers & Automated Documentation ===\n";
 
     ModelSelection selection;
+
     if (!selectModel(selection)) {
         return 1;
     }
 
     SimulationMode mode;
+
     if (!selectSimulationMode(mode)) {
         return 1;
     }
 
-    double setpoint = 50.0;
+    PidSettings settings;
 
-    double Kp = 10.0;
-    double Ki = 0.1;
-    double Kd = 0.01;
+    readSetpoint(settings.setpoint);
+    readPidCoefficients(settings.Kp, settings.Ki, settings.Kd);
+    readActuatorLimits(settings.u_min, settings.u_max);
 
-    double u_min = 0.0;
-    double u_max = 100.0;
+    printParameters(selection.id, mode, settings, selection.dt);
 
-    readSetpoint(setpoint);
-    readPidCoefficients(Kp, Ki, Kd);
-    readActuatorLimits(u_min, u_max);
+    PIDController pid(
+        settings.Kp,
+        settings.Ki,
+        settings.Kd,
+        selection.dt,
+        settings.u_min,
+        settings.u_max
+    );
 
-    printParameters(selection, mode, setpoint, Kp, Ki, Kd, u_min, u_max);
-
-    PIDController pid(Kp, Ki, Kd, selection.dt, u_min, u_max);
-
-    if (!runSimulation(*selection.ptr, pid, mode, setpoint)) {
+    if (!runSimulation(*selection.ptr, pid, mode, settings.setpoint)) {
         return 1;
     }
 
