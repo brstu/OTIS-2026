@@ -1,0 +1,17 @@
+# ninja log v7
+36	5046	8173015215596948	_deps/googletest-build/googletest/CMakeFiles/gtest_main.dir/src/gtest_main.cc.obj	2a1c28e8b2c45c47
+48	5666	8173015215714585	_deps/googletest-build/googlemock/CMakeFiles/gmock_main.dir/src/gmock_main.cc.obj	25912c149858b1a8
+31	7727	8173015215445265	_deps/googletest-build/googlemock/CMakeFiles/gmock.dir/src/gmock-all.cc.obj	6335ca214cfe32a6
+18	4026	8173068859054689	CMakeFiles/stabltest.dir/stabltest.cpp.obj	409ec43bd7ce3705
+25	20392	8173015215445265	_deps/googletest-build/googletest/CMakeFiles/gtest.dir/src/gtest-all.cc.obj	48b96c535fe3e1a7
+20398	21424	8173015419198649	lib/libgtest.a	2dcec27ea8478b8d
+21458	21624	8173015429800982	lib/libgtest_main.a	7acfdd8e9515dae0
+21443	21675	8173015429657857	lib/libgmock.a	5b35e7b29991e6d5
+21699	21907	8173015432198072	lib/libgmock_main.a	ae719fb906c32461
+4028	7887	8173068937610787	stabltest.exe	87d383d88551079e
+4028	7887	8173068937610787	stabltest_e3b0c442_tests.cmake	87d383d88551079e
+4028	7887	8173068937610787	C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/src/build-gcc/tests/stabltest_e3b0c442_tests.cmake	87d383d88551079e
+36	3775	8173078138267908	CMakeFiles/stabltest.dir/stabltest.cpp.obj	409ec43bd7ce3705
+3776	5841	8173078196177539	stabltest.exe	87d383d88551079e
+3776	5841	8173078196177539	stabltest_e3b0c442_tests.cmake	87d383d88551079e
+3776	5841	8173078196177539	C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/src/build-gcc/tests/stabltest_e3b0c442_tests.cmake	87d383d88551079e

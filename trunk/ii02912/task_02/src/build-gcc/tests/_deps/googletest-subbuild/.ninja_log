@@ -1,0 +1,21 @@
+# ninja log v7
+3	98	8173014217499354	googletest-populate-prefix/src/googletest-populate-stamp/googletest-populate-mkdir	928a73288b3503d4
+3	98	8173014217499354	C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/src/build-gcc/tests/_deps/googletest-subbuild/googletest-populate-prefix/src/googletest-populate-stamp/googletest-populate-mkdir	928a73288b3503d4
+98	89990	8173015116217715	googletest-populate-prefix/src/googletest-populate-stamp/googletest-populate-download	d3faf133ea63fd9e
+98	89990	8173015116217715	C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/src/build-gcc/tests/_deps/googletest-subbuild/googletest-populate-prefix/src/googletest-populate-stamp/googletest-populate-download	d3faf133ea63fd9e
+90011	90241	8173015118817087	googletest-populate-prefix/src/googletest-populate-stamp/googletest-populate-update	ea8ffe1cd755e80f
+90011	90241	8173015118817087	C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/src/build-gcc/tests/_deps/googletest-subbuild/googletest-populate-prefix/src/googletest-populate-stamp/googletest-populate-update	ea8ffe1cd755e80f
+90241	90422	8173015120636717	googletest-populate-prefix/src/googletest-populate-stamp/googletest-populate-patch	2fbed4f873cf798c
+90241	90422	8173015120636717	C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/src/build-gcc/tests/_deps/googletest-subbuild/googletest-populate-prefix/src/googletest-populate-stamp/googletest-populate-patch	2fbed4f873cf798c
+90422	90602	8173015122403920	googletest-populate-prefix/src/googletest-populate-stamp/googletest-populate-configure	8c124f14ab454d01
+90422	90602	8173015122403920	C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/src/build-gcc/tests/_deps/googletest-subbuild/googletest-populate-prefix/src/googletest-populate-stamp/googletest-populate-configure	8c124f14ab454d01
+90602	90766	8173015124054395	googletest-populate-prefix/src/googletest-populate-stamp/googletest-populate-build	544dcaabea764468
+90602	90766	8173015124054395	C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/src/build-gcc/tests/_deps/googletest-subbuild/googletest-populate-prefix/src/googletest-populate-stamp/googletest-populate-build	544dcaabea764468
+90766	90950	8173015125968533	googletest-populate-prefix/src/googletest-populate-stamp/googletest-populate-install	4b621db3108daf6d
+90766	90950	8173015125968533	C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/src/build-gcc/tests/_deps/googletest-subbuild/googletest-populate-prefix/src/googletest-populate-stamp/googletest-populate-install	4b621db3108daf6d
+90950	91093	8173015127404138	googletest-populate-prefix/src/googletest-populate-stamp/googletest-populate-test	e51d2ce269519929
+90950	91093	8173015127404138	C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/src/build-gcc/tests/_deps/googletest-subbuild/googletest-populate-prefix/src/googletest-populate-stamp/googletest-populate-test	e51d2ce269519929
+91094	91300	8173015129466933	CMakeFiles/googletest-populate-complete	603b14f062fe08a0
+91094	91300	8173015129466933	googletest-populate-prefix/src/googletest-populate-stamp/googletest-populate-done	603b14f062fe08a0
+91094	91300	8173015129466933	C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/src/build-gcc/tests/_deps/googletest-subbuild/CMakeFiles/googletest-populate-complete	603b14f062fe08a0
+91094	91300	8173015129466933	C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/src/build-gcc/tests/_deps/googletest-subbuild/googletest-populate-prefix/src/googletest-populate-stamp/googletest-populate-done	603b14f062fe08a0

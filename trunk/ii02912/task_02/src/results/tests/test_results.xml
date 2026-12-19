@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="33" failures="0" disabled="0" errors="0" time="0.337" timestamp="2026-11-25T14:03:39.690" name="AllTests">
+  <testsuite name="StabilityTests" tests="10" failures="0" disabled="0" skipped="0" errors="0" time="0.072" timestamp="2026-11-25T14:03:39.698">
+    <testcase name="PositiveCoefficient" file="C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/test/stabltest.cpp" line="21" status="run" result="completed" time="0." timestamp="2026-11-25T14:03:39.702" classname="StabilityTests" />
+    <testcase name="NegativeCoefficient" file="C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/test/stabltest.cpp" line="28" status="run" result="completed" time="0." timestamp="2026-11-25T14:03:39.708" classname="StabilityTests" />
+    <testcase name="CoefficientNearOne" file="C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/test/stabltest.cpp" line="35" status="run" result="completed" time="0." timestamp="2026-11-25T14:03:39.720" classname="StabilityTests" />
+    <testcase name="PositiveBoundary" file="C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/test/stabltest.cpp" line="43" status="run" result="completed" time="0." timestamp="2026-11-25T14:03:39.732" classname="StabilityTests" />
+    <testcase name="NegativeBoundary" file="C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/test/stabltest.cpp" line="49" status="run" result="completed" time="0." timestamp="2026-11-25T14:03:39.739" classname="StabilityTests" />
+    <testcase name="CoefficientGreaterThanOne" file="C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/test/stabltest.cpp" line="57" status="run" result="completed" time="0." timestamp="2026-11-25T14:03:39.747" classname="StabilityTests" />
+    <testcase name="CoefficientLessThanMinusOne" file="C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/test/stabltest.cpp" line="63" status="run" result="completed" time="0." timestamp="2026-11-25T14:03:39.753" classname="StabilityTests" />
+    <testcase name="NaNValue" file="C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/test/stabltest.cpp" line="71" status="run" result="completed" time="0." timestamp="2026-11-25T14:03:39.757" classname="StabilityTests" />
+    <testcase name="InfiniteValue" file="C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/test/stabltest.cpp" line="79" status="run" result="completed" time="0." timestamp="2026-11-25T14:03:39.762" classname="StabilityTests" />
+    <testcase name="NegativeInfiniteValue" file="C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/test/stabltest.cpp" line="87" status="run" result="completed" time="0." timestamp="2026-11-25T14:03:39.766" classname="StabilityTests" />
+  </testsuite>
+  <testsuite name="ModelTests" tests="5" failures="0" disabled="0" skipped="0" errors="0" time="0.039" timestamp="2026-11-25T14:03:39.777">
+    <testcase name="DistributedControlFirstStep" file="C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/test/stabltest.cpp" line="95" status="run" result="completed" time="0." timestamp="2026-11-25T14:03:39.780" classname="ModelTests" />
+    <testcase name="DistributedControlReset" file="C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/test/stabltest.cpp" line="103" status="run" result="completed" time="0." timestamp="2026-11-25T14:03:39.788" classname="ModelTests" />
+    <testcase name="SaturationUpperLimit" file="C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/test/stabltest.cpp" line="113" status="run" result="completed" time="0." timestamp="2026-11-25T14:03:39.795" classname="ModelTests" />
+    <testcase name="SaturationLowerLimit" file="C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/test/stabltest.cpp" line="121" status="run" result="completed" time="0." timestamp="2026-11-25T14:03:39.800" classname="ModelTests" />
+    <testcase name="QuadraticDecayFirstStep" file="C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/test/stabltest.cpp" line="130" status="run" result="completed" time="0." timestamp="2026-11-25T14:03:39.811" classname="ModelTests" />
+  </testsuite>
+  <testsuite name="MockInputTests" tests="3" failures="0" disabled="0" skipped="0" errors="0" time="0.026" timestamp="2026-11-25T14:03:39.825">
+    <testcase name="StepInput" file="C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/test/stabltest.cpp" line="161" status="run" result="completed" time="0." timestamp="2026-11-25T14:03:39.828" classname="MockInputTests" />
+    <testcase name="ImpulseInput" file="C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/test/stabltest.cpp" line="174" status="run" result="completed" time="0." timestamp="2026-11-25T14:03:39.834" classname="MockInputTests" />
+    <testcase name="HarmonicInput" file="C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/test/stabltest.cpp" line="191" status="run" result="completed" time="0." timestamp="2026-11-25T14:03:39.846" classname="MockInputTests" />
+  </testsuite>
+  <testsuite name="ModelBoundaryTests" tests="6" failures="0" disabled="0" skipped="0" errors="0" time="0.061" timestamp="2026-11-25T14:03:39.862">
+    <testcase name="DistributedControlTwoStepDelay" file="C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/test/stabltest.cpp" line="204" status="run" result="completed" time="0." timestamp="2026-11-25T14:03:39.869" classname="ModelBoundaryTests" />
+    <testcase name="SaturationAtUpperBoundary" file="C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/test/stabltest.cpp" line="215" status="run" result="completed" time="0." timestamp="2026-11-25T14:03:39.885" classname="ModelBoundaryTests" />
+    <testcase name="SaturationAtLowerBoundary" file="C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/test/stabltest.cpp" line="223" status="run" result="completed" time="0." timestamp="2026-11-25T14:03:39.896" classname="ModelBoundaryTests" />
+    <testcase name="QuadraticDecayZeroInitialValue" file="C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/test/stabltest.cpp" line="232" status="run" result="completed" time="0." timestamp="2026-11-25T14:03:39.904" classname="ModelBoundaryTests" />
+    <testcase name="QuadraticDecayZeroCoefficient" file="C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/test/stabltest.cpp" line="240" status="run" result="completed" time="0." timestamp="2026-11-25T14:03:39.912" classname="ModelBoundaryTests" />
+    <testcase name="QuadraticDecayZeroStep" file="C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/test/stabltest.cpp" line="248" status="run" result="completed" time="0." timestamp="2026-11-25T14:03:39.920" classname="ModelBoundaryTests" />
+  </testsuite>
+  <testsuite name="ModelNameTests" tests="3" failures="0" disabled="0" skipped="0" errors="0" time="0.019" timestamp="2026-11-25T14:03:39.930">
+    <testcase name="DistributedControlModelName" file="C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/test/stabltest.cpp" line="256" status="run" result="completed" time="0." timestamp="2026-11-25T14:03:39.933" classname="ModelNameTests" />
+    <testcase name="SaturationModelName" file="C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/test/stabltest.cpp" line="261" status="run" result="completed" time="0." timestamp="2026-11-25T14:03:39.940" classname="ModelNameTests" />
+    <testcase name="QuadraticDecayModelName" file="C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/test/stabltest.cpp" line="266" status="run" result="completed" time="0." timestamp="2026-11-25T14:03:39.947" classname="ModelNameTests" />
+  </testsuite>
+  <testsuite name="DifferentInputs/SaturationModelTest" tests="6" failures="0" disabled="0" skipped="0" errors="0" time="0.06" timestamp="2026-11-25T14:03:39.956">
+    <testcase name="ChecksUpperSaturation/0" value_param="-10" file="C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/test/stabltest.cpp" line="143" status="run" result="completed" time="0." timestamp="2026-11-25T14:03:39.962" classname="DifferentInputs/SaturationModelTest" />
+    <testcase name="ChecksUpperSaturation/1" value_param="-3" file="C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/test/stabltest.cpp" line="143" status="run" result="completed" time="0." timestamp="2026-11-25T14:03:39.976" classname="DifferentInputs/SaturationModelTest" />
+    <testcase name="ChecksUpperSaturation/2" value_param="0" file="C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/test/stabltest.cpp" line="143" status="run" result="completed" time="0." timestamp="2026-11-25T14:03:39.985" classname="DifferentInputs/SaturationModelTest" />
+    <testcase name="ChecksUpperSaturation/3" value_param="0.5" file="C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/test/stabltest.cpp" line="143" status="run" result="completed" time="0." timestamp="2026-11-25T14:03:39.994" classname="DifferentInputs/SaturationModelTest" />
+    <testcase name="ChecksUpperSaturation/4" value_param="3" file="C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/test/stabltest.cpp" line="143" status="run" result="completed" time="0." timestamp="2026-11-25T14:03:40.002" classname="DifferentInputs/SaturationModelTest" />
+    <testcase name="ChecksUpperSaturation/5" value_param="10" file="C:/Users/User/OneDrive/Desktop/OTIS-2026/trunk/ii02912/task_02/test/stabltest.cpp" line="143" status="run" result="completed" time="0." timestamp="2026-11-25T14:03:40.010" classname="DifferentInputs/SaturationModelTest" />
+  </testsuite>
+</testsuites>
