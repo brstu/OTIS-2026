@@ -32,7 +32,7 @@ if errorlevel 1 (
 )
 if not exist build mkdir build
 pushd build
-cmake .. -G "MinGW Makefiles"
+cmake ..\src -G "MinGW Makefiles"
 if errorlevel 1 goto :error
 cmake --build .
 if errorlevel 1 goto :error
