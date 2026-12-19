@@ -1,0 +1,177 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.18.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>ОТИС • Лабораторная работа № 3: Исходный файл Plant.h</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="codefolding.js"></script>
+<script type="text/javascript" src="clipboard.js"></script>
+<script type="text/javascript" src="cookie.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr id="projectrow">
+  <td id="projectalign">
+   <div id="projectname">ОТИС • Лабораторная работа № 3<span id="projectnumber">&#160;Вариант 13</span>
+   </div>
+   <div id="projectbrief">Курилюк А. С. · ИИ-29 · ПИД-регулятор температуры</div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Создано системой Doxygen 1.18.0 -->
+<script type="text/javascript">
+let searchBox = new SearchBox("searchBox", "search/",'.html');
+</script>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', codefold.init);
+</script>
+<script type="application/json" id="doxygen-config">
+{
+  "relPath": "",
+  "generateTreeView": false,
+  "searchEngine": true,
+  "serverBasedSearch": false,
+  "disableIndex": false,
+  "dynamicMenus": true,
+  "fullSidebar": false
+}
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<div id="main-nav-mobile">
+<div class="sm sm-dox"><input id="main-menu-state" type="checkbox"/>
+<label class="main-menu-btn" for="main-menu-state">
+<span class="main-menu-btn-icon"></span> Toggle main menu visibility</label>
+<span id="searchBoxPos1"></span>
+</div>
+</div><!-- main-nav-mobile -->
+<div id="main-nav">
+  <ul class="sm sm-dox" id="main-menu">
+    <li id="searchBoxPos2">
+        <div id="MSearchBox" class="MSearchBoxInactive">
+        <span class="left">
+          <span id="MSearchSelect" class="search-icon"><span class="search-icon-dropdown"></span></span>
+          <input type="text" id="MSearchField" value="" placeholder="Поиск" accesskey="S"/>
+          </span><span class="right">
+            <a id="MSearchClose" href="javascript:searchBox.CloseResultsWindow()"><div id="MSearchCloseImg" class="close-icon"></div></a>
+          </span>
+        </div>
+    </li>
+  </ul>
+</div><!-- main-nav -->
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Загрузка...</div>
+<div class="SRStatus" id="Searching">Поиск...</div>
+<div class="SRStatus" id="NoMatches">Не найдено</div>
+</div>
+</div>
+</div>
+</div>
+
+<div id="nav-path" class="navpath">
+  <ul>
+<li class="navelem"><b>src</b></li>  </ul>
+</div>
+</div><!-- top -->
+<div id="doc-content">
+<div class="header">
+  <div class="headertitle"><div class="title">Plant.h</div></div>
+</div><!--header-->
+<div class="contents">
+<a href="_plant_8h.html">См. документацию.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#pragma once</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#include &lt;memory&gt;</span></div>
+<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span></div>
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacepid14.html">pid14</a> {</div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno"><a class="line" href="namespacepid14.html#ab0a25210e039eb3153e1ad957e6e8f8a">   10</a></span><span class="keyword">enum class</span> <a class="code hl_enumeration" href="namespacepid14.html#ab0a25210e039eb3153e1ad957e6e8f8a">Kind</a> { linear = 1, relay = 2, decay = 3 };</div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span></div>
+<div class="foldopen" id="foldopen00013" data-start="{" data-end="};">
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno"><a class="line" href="classpid14_1_1_plant.html">   13</a></span><span class="keyword">class </span><a class="code hl_function" href="classpid14_1_1_plant.html#a23ec6f61d2fc70164801c2a2e0d5a233">Plant</a> {</div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="keyword">public</span>:</div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>    <span class="keyword">virtual</span> <a class="code hl_function" href="classpid14_1_1_plant.html#a23ec6f61d2fc70164801c2a2e0d5a233">~Plant</a>() = <span class="keywordflow">default</span>;</div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno"><a class="line" href="classpid14_1_1_plant.html#a3b9f7a6f5afe91dcac8cf00040db8382">   17</a></span>    <span class="keywordtype">double</span> <a class="code hl_function" href="classpid14_1_1_plant.html#a3b9f7a6f5afe91dcac8cf00040db8382">value</a>()<span class="keyword"> const </span>{ <span class="keywordflow">return</span> y; }</div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno"><a class="line" href="classpid14_1_1_plant.html#a57d7844b37a1570d690b09fd020499b0">   19</a></span>    <span class="keyword">virtual</span> <span class="keywordtype">double</span> <a class="code hl_function" href="classpid14_1_1_plant.html#a57d7844b37a1570d690b09fd020499b0">step</a>(<span class="keywordtype">double</span> u) = 0;</div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="keyword">protected</span>:</div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno"><a class="line" href="classpid14_1_1_plant.html#a23ec6f61d2fc70164801c2a2e0d5a233">   22</a></span>    <span class="keyword">explicit</span> <a class="code hl_function" href="classpid14_1_1_plant.html#a23ec6f61d2fc70164801c2a2e0d5a233">Plant</a>(<span class="keywordtype">double</span> initial) : y(initial) {}</div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno"><a class="line" href="classpid14_1_1_plant.html#a494cf3dedd34123b6b64dd02e3ea0012">   24</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classpid14_1_1_plant.html#a494cf3dedd34123b6b64dd02e3ea0012">setValue</a>(<span class="keywordtype">double</span> next) { y = next; }</div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="keyword">private</span>:</div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>    <span class="keywordtype">double</span> y; </div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>};</div>
+</div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span></div>
+<div class="foldopen" id="foldopen00030" data-start="{" data-end="};">
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno"><a class="line" href="classpid14_1_1_linear.html">   30</a></span><span class="keyword">class </span><a class="code hl_function" href="classpid14_1_1_linear.html#ab1e9e6c7e26d61adaf70bd1a5dee9c9f">Linear</a> final : <span class="keyword">public</span> <a class="code hl_function" href="classpid14_1_1_plant.html#a23ec6f61d2fc70164801c2a2e0d5a233">Plant</a> {</div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span><span class="keyword">public</span>:</div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno"><a class="line" href="classpid14_1_1_linear.html#ab1e9e6c7e26d61adaf70bd1a5dee9c9f">   33</a></span>    <a class="code hl_function" href="classpid14_1_1_linear.html#ab1e9e6c7e26d61adaf70bd1a5dee9c9f">Linear</a>() : <a class="code hl_function" href="classpid14_1_1_plant.html#a23ec6f61d2fc70164801c2a2e0d5a233">Plant</a>(0) {}</div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>    <span class="keywordtype">double</span> <a class="code hl_function" href="classpid14_1_1_linear.html#a4254d8c87222de577f16fa2ef3513ea9">step</a>(<span class="keywordtype">double</span> u) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span><span class="keyword">private</span>:</div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>    <span class="keywordtype">double</span> previous = 0; </div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>};</div>
+</div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span></div>
+<div class="foldopen" id="foldopen00041" data-start="{" data-end="};">
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno"><a class="line" href="classpid14_1_1_relay.html">   41</a></span><span class="keyword">class </span><a class="code hl_function" href="classpid14_1_1_relay.html#aa1a69a26ae9049c5895360f39e8bbf99">Relay</a> final : <span class="keyword">public</span> <a class="code hl_function" href="classpid14_1_1_plant.html#a23ec6f61d2fc70164801c2a2e0d5a233">Plant</a> {</div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span><span class="keyword">public</span>:</div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno"><a class="line" href="classpid14_1_1_relay.html#aa1a69a26ae9049c5895360f39e8bbf99">   44</a></span>    <a class="code hl_function" href="classpid14_1_1_relay.html#aa1a69a26ae9049c5895360f39e8bbf99">Relay</a>() : <a class="code hl_function" href="classpid14_1_1_plant.html#a23ec6f61d2fc70164801c2a2e0d5a233">Plant</a>(0) {}</div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>    <span class="keywordtype">double</span> <a class="code hl_function" href="classpid14_1_1_relay.html#a190ca85d7f9c0a9c385dbbc1e414fbc7">step</a>(<span class="keywordtype">double</span> u) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>};</div>
+</div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span></div>
+<div class="foldopen" id="foldopen00050" data-start="{" data-end="};">
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno"><a class="line" href="classpid14_1_1_decay.html">   50</a></span><span class="keyword">class </span><a class="code hl_function" href="classpid14_1_1_decay.html#a617678c0c12deb31eb16381e11ab6b02">Decay</a> final : <span class="keyword">public</span> <a class="code hl_function" href="classpid14_1_1_plant.html#a23ec6f61d2fc70164801c2a2e0d5a233">Plant</a> {</div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span><span class="keyword">public</span>:</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno"><a class="line" href="classpid14_1_1_decay.html#a617678c0c12deb31eb16381e11ab6b02">   53</a></span>    <a class="code hl_function" href="classpid14_1_1_decay.html#a617678c0c12deb31eb16381e11ab6b02">Decay</a>() : <a class="code hl_function" href="classpid14_1_1_plant.html#a23ec6f61d2fc70164801c2a2e0d5a233">Plant</a>(10) {}</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>    <span class="keywordtype">double</span> <a class="code hl_function" href="classpid14_1_1_decay.html#a39cad8f34a160938831663df52263c3b">step</a>(<span class="keywordtype">double</span> u) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>};</div>
+</div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span></div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>std::unique_ptr&lt;Plant&gt; <a class="code hl_function" href="namespacepid14.html#a1b59224cb49a6539f4ab90c472931c76">makePlant</a>(<a class="code hl_enumeration" href="namespacepid14.html#ab0a25210e039eb3153e1ad957e6e8f8a">Kind</a> kind);</div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span><span class="keywordtype">double</span> <a class="code hl_function" href="namespacepid14.html#a70597ba276e3e41f10136d54a5fe4262">period</a>(<a class="code hl_enumeration" href="namespacepid14.html#ab0a25210e039eb3153e1ad957e6e8f8a">Kind</a> kind);</div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span><span class="keyword">const</span> <span class="keywordtype">char</span>* <a class="code hl_function" href="namespacepid14.html#a7076d583a004802c77dca5f89d7f10f1">label</a>(<a class="code hl_enumeration" href="namespacepid14.html#ab0a25210e039eb3153e1ad957e6e8f8a">Kind</a> kind);</div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>}</div>
+<div class="ttc" id="aclasspid14_1_1_decay_html_a39cad8f34a160938831663df52263c3b"><div class="ttname"><a href="classpid14_1_1_decay.html#a39cad8f34a160938831663df52263c3b">pid14::Decay::step</a></div><div class="ttdeci">double step(double u) override</div><div class="ttdoc">Выполняет шаг Эйлера для dy/dt = −0,15 y.</div><div class="ttdef"><b>Определения</b> <a href="_plant_8cpp_source.html#l00023">Plant.cpp:23</a></div></div>
+<div class="ttc" id="aclasspid14_1_1_decay_html_a617678c0c12deb31eb16381e11ab6b02"><div class="ttname"><a href="classpid14_1_1_decay.html#a617678c0c12deb31eb16381e11ab6b02">pid14::Decay::Decay</a></div><div class="ttdeci">Decay()</div><div class="ttdoc">Начальное значение равно 10.</div><div class="ttdef"><b>Определения</b> <a href="#l00053">Plant.h:53</a></div></div>
+<div class="ttc" id="aclasspid14_1_1_linear_html_a4254d8c87222de577f16fa2ef3513ea9"><div class="ttname"><a href="classpid14_1_1_linear.html#a4254d8c87222de577f16fa2ef3513ea9">pid14::Linear::step</a></div><div class="ttdeci">double step(double u) override</div><div class="ttdoc">Вычисляет 0,6 y(k) − 0,15 y(k−1) + 0,4 u(k).</div><div class="ttdef"><b>Определения</b> <a href="_plant_8cpp_source.html#l00008">Plant.cpp:8</a></div></div>
+<div class="ttc" id="aclasspid14_1_1_linear_html_ab1e9e6c7e26d61adaf70bd1a5dee9c9f"><div class="ttname"><a href="classpid14_1_1_linear.html#ab1e9e6c7e26d61adaf70bd1a5dee9c9f">pid14::Linear::Linear</a></div><div class="ttdeci">Linear()</div><div class="ttdoc">Начальное состояние покоя.</div><div class="ttdef"><b>Определения</b> <a href="#l00033">Plant.h:33</a></div></div>
+<div class="ttc" id="aclasspid14_1_1_plant_html_a23ec6f61d2fc70164801c2a2e0d5a233"><div class="ttname"><a href="classpid14_1_1_plant.html#a23ec6f61d2fc70164801c2a2e0d5a233">pid14::Plant::Plant</a></div><div class="ttdeci">Plant(double initial)</div><div class="ttdoc">Устанавливает начальную температуру.</div><div class="ttdef"><b>Определения</b> <a href="#l00022">Plant.h:22</a></div></div>
+<div class="ttc" id="aclasspid14_1_1_plant_html_a3b9f7a6f5afe91dcac8cf00040db8382"><div class="ttname"><a href="classpid14_1_1_plant.html#a3b9f7a6f5afe91dcac8cf00040db8382">pid14::Plant::value</a></div><div class="ttdeci">double value() const</div><div class="ttdoc">Текущее значение температуры до следующего шага.</div><div class="ttdef"><b>Определения</b> <a href="#l00017">Plant.h:17</a></div></div>
+<div class="ttc" id="aclasspid14_1_1_plant_html_a494cf3dedd34123b6b64dd02e3ea0012"><div class="ttname"><a href="classpid14_1_1_plant.html#a494cf3dedd34123b6b64dd02e3ea0012">pid14::Plant::setValue</a></div><div class="ttdeci">void setValue(double next)</div><div class="ttdoc">Сохраняет рассчитанную температуру следующего шага.</div><div class="ttdef"><b>Определения</b> <a href="#l00024">Plant.h:24</a></div></div>
+<div class="ttc" id="aclasspid14_1_1_plant_html_a57d7844b37a1570d690b09fd020499b0"><div class="ttname"><a href="classpid14_1_1_plant.html#a57d7844b37a1570d690b09fd020499b0">pid14::Plant::step</a></div><div class="ttdeci">virtual double step(double u)=0</div><div class="ttdoc">Применяет сигнал u(k) и возвращает y(k+1).</div></div>
+<div class="ttc" id="aclasspid14_1_1_relay_html_a190ca85d7f9c0a9c385dbbc1e414fbc7"><div class="ttname"><a href="classpid14_1_1_relay.html#a190ca85d7f9c0a9c385dbbc1e414fbc7">pid14::Relay::step</a></div><div class="ttdeci">double step(double u) override</div><div class="ttdoc">Вычисляет 0,75 y(k) + 0,5 R(u,y).</div><div class="ttdef"><b>Определения</b> <a href="_plant_8cpp_source.html#l00016">Plant.cpp:16</a></div></div>
+<div class="ttc" id="aclasspid14_1_1_relay_html_aa1a69a26ae9049c5895360f39e8bbf99"><div class="ttname"><a href="classpid14_1_1_relay.html#aa1a69a26ae9049c5895360f39e8bbf99">pid14::Relay::Relay</a></div><div class="ttdeci">Relay()</div><div class="ttdoc">На нулевом выходе реле выбирает отрицательную ветвь внутри полосы.</div><div class="ttdef"><b>Определения</b> <a href="#l00044">Plant.h:44</a></div></div>
+<div class="ttc" id="anamespacepid14_html"><div class="ttname"><a href="namespacepid14.html">pid14</a></div><div class="ttdoc">Модели и дискретный регулятор группы ИИ-29, вариант 13.</div><div class="ttdef"><b>Определения</b> <a href="_control_8cpp_source.html#l00009">Control.cpp:9</a></div></div>
+<div class="ttc" id="anamespacepid14_html_a1b59224cb49a6539f4ab90c472931c76"><div class="ttname"><a href="namespacepid14.html#a1b59224cb49a6539f4ab90c472931c76">pid14::makePlant</a></div><div class="ttdeci">std::unique_ptr&lt; Plant &gt; makePlant(Kind kind)</div><div class="ttdoc">Создаёт новый объект с начальными условиями первой работы.</div><div class="ttdef"><b>Определения</b> <a href="_plant_8cpp_source.html#l00029">Plant.cpp:29</a></div></div>
+<div class="ttc" id="anamespacepid14_html_a70597ba276e3e41f10136d54a5fe4262"><div class="ttname"><a href="namespacepid14.html#a70597ba276e3e41f10136d54a5fe4262">pid14::period</a></div><div class="ttdeci">double period(Kind kind)</div><div class="ttdoc">Возвращает период дискретизации объекта и регулятора.</div><div class="ttdef"><b>Определения</b> <a href="_plant_8cpp_source.html#l00038">Plant.cpp:38</a></div></div>
+<div class="ttc" id="anamespacepid14_html_a7076d583a004802c77dca5f89d7f10f1"><div class="ttname"><a href="namespacepid14.html#a7076d583a004802c77dca5f89d7f10f1">pid14::label</a></div><div class="ttdeci">const char * label(Kind kind)</div><div class="ttdoc">Возвращает номер математической модели для заголовка графика.</div><div class="ttdef"><b>Определения</b> <a href="_plant_8cpp_source.html#l00042">Plant.cpp:42</a></div></div>
+<div class="ttc" id="anamespacepid14_html_ab0a25210e039eb3153e1ad957e6e8f8a"><div class="ttname"><a href="namespacepid14.html#ab0a25210e039eb3153e1ad957e6e8f8a">pid14::Kind</a></div><div class="ttdeci">Kind</div><div class="ttdoc">Номер пункта меню соответствует одному из трёх объектов.</div><div class="ttdef"><b>Определения</b> <a href="#l00010">Plant.h:10</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+<!-- start footer part -->
+<hr class="footer"/><address class="footer"><small>
+Создано системой&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0
+</small></address>
+</div><!-- doc-content -->
+</body>
+</html>
