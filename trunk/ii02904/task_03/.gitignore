@@ -1,0 +1,4 @@
+build/
+.venv/
+doc/html/
+doc/results.csv
