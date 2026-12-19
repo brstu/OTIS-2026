@@ -1,0 +1,6 @@
+/build*/
+/result.csv
+/plot.svg
+/test_report.*
+*.profraw
+*.profdata
