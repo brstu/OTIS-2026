@@ -9,9 +9,9 @@ private:
     double u_min;
     double u_max;
 
-    double e_prev1;
-    double e_prev2; 
-    double u_prev;
+    double e_prev1 = 0.0;
+    double e_prev2 = 0.0; 
+    double u_prev = 0.0;
 
 public:
 
