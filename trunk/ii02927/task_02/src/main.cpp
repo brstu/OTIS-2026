@@ -1,136 +1,174 @@
-#include <iostream>
-#include <fstream>
-#include <iomanip>
+#pragma once
+#include <cmath>
 #include <memory>
 #include <string>
-#include <cstdlib>
+#include <iostream>
 
-#include "models.h"
-#include "StabilityAnalyzer.h"
+class DynamicModel {
+public:
+    virtual ~DynamicModel() = default;
+    virtual double advance(double u) = 0;
+    virtual void reset() = 0;
+    virtual std::string describe() const = 0;
+};
 
-static int readInt(const std::string& prompt, int minValue) {
-    int value = 0;
-    while (true) {
-        std::cout << prompt;
-        if (std::cin >> value && value >= minValue) return value;
-        std::cout << "  Invalid input. Try again.\n";
-        std::cin.clear();
-        std::cin.ignore(10000, '\n');
-    }
-}
+class InputSignal {
+public:
+    virtual ~InputSignal() = default;
+    virtual double value(int tau) const = 0;
+    virtual std::string name() const = 0;
+};
 
-static std::unique_ptr<InputSignal> selectSignal(int choice) {
-    switch (choice) {
-    case 1: return std::make_unique<StepSignal>(1.0);
-    case 2: return std::make_unique<ImpulseSignal>();
-    case 3: return std::make_unique<HarmonicSignal>();
-    default: return nullptr;
-    }
-}
+class StepSignal : public InputSignal {
+    double amplitude;
+public:
+    explicit StepSignal(double amp = 1.0) : amplitude(amp) {}
+    double value(int) const override { return amplitude; }
+    std::string name() const override { return "Step (u = const)"; }
+};
 
-static const char* signalName(int choice) {
-    switch (choice) {
-    case 1: return "Step";
-    case 2: return "Impulse";
-    case 3: return "Harmonic";
-    default: return "Unknown";
-    }
-}
+class ImpulseSignal : public InputSignal {
+public:
+    double value(int tau) const override { return (tau == 1) ? 1.0 : 0.0; }
+    std::string name() const override { return "Impulse (u_1 = 1, others 0)"; }
+};
 
-static const char* modelName(int choice) {
-    switch (choice) {
-    case 1: return "Model 1.6 (Third-Order System)";
-    case 2: return "Model 2.8 (Chaotic Logistic Map)";
-    case 3: return "Model 3.10 (External Constant Offset)";
-    default: return "Unknown";
-    }
-}
+class HarmonicSignal : public InputSignal {
+public:
+    double value(int tau) const override { return std::sin(static_cast<double>(tau)); }
+    std::string name() const override { return "Harmonic (u = sin(tau))"; }
+};
 
-int main() {
-    std::cout << " OTIS-2026 | Lab #2 | Variant 27\n";
-    std::cout << " Student: ii02927\n\n";
+class Model1_6 : public DynamicModel {
+    double c1;
+    double c2;
+    double c3;
+    double gain;
+    double state = 0.0;
+    double prev1 = 0.0;
+    double prev2 = 0.0;
 
-    std::cout << "Select a model:\n";
-    std::cout << "  1) Model 1.6 (Third-Order System)\n";
-    std::cout << "  2) Model 2.8 (Chaotic Logistic Map)\n";
-    std::cout << "  3) Model 3.10 (External Constant Offset)\n";
-
-    const int modelChoice = readInt("Your choice (1-3): ", 1);
-    if (modelChoice > 3) {
-        std::cerr << "Invalid model.\n";
-        return 1;
+public:
+    Model1_6(double c1_, double c2_, double c3_, double gain_)
+        : c1(c1_), c2(c2_), c3(c3_), gain(gain_) {
     }
 
-    std::cout << "\nEnter model parameters:\n";
-    std::unique_ptr<DynamicModel> model;
+    double advance(double u) override {
+        double next = c1 * state + c2 * prev1 + c3 * prev2 + gain * u;
+        prev2 = prev1;
+        prev1 = state;
+        state = next;
+        return state;
+    }
 
-    if (modelChoice == 1) {
-        double c1, c2, c3, gain;
+    void reset() override {
+        state = 0.0;
+        prev1 = 0.0;
+        prev2 = 0.0;
+    }
+
+    std::string describe() const override {
+        return "Model 1.6 (Third-Order System)";
+    }
+};
+
+class Model2_8 : public DynamicModel {
+    double alpha;
+    double beta;
+    double gamma;
+    double state = 0.0;
+    double prev = 0.0;
+
+public:
+    Model2_8(double alpha_, double beta_, double gamma_)
+        : alpha(alpha_), beta(beta_), gamma(gamma_) {
+    }
+
+    double advance(double u) override {
+        double next = alpha * state * (1.0 - state)
+            + beta * u
+            + gamma * std::sin(prev * u);
+        prev = state;
+        state = next;
+        return state;
+    }
+
+    void reset() override {
+        state = 0.0;
+        prev = 0.0;
+    }
+
+    std::string describe() const override {
+        return "Model 2.8 (Chaotic Logistic Map)";
+    }
+};
+
+class Model3_10 : public DynamicModel {
+    double decay;
+    double offset;
+    double step;
+    double state = 0.0;
+
+public:
+    Model3_10(double decay_, double offset_, double step_)
+        : decay(decay_), offset(offset_), step(step_) {
+    }
+
+    double advance(double u) override {
+        state = state + step * (-decay * state + offset + u);
+        return state;
+    }
+
+    void reset() override {
+        state = 0.0;
+    }
+
+    std::string describe() const override {
+        return "Model 3.10 (External Constant Offset)";
+    }
+};
+
+class ModelCreator {
+public:
+    static std::unique_ptr<DynamicModel> create(int choice) {
+        switch (choice) {
+        case 1: return createModel1_6();
+        case 2: return createModel2_8();
+        case 3: return createModel3_10();
+        default: return nullptr;
+        }
+    }
+
+private:
+    static std::unique_ptr<DynamicModel> createModel1_6() {
+        double c1 = 0.0;
+        double c2 = 0.0;
+        double c3 = 0.0;
+        double gain = 0.0;
         std::cout << "  c1 = "; std::cin >> c1;
         std::cout << "  c2 = "; std::cin >> c2;
         std::cout << "  c3 = "; std::cin >> c3;
         std::cout << "  gain = "; std::cin >> gain;
-
-        if (!StabilityAnalyzer::isStable(c1, c2, c3)) {
-            std::cout << "[WARNING] System is UNSTABLE! "
-                << StabilityAnalyzer::reasonIfUnstable(c1, c2, c3) << "\n";
-        }
-        else {
-            std::cout << "[OK] System is stable.\n";
-        }
-
-        model = std::make_unique<Model1_6>(c1, c2, c3, gain);
-    }
-    else {
-        model = ModelCreator::create(modelChoice);
+        return std::make_unique<Model1_6>(c1, c2, c3, gain);
     }
 
-    if (!model) return 1;
-
-    std::cout << "\nModel: " << modelName(modelChoice) << "\n";
-
-    std::cout << "\nSelect input signal:\n";
-    std::cout << "  1) Step\n";
-    std::cout << "  2) Impulse\n";
-    std::cout << "  3) Harmonic\n";
-
-    const int signalChoice = readInt("Your choice (1-3): ", 1);
-    std::unique_ptr<InputSignal> signal = selectSignal(signalChoice);
-    if (!signal) return 1;
-
-    std::cout << "Signal: " << signalName(signalChoice) << "\n";
-
-    const int steps = readInt("\nNumber of simulation steps n: ", 1);
-
-    std::cout << "\n============================================\n";
-    std::cout << std::setw(6) << "tau"
-        << std::setw(14) << "u_tau"
-        << std::setw(14) << "y_tau" << "\n";
-    std::cout << "--------------------------------------------\n";
-
-    std::ofstream csv("result.csv");
-    if (!csv) {
-        std::cerr << "Cannot open result.csv\n";
-        return 1;
+    static std::unique_ptr<DynamicModel> createModel2_8() {
+        double alpha = 0.0;
+        double beta = 0.0;
+        double gamma = 0.0;
+        std::cout << "  alpha = "; std::cin >> alpha;
+        std::cout << "  beta = "; std::cin >> beta;
+        std::cout << "  gamma = "; std::cin >> gamma;
+        return std::make_unique<Model2_8>(alpha, beta, gamma);
     }
-    csv << "tau,u_tau,y_tau\n";
 
-    model->reset();
-    for (int tau = 1; tau <= steps; ++tau) {
-        const double u = signal->value(tau);
-        const double y = model->advance(u);
-
-        std::cout << std::setw(6) << tau
-            << std::setw(14) << std::fixed << std::setprecision(5) << u
-            << std::setw(14) << std::fixed << std::setprecision(5) << y
-            << "\n";
-
-        csv << tau << "," << u << "," << y << "\n";
+    static std::unique_ptr<DynamicModel> createModel3_10() {
+        double decay = 0.0;
+        double offset = 0.0;
+        double step = 0.0;
+        std::cout << "  decay = "; std::cin >> decay;
+        std::cout << "  offset = "; std::cin >> offset;
+        std::cout << "  step = "; std::cin >> step;
+        return std::make_unique<Model3_10>(decay, offset, step);
     }
-    csv.close();
-
-    std::cout << "--------------------------------------------\n";
-    std::cout << "Results saved to result.csv\n";
-    std::cout << "Done.\n";
-    return 0;
-}
+};

@@ -84,7 +84,12 @@ class SimulationConvergenceTest
 };
 
 TEST_P(SimulationConvergenceTest, StepSimulationReturnsFinite) {
-    const auto [a1, a2, a3, steps] = GetParam();
+    const auto& params = GetParam();
+    const double a1 = std::get<0>(params);
+    const double a2 = std::get<1>(params);
+    const double a3 = std::get<2>(params);
+    const int steps = std::get<3>(params);
+
     Model1_6 m(a1, a2, a3, 1.0);
     m.reset();
     double y = 0.0;

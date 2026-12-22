@@ -4,7 +4,6 @@
 #include <string>
 #include <iostream>
 
-// ======================= Базовый класс =======================
 class DynamicModel {
 public:
     virtual ~DynamicModel() = default;
@@ -13,7 +12,6 @@ public:
     virtual std::string describe() const = 0;
 };
 
-// ======================= Сигналы =======================
 class InputSignal {
 public:
     virtual ~InputSignal() = default;
@@ -41,9 +39,11 @@ public:
     std::string name() const override { return "Harmonic (u = sin(tau))"; }
 };
 
-// ======================= Model 1.6 =======================
 class Model1_6 : public DynamicModel {
-    double c1, c2, c3, gain;
+    double c1;
+    double c2;
+    double c3;
+    double gain;
     double state = 0.0;
     double prev1 = 0.0;
     double prev2 = 0.0;
@@ -72,9 +72,10 @@ public:
     }
 };
 
-// ======================= Model 2.8 =======================
 class Model2_8 : public DynamicModel {
-    double alpha, beta, gamma;
+    double alpha;
+    double beta;
+    double gamma;
     double state = 0.0;
     double prev = 0.0;
 
@@ -102,9 +103,10 @@ public:
     }
 };
 
-// ======================= Model 3.10 =======================
 class Model3_10 : public DynamicModel {
-    double decay, offset, step;
+    double decay;
+    double offset;
+    double step;
     double state = 0.0;
 
 public:
@@ -126,7 +128,6 @@ public:
     }
 };
 
-// ======================= Фабрика моделей =======================
 class ModelCreator {
 public:
     static std::unique_ptr<DynamicModel> create(int choice) {
@@ -140,7 +141,10 @@ public:
 
 private:
     static std::unique_ptr<DynamicModel> createModel1_6() {
-        double c1, c2, c3, gain;
+        double c1 = 0.0;
+        double c2 = 0.0;
+        double c3 = 0.0;
+        double gain = 0.0;
         std::cout << "  c1 = "; std::cin >> c1;
         std::cout << "  c2 = "; std::cin >> c2;
         std::cout << "  c3 = "; std::cin >> c3;
@@ -149,7 +153,9 @@ private:
     }
 
     static std::unique_ptr<DynamicModel> createModel2_8() {
-        double alpha, beta, gamma;
+        double alpha = 0.0;
+        double beta = 0.0;
+        double gamma = 0.0;
         std::cout << "  alpha = "; std::cin >> alpha;
         std::cout << "  beta = "; std::cin >> beta;
         std::cout << "  gamma = "; std::cin >> gamma;
@@ -157,7 +163,9 @@ private:
     }
 
     static std::unique_ptr<DynamicModel> createModel3_10() {
-        double decay, offset, step;
+        double decay = 0.0;
+        double offset = 0.0;
+        double step = 0.0;
         std::cout << "  decay = "; std::cin >> decay;
         std::cout << "  offset = "; std::cin >> offset;
         std::cout << "  step = "; std::cin >> step;
