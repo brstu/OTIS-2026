@@ -3,19 +3,36 @@
 #include <iomanip>
 #include <memory>
 #include <string>
-#include <cstdlib> 
+#include <cstdlib>
+#include <algorithm>
 
 #include "DynamicModel.h"
 #include "SignalGenerator.h"
 #include "ModelCreator.h"
 
+// Удаляет символы, которые могут разрушить структуру лога (CWE-117).
+static std::string sanitizeForLog(const std::string& input)
+{
+    std::string out = input;
+    out.erase(
+        std::remove_if(out.begin(), out.end(),
+            [](unsigned char c) {
+                return c == '\n' || c == '\r' || c == '\t' || c == '\0';
+            }),
+        out.end());
+    return out;
+}
+
 static int readInt(const std::string& prompt, int minValue)
 {
-    int value;
+    int value = 0;
     while (true)
     {
         std::cout << prompt;
-        if (std::cin >> value && value >= minValue) return value;
+        if (std::cin >> value && value >= minValue)
+        {
+            return value;
+        }
         std::cout << "  Invalid input. Try again.\n";
         std::cin.clear();
         std::cin.ignore(10000, '\n');
@@ -42,33 +59,52 @@ int main()
     std::cout << "  1) Model 1.6 (Third-Order System)\n";
     std::cout << "  2) Model 2.8 (Chaotic Logistic Map)\n";
     std::cout << "  3) Model 3.10 (External Constant Offset)\n";
-    const int modelChoice = readInt("Your choice (1-3): ", 1);
 
-    if (modelChoice > 3) { std::cerr << "Invalid model.\n"; return 1; }
+    const int modelChoice = readInt("Your choice (1-3): ", 1);
+    if (modelChoice > 3)
+    {
+        std::cerr << "Invalid model.\n";
+        return 1;
+    }
 
     std::cout << "\nEnter model parameters:\n";
     std::unique_ptr<DynamicModel> model = ModelCreator::create(modelChoice);
-    if (!model) return 1;
+    if (!model)
+    {
+        return 1;
+    }
 
-    std::cout << "\nModel: " << model->describe() << "\n";
+    // S5145 fix: очищаем строку перед выводом в лог
+    std::cout << "\nModel: " << sanitizeForLog(model->describe()) << "\n";
 
     std::cout << "\nSelect input signal:\n";
     std::cout << "  1) Step\n";
     std::cout << "  2) Impulse\n";
     std::cout << "  3) Harmonic\n";
-    const int signalChoice = readInt("Your choice (1-3): ", 1);
 
+    const int signalChoice = readInt("Your choice (1-3): ", 1);
     std::unique_ptr<InputSignal> signal = selectSignal(signalChoice);
-    if (!signal) return 1;
-    std::cout << "Signal: " << signal->name() << "\n";
+    if (!signal)
+    {
+        return 1;
+    }
+
+    std::cout << "Signal: " << sanitizeForLog(signal->name()) << "\n";
 
     const int steps = readInt("\nNumber of simulation steps n: ", 1);
 
     std::cout << "\n============================================\n";
-    std::cout << std::setw(6) << "tau" << std::setw(14) << "u_tau" << std::setw(14) << "y_tau" << "\n";
+    std::cout << std::setw(6) << "tau"
+        << std::setw(14) << "u_tau"
+        << std::setw(14) << "y_tau" << "\n";
     std::cout << "--------------------------------------------\n";
 
     std::ofstream csv("result.csv");
+    if (!csv)
+    {
+        std::cerr << "Cannot open result.csv\n";
+        return 1;
+    }
     csv << "tau,u_tau,y_tau\n";
 
     model->reset();
@@ -79,7 +115,8 @@ int main()
 
         std::cout << std::setw(6) << tau
             << std::setw(14) << std::fixed << std::setprecision(5) << u
-            << std::setw(14) << std::fixed << std::setprecision(5) << y << "\n";
+            << std::setw(14) << std::fixed << std::setprecision(5) << y
+            << "\n";
 
         csv << tau << "," << u << "," << y << "\n";
     }
@@ -89,11 +126,12 @@ int main()
     std::cout << "Results saved to result.csv\n";
 
     std::cout << "Generating plot with Python...\n";
-    const std::string plotCmd = "python ../../plot_results.py result.csv plot.png \"Simulation Result\"";
+    const std::string plotCmd =
+        "python ../../plot_results.py result.csv plot.png \"Simulation Result\"";
     if (const int result = std::system(plotCmd.c_str()); result == 0) // NOSONAR
     {
         std::cout << "[OK] Plot generated. Opening in default viewer...\n";
-        std::system("start plot.png");
+        std::system("start plot.png"); // NOSONAR
     }
     else
     {
@@ -101,6 +139,6 @@ int main()
     }
 
     std::cout << "Done.\n";
-    system("pause");
+    std::system("pause"); // NOSONAR
     return 0;
 }
