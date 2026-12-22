@@ -17,12 +17,7 @@ endif()
 
 add_executable(ii02927_task_02
     main.cpp
-    DynamicModel.h
-    Model1_6.h
-    Model2_8.h
-    Model3_10.h
-    SignalGenerator.h
-    ModelCreator.h
+    models.h
     StabilityAnalyzer.h
 )
 
@@ -38,16 +33,10 @@ enable_testing()
 
 add_executable(test_models
     ../test/test_models.cpp
-    DynamicModel.h
-    Model1_6.h
-    Model2_8.h
-    Model3_10.h
-    SignalGenerator.h
-    ModelCreator.h
+    models.h
     StabilityAnalyzer.h
 )
 
-# ВАЖНО: чтобы test_models.cpp видел заголовки из src
 target_include_directories(test_models PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
 target_link_libraries(test_models

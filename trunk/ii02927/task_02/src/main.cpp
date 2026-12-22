@@ -5,30 +5,22 @@
 #include <string>
 #include <cstdlib>
 
-#include "DynamicModel.h"
-#include "SignalGenerator.h"
-#include "ModelCreator.h"
+#include "models.h"
+#include "StabilityAnalyzer.h"
 
-static int readInt(const std::string& prompt, int minValue)
-{
+static int readInt(const std::string& prompt, int minValue) {
     int value = 0;
-    while (true)
-    {
+    while (true) {
         std::cout << prompt;
-        if (std::cin >> value && value >= minValue)
-        {
-            return value;
-        }
+        if (std::cin >> value && value >= minValue) return value;
         std::cout << "  Invalid input. Try again.\n";
         std::cin.clear();
         std::cin.ignore(10000, '\n');
     }
 }
 
-static std::unique_ptr<InputSignal> selectSignal(int choice)
-{
-    switch (choice)
-    {
+static std::unique_ptr<InputSignal> selectSignal(int choice) {
+    switch (choice) {
     case 1: return std::make_unique<StepSignal>(1.0);
     case 2: return std::make_unique<ImpulseSignal>();
     case 3: return std::make_unique<HarmonicSignal>();
@@ -36,10 +28,8 @@ static std::unique_ptr<InputSignal> selectSignal(int choice)
     }
 }
 
-static const char* signalName(int choice)
-{
-    switch (choice)
-    {
+static const char* signalName(int choice) {
+    switch (choice) {
     case 1: return "Step";
     case 2: return "Impulse";
     case 3: return "Harmonic";
@@ -47,10 +37,8 @@ static const char* signalName(int choice)
     }
 }
 
-static const char* modelName(int choice)
-{
-    switch (choice)
-    {
+static const char* modelName(int choice) {
+    switch (choice) {
     case 1: return "Model 1.6 (Third-Order System)";
     case 2: return "Model 2.8 (Chaotic Logistic Map)";
     case 3: return "Model 3.10 (External Constant Offset)";
@@ -58,9 +46,8 @@ static const char* modelName(int choice)
     }
 }
 
-int main()
-{
-    std::cout << " OTIS-2026 | Lab #1 | Variant 27\n";
+int main() {
+    std::cout << " OTIS-2026 | Lab #2 | Variant 27\n";
     std::cout << " Student: ii02927\n\n";
 
     std::cout << "Select a model:\n";
@@ -69,20 +56,37 @@ int main()
     std::cout << "  3) Model 3.10 (External Constant Offset)\n";
 
     const int modelChoice = readInt("Your choice (1-3): ", 1);
-    if (modelChoice > 3)
-    {
+    if (modelChoice > 3) {
         std::cerr << "Invalid model.\n";
         return 1;
     }
 
     std::cout << "\nEnter model parameters:\n";
-    std::unique_ptr<DynamicModel> model = ModelCreator::create(modelChoice);
-    if (!model)
-    {
-        return 1;
+    std::unique_ptr<DynamicModel> model;
+
+    if (modelChoice == 1) {
+        double c1, c2, c3, gain;
+        std::cout << "  c1 = "; std::cin >> c1;
+        std::cout << "  c2 = "; std::cin >> c2;
+        std::cout << "  c3 = "; std::cin >> c3;
+        std::cout << "  gain = "; std::cin >> gain;
+
+        if (!StabilityAnalyzer::isStable(c1, c2, c3)) {
+            std::cout << "[WARNING] System is UNSTABLE! "
+                << StabilityAnalyzer::reasonIfUnstable(c1, c2, c3) << "\n";
+        }
+        else {
+            std::cout << "[OK] System is stable.\n";
+        }
+
+        model = std::make_unique<Model1_6>(c1, c2, c3, gain);
+    }
+    else {
+        model = ModelCreator::create(modelChoice);
     }
 
-    // Используем фиксированную строку вместо model->describe() (S5145)
+    if (!model) return 1;
+
     std::cout << "\nModel: " << modelName(modelChoice) << "\n";
 
     std::cout << "\nSelect input signal:\n";
@@ -92,12 +96,8 @@ int main()
 
     const int signalChoice = readInt("Your choice (1-3): ", 1);
     std::unique_ptr<InputSignal> signal = selectSignal(signalChoice);
-    if (!signal)
-    {
-        return 1;
-    }
+    if (!signal) return 1;
 
-    // Фиксированная строка вместо signal->name() (S5145)
     std::cout << "Signal: " << signalName(signalChoice) << "\n";
 
     const int steps = readInt("\nNumber of simulation steps n: ", 1);
@@ -109,16 +109,14 @@ int main()
     std::cout << "--------------------------------------------\n";
 
     std::ofstream csv("result.csv");
-    if (!csv)
-    {
+    if (!csv) {
         std::cerr << "Cannot open result.csv\n";
         return 1;
     }
     csv << "tau,u_tau,y_tau\n";
 
     model->reset();
-    for (int tau = 1; tau <= steps; ++tau)
-    {
+    for (int tau = 1; tau <= steps; ++tau) {
         const double u = signal->value(tau);
         const double y = model->advance(u);
 
@@ -133,21 +131,6 @@ int main()
 
     std::cout << "--------------------------------------------\n";
     std::cout << "Results saved to result.csv\n";
-
-    std::cout << "Generating plot with Python...\n";
-    const std::string plotCmd =
-        "python ../../plot_results.py result.csv plot.png \"Simulation Result\"";
-    if (const int result = std::system(plotCmd.c_str()); result == 0) // NOSONAR
-    {
-        std::cout << "[OK] Plot generated. Opening in default viewer...\n";
-        std::system("start plot.png"); // NOSONAR
-    }
-    else
-    {
-        std::cout << "[WARNING] Python failed. Skipping plot.\n";
-    }
-
     std::cout << "Done.\n";
-    std::system("pause"); // NOSONAR
     return 0;
 }
