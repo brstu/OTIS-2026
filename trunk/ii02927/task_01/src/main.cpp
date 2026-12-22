@@ -4,24 +4,10 @@
 #include <memory>
 #include <string>
 #include <cstdlib>
-#include <algorithm>
 
 #include "DynamicModel.h"
 #include "SignalGenerator.h"
 #include "ModelCreator.h"
-
-// Удаляет символы, которые могут разрушить структуру лога (CWE-117).
-static std::string sanitizeForLog(const std::string& input)
-{
-    std::string out = input;
-    out.erase(
-        std::remove_if(out.begin(), out.end(),
-            [](unsigned char c) {
-                return c == '\n' || c == '\r' || c == '\t' || c == '\0';
-            }),
-        out.end());
-    return out;
-}
 
 static int readInt(const std::string& prompt, int minValue)
 {
@@ -50,6 +36,28 @@ static std::unique_ptr<InputSignal> selectSignal(int choice)
     }
 }
 
+static const char* signalName(int choice)
+{
+    switch (choice)
+    {
+    case 1: return "Step";
+    case 2: return "Impulse";
+    case 3: return "Harmonic";
+    default: return "Unknown";
+    }
+}
+
+static const char* modelName(int choice)
+{
+    switch (choice)
+    {
+    case 1: return "Model 1.6 (Third-Order System)";
+    case 2: return "Model 2.8 (Chaotic Logistic Map)";
+    case 3: return "Model 3.10 (External Constant Offset)";
+    default: return "Unknown";
+    }
+}
+
 int main()
 {
     std::cout << " OTIS-2026 | Lab #1 | Variant 27\n";
@@ -74,8 +82,8 @@ int main()
         return 1;
     }
 
-    // S5145 fix: очищаем строку перед выводом в лог
-    std::cout << "\nModel: " << sanitizeForLog(model->describe()) << "\n";
+    // Используем фиксированную строку вместо model->describe() (S5145)
+    std::cout << "\nModel: " << modelName(modelChoice) << "\n";
 
     std::cout << "\nSelect input signal:\n";
     std::cout << "  1) Step\n";
@@ -89,7 +97,8 @@ int main()
         return 1;
     }
 
-    std::cout << "Signal: " << sanitizeForLog(signal->name()) << "\n";
+    // Фиксированная строка вместо signal->name() (S5145)
+    std::cout << "Signal: " << signalName(signalChoice) << "\n";
 
     const int steps = readInt("\nNumber of simulation steps n: ", 1);
 
