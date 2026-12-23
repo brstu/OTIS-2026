@@ -1,0 +1,17 @@
+PROJECT_NAME           = "OTIS Lab 3 - PID Control (ii03023)"
+PROJECT_BRIEF          = "Discrete PID regulator for variant 16 thermal plants"
+OUTPUT_DIRECTORY       = doc
+HTML_OUTPUT            = html
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+INPUT                  = src
+FILE_PATTERNS          = *.hpp *.cpp
+RECURSIVE              = YES
+EXTRACT_ALL            = YES
+EXTRACT_PRIVATE        = YES
+EXTRACT_STATIC         = YES
+QUIET                  = YES
+WARNINGS               = YES
+WARN_IF_UNDOCUMENTED   = YES
+SOURCE_BROWSER         = YES
+HAVE_DOT               = NO
