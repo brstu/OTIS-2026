@@ -4,8 +4,6 @@ const form = document.querySelector("#settings");
 const status = document.querySelector("#status");
 const calculateButton = form.querySelector('button[type="submit"]');
 const downloadButton = document.querySelector("#download");
-const curves = document.querySelectorAll("[data-curve]");
-const hidden = new Set();
 const number = new Intl.NumberFormat("ru", { maximumFractionDigits: 4 });
 let current;
 let running = false;
@@ -22,18 +20,14 @@ function updateMode() {
   form.elements.duration.disabled = permanent || closed;
 }
 
-function renderChart() {
-  if (current) document.querySelector("#chart").innerHTML = temperatureChart(current.data, hidden);
-}
-
 function renderResults(data, settings) {
   const temporary = settings.mode === "temporary";
   current = { data, settings };
-  renderChart();
+  document.querySelector("#chart").innerHTML = temperatureChart(data);
   const interval = data.strength === 0 ? "Контрольный опыт без охлаждения"
     : temporary ? `Окно открыто с шага ${data.start} по ${data.end - 1}`
       : `Окно открыто с шага ${data.start} до конца опыта`;
-  document.querySelector("#interval").textContent = interval;
+  document.querySelector("#interval").textContent = `${interval}. Температура в условных единицах.`;
   document.querySelector("#recovery-header").hidden = !temporary;
 
   const rows = data.runs.map(run => {
@@ -111,20 +105,15 @@ function downloadCsv() {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
-form.addEventListener("change", updateMode);
+form.elements.mode.addEventListener("change", updateMode);
+form.addEventListener("invalid", event => {
+  const panel = event.target.closest("details");
+  if (panel) panel.open = true;
+}, true);
 form.addEventListener("submit", event => {
   event.preventDefault();
   calculate();
 });
-for (const button of curves) {
-  button.addEventListener("click", () => {
-    const name = button.dataset.curve;
-    if (hidden.has(name)) hidden.delete(name);
-    else hidden.add(name);
-    button.setAttribute("aria-pressed", String(!hidden.has(name)));
-    renderChart();
-  });
-}
 downloadButton.addEventListener("click", downloadCsv);
 document.querySelector("#close").addEventListener("click", async event => {
   const button = event.currentTarget;

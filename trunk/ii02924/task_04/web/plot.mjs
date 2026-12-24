@@ -4,7 +4,7 @@ export const series = {
   PID: { label: "ПИД", color: "#553893", dash: "5 4" },
 };
 
-export function temperatureChart(data, hidden = new Set()) {
+export function temperatureChart(data) {
   const width = 760;
   const height = 328;
   const left = 64;
@@ -47,7 +47,6 @@ export function temperatureChart(data, hidden = new Set()) {
   marks.push(line(left, y(data.setpoint), right, y(data.setpoint), "#5d6778", "6 4"));
 
   for (const run of data.runs) {
-    if (hidden.has(run.name)) continue;
     const style = series[run.name];
     const points = run.samples.map(([temperature], step) => `${n(x(step))},${n(y(temperature))}`).join(" ");
     marks.push(`<polyline points="${points}" fill="none" stroke="${style.color}" stroke-width="2.4" stroke-dasharray="${style.dash}" stroke-linejoin="round"/>`);
