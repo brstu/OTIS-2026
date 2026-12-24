@@ -1,0 +1,28 @@
+# Lab 2 generated files
+build/
+coverage_report/
+*.csv
+
+# CMake generated files
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+*.cmake
+!CMakeLists.txt
+
+# Compiled binaries and coverage data
+*.exe
+*.obj
+*.o
+*.gcda
+*.gcno
+*.gcov
+
+# IDE and OS files
+.vs/
+.idea/
+.vscode/
+*.swp
+Thumbs.db
+.DS_Store
