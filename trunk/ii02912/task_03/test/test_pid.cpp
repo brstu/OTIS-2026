@@ -49,6 +49,17 @@ TEST(Model110, ResetClearsHistory) {
     EXPECT_DOUBLE_EQ(m.nextStep(0.0), 1.0);
 }
 
+TEST(Model110, InitialInputHistoryIsUsedAndRestored) {
+    DistributedControlModel m(0.0, 0.0, 1.0, 0.0, 4.0, 3.0);
+
+    EXPECT_DOUBLE_EQ(m.nextStep(0.0), 3.0);
+    EXPECT_DOUBLE_EQ(m.nextStep(0.0), 4.0);
+
+    m.reset();
+
+    EXPECT_DOUBLE_EQ(m.nextStep(0.0), 3.0);
+}
+
 TEST(Model22, SaturationLimitsInput) {
     SaturationModel m(0.0, 1.0, -1.0, 1.0, 0.0);
 
@@ -257,6 +268,20 @@ INSTANTIATE_TEST_SUITE_P(
         ::testing::Values(20.0, 40.0, 60.0)
     )
 );
+
+TEST(Simulation, StartsFromInitialControl) {
+    auto plant = makePlant(2);
+
+    PidController pid(0.0, 0.0, 0.0, 1.0, plant.uMin, plant.uMax);
+
+    SimConfig cfg;
+    cfg.n = 1;
+    cfg.u0 = 10.0;
+
+    const SimResult result = simulate(*plant.model, pid, 40.0, cfg);
+
+    EXPECT_DOUBLE_EQ(result.samples.front().u, 10.0);
+}
 
 // ---------- Показатели и вывод ----------
 

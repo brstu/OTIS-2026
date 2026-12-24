@@ -58,15 +58,17 @@ private:
  */
 class DistributedControlModel : public Model {
 public:
-    DistributedControlModel(double a1, double b1, double b2, double y0 = 0.0)
-        : Model(y0), a1_(a1), b1_(b1), b2_(b2) {}
+    DistributedControlModel(double a1, double b1, double b2, double y0 = 0.0,
+                            double u1 = 0.0, double u2 = 0.0)
+        : Model(y0), a1_(a1), b1_(b1), b2_(b2),
+          u1Start_(u1), u2Start_(u2), uPrev1_(u1), uPrev2_(u2) {}
 
     std::string name() const override { return "Model_1_10_DistributedControl"; }
 
     void reset() override {
         Model::reset();
-        uPrev1_ = 0.0;
-        uPrev2_ = 0.0;
+        uPrev1_ = u1Start_;
+        uPrev2_ = u2Start_;
     }
 
 private:
@@ -80,8 +82,10 @@ private:
     double a1_;
     double b1_;
     double b2_;
-    double uPrev1_ = 0.0;   ///< u(τ-1)
-    double uPrev2_ = 0.0;   ///< u(τ-2)
+    double u1Start_;   ///< Начальное значение u(-1).
+    double u2Start_;   ///< Начальное значение u(-2).
+    double uPrev1_;    ///< u(τ-1)
+    double uPrev2_;    ///< u(τ-2)
 };
 
 /**
@@ -145,6 +149,8 @@ struct PlantParameters {
     double b = 0.5;    ///< Модель 2: коэффициент при sat(u).
     double h = 0.1;    ///< Модель 3: шаг интегрирования.
     double y0 = 0.0;   ///< Начальное значение выхода.
+    double u1 = 0.0;     ///< Начальное управление u(-1).
+    double u2 = 0.0;     ///< Начальное управление u(-2), модель 1.
     double modelUMin = 0.0; ///< Предел насыщения модели 2.
     double modelUMax = 50.0;///< Предел насыщения модели 2.
 };
@@ -163,7 +169,8 @@ inline PlantConfig makePlant(int id, const PlantParameters& p = PlantParameters{
     PlantConfig cfg;
     switch (id) {
         case 1:
-            cfg.model = std::make_unique<DistributedControlModel>(p.a1, p.b1, p.b2, p.y0);
+            cfg.model = std::make_unique<DistributedControlModel>(
+                p.a1, p.b1, p.b2, p.y0, p.u1, p.u2);
             cfg.uMin = 0.0; cfg.uMax = 100.0;
             break;
         case 2:

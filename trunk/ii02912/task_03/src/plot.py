@@ -10,12 +10,12 @@ CSV имеет столбцы: tau,w,y,e,u (создаёт pid_sim).
 """
 import csv
 import os
+import subprocess
 import sys
 
 import matplotlib
 
-if "--show" not in sys.argv:
-    matplotlib.use("Agg")
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 
@@ -28,6 +28,18 @@ def read_csv(path):
             y.append(float(row["y"]))
             u.append(float(row["u"]))
     return tau, w, y, u
+
+
+def open_image(path):
+    """Открыть картинку программой просмотра по умолчанию."""
+    try:
+        if sys.platform == "win32":
+            os.startfile(os.path.abspath(path))
+        else:
+            opener = "open" if sys.platform == "darwin" else "xdg-open"
+            subprocess.Popen([opener, path])
+    except OSError as err:
+        print("Не удалось открыть изображение:", err)
 
 
 def plot_single(path, out):
@@ -49,9 +61,9 @@ def plot_single(path, out):
     fig.tight_layout()
     fig.savefig(out, dpi=110)
     print("График сохранён:", out)
-    if "--show" in sys.argv:
-        plt.show()
     plt.close(fig)
+    if "--show" in sys.argv:
+        open_image(out)
 
 
 def plot_compare(out, title, items):

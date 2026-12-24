@@ -34,6 +34,7 @@ enum class SimMode {
 struct SimConfig {
     SimMode mode = SimMode::FixedSteps;
     int n = 50;              ///< Режим А: число шагов (строки τ = 0..n).
+    double u0 = 0.0;         ///< Начальное управление регулятора u(-1).
     double eps = 0.05;       ///< Режим Б: допустимая ошибка ε.
     int hold = 1;            ///< Режим Б: сколько тактов подряд |e| ≤ ε.
     int maxSteps = 10000;    ///< Режим Б: защитный предел числа шагов.
@@ -67,7 +68,7 @@ struct Metrics {
  */
 inline SimResult simulate(Model& model, PidController& pid, double w, const SimConfig& cfg) {
     model.reset();
-    pid.reset();
+    pid.reset(cfg.u0);
 
     SimResult res;
     int inBand = 0;

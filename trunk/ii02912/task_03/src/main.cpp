@@ -12,6 +12,7 @@
 #include <iomanip>
 #include <iostream>
 #include <map>
+#include <sstream>
 #include <string>
 
 #include "Model.hpp"
@@ -65,6 +66,12 @@ namespace {
         return true;
     }
 
+    std::string formatNumber(double value) {
+        std::ostringstream os;
+        os << value;
+        return os.str();
+    }
+
     std::string readLine(const std::string& prompt) {
         std::cout << prompt;
 
@@ -88,7 +95,7 @@ namespace {
     double readDouble(const std::string& name, double def) {
         while (true) {
             const std::string s =
-                readLine("  " + name + " [" + std::to_string(def) + "]: ");
+                readLine("  " + name + " [" + formatNumber(def) + "]: ");
 
             if (s.empty()) {
                 return def;
@@ -131,6 +138,7 @@ namespace {
             << "  --n N               число шагов (60)\n"
             << "  --eps E --hold H    допуск и число последовательных попаданий в зону\n"
             << "  --w W --y0 Y        задание и начальное значение выхода\n"
+            << "  --u1 U --u2 U       начальные u(-1) и u(-2)\n"
             << "  --a1 A --b1 B --b2 C  коэффициенты модели 1\n"
             << "  --a A --b B         коэффициенты модели 2\n"
             << "  --a3 A --h H        коэффициенты модели 3\n"
@@ -306,6 +314,9 @@ namespace {
 
         parameters.y0 = optionDouble(options, "--y0", parameters.y0, ok);
 
+        parameters.u1 = optionDouble(options, "--u1", parameters.u1, ok);
+        parameters.u2 = optionDouble(options, "--u2", parameters.u2, ok);
+
         parameters.modelUMin = optionDouble(
             options, "--plant-umin", parameters.modelUMin, ok);
         parameters.modelUMax = optionDouble(
@@ -426,6 +437,8 @@ namespace {
             return 2;
         }
 
+        cfg.u0 = parameters.u1;
+
         PlantConfig plant = makePlant(id, parameters);
 
         PidSettings settings;
@@ -498,8 +511,14 @@ namespace {
             parameters.h = readDouble("h", parameters.h);
         }
 
-        parameters.y0 = readDouble(
-            "начальное значение сигнала y(0)", parameters.y0);
+        std::cout << "Начальные значения сигналов:\n";
+
+        parameters.y0 = readDouble("выход объекта y(0)", parameters.y0);
+        parameters.u1 = readDouble("управление u(-1)", parameters.u1);
+
+        if (id == 1) {
+            parameters.u2 = readDouble("управление u(-2)", parameters.u2);
+        }
     }
 
     bool readInteractiveSimulationConfig(SimConfig& cfg) {
@@ -564,8 +583,8 @@ namespace {
 
         const std::string stem =
             "model" + std::to_string(id) +
-            "_w" + std::to_string(w) +
-            "_y0_" + std::to_string(y0);
+            "_w" + formatNumber(w) +
+            "_y0_" + formatNumber(y0);
 
         const fs::path csv = fs::path("results") / (stem + ".csv");
         const fs::path png = fs::path("results") / (stem + ".png");
@@ -610,6 +629,8 @@ namespace {
             return true;
         }
 
+        cfg.u0 = parameters.u1;
+
         PidSettings settings;
 
         if (!readInteractivePidSettings(plant, id, settings)) {
@@ -647,5 +668,8 @@ namespace {
 } // namespace
 
 int main(int argc, char** argv) {
+#ifdef _WIN32
+    std::system("chcp 65001 >nul");   // русский текст в консоли Windows
+#endif
     return argc > 1 ? runBatch(argc, argv) : runInteractive();
 }

@@ -8,10 +8,11 @@ rem Configure MSYS2 UCRT64 and Python
 set "PATH=C:\Users\User\AppData\Local\Python\pythoncore-3.15-64;C:\Users\User\AppData\Local\Python\pythoncore-3.15-64\Scripts;C:\msys64\ucrt64\bin;C:\msys64\usr\bin;%PATH%"
 
 set "PYTHON=C:\Users\User\AppData\Local\Python\pythoncore-3.15-64\python.exe"
+if not exist "%PYTHON%" set "PYTHON=python"
 set "EXE=build_ninja\pid_sim.exe"
 
 echo =======================================
-echo [STEP 1/4] Compiling...
+echo [STEP 1/5] Compiling...
 echo =======================================
 
 if not exist build_ninja mkdir build_ninja
@@ -25,7 +26,7 @@ if errorlevel 1 goto error
 if not exist "%EXE%" goto error
 
 echo =======================================
-echo [STEP 2/4] Running unit tests...
+echo [STEP 2/5] Running unit tests...
 echo =======================================
 
 pushd build_ninja
@@ -36,7 +37,7 @@ popd
 if not "%TESTS%"=="0" goto error
 
 echo =======================================
-echo [STEP 3/4] Simulation tables and plots...
+echo [STEP 3/5] Report tables and plots...
 echo =======================================
 
 rem Check Python and Matplotlib
@@ -80,18 +81,18 @@ for %%M in (1 2 3) do (
     if not exist doc\images\model%%M_w40.png goto error
 )
 
-rem Open generated plots automatically
-echo Opening generated plots...
-for %%M in (1 2 3) do (
-    start "" "doc\images\model%%M_setpoints.png"
-    start "" "doc\images\model%%M_w40.png"
-)
-
 echo =======================================
-echo [STEP 4/4] Generating Doxygen Docs...
+echo [STEP 4/5] Generating Doxygen Docs...
 echo =======================================
 
 doxygen Doxyfile
+if errorlevel 1 echo [WARNING] Doxygen failed, documentation was not updated.
+
+echo =======================================
+echo [STEP 5/5] Interactive run: enter parameters
+echo =======================================
+
+"%EXE%"
 if errorlevel 1 goto error
 
 echo =======================================
