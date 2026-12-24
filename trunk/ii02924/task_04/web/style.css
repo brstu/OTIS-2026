@@ -34,4 +34,3 @@ figcaption { padding-left: 4px; font-size: .9rem; }
 .table-wrap { overflow-x: auto; }
 table { border-collapse: collapse; margin: 8px 0; font-size: .9rem; font-variant-numeric: tabular-nums; }
 th, td { padding: 4px 9px; text-align: left; border: 1px solid #d5d9de; white-space: nowrap; }
-footer { margin-top: 12px; }

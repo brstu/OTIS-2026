@@ -7,7 +7,6 @@ const downloadButton = document.querySelector("#download");
 const number = new Intl.NumberFormat("ru", { maximumFractionDigits: 4 });
 let current;
 let running = false;
-let closed = false;
 
 function setStatus(message, error = false) {
   status.textContent = message;
@@ -17,7 +16,7 @@ function setStatus(message, error = false) {
 function updateMode() {
   const permanent = form.elements.mode.value === "permanent";
   document.querySelector("#duration-field").hidden = permanent;
-  form.elements.duration.disabled = permanent || closed;
+  form.elements.duration.disabled = permanent;
 }
 
 function renderResults(data, settings) {
@@ -51,7 +50,7 @@ function renderResults(data, settings) {
 }
 
 async function calculate() {
-  if (running || closed) return;
+  if (running) return;
   const fields = form.elements;
   const settings = {
     mode: fields.mode.value,
@@ -87,7 +86,7 @@ async function calculate() {
     setStatus(error instanceof TypeError ? "Нет связи с программой. Откройте ЛР4 ещё раз." : error.message, true);
   } finally {
     running = false;
-    calculateButton.disabled = closed;
+    calculateButton.disabled = false;
   }
 }
 
@@ -115,21 +114,5 @@ form.addEventListener("submit", event => {
   calculate();
 });
 downloadButton.addEventListener("click", downloadCsv);
-document.querySelector("#close").addEventListener("click", async event => {
-  const button = event.currentTarget;
-  try {
-    const response = await fetch("/close", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-    });
-    if (!response.ok) throw new Error();
-    closed = true;
-    for (const element of form.elements) element.disabled = true;
-    button.disabled = true;
-    setStatus("Программа завершена. Эту вкладку можно закрыть.");
-  } catch {
-    setStatus("Нет связи с программой.", true);
-  }
-});
 updateMode();
 if (form.checkValidity()) calculate();

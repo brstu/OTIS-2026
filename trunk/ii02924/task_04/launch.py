@@ -7,7 +7,6 @@ from pathlib import Path
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
-import threading
 import webbrowser
 
 ROOT = Path(__file__).resolve().parent
@@ -53,16 +52,12 @@ class LabPage(BaseHTTPRequestHandler):
         self.send_content(200, content_type, (WEB / filename).read_bytes())
 
     def do_POST(self):
-        if self.path not in ("/calculate", "/close"):
+        if self.path != "/calculate":
             self.send_error(404)
             return
         origin = "http://127.0.0.1:" + str(self.server.server_port)
         if self.headers.get("Origin") != origin or self.headers.get_content_type() != "application/json":
             self.send_error(403)
-            return
-        if self.path == "/close":
-            self.send_json(200, {"closed": True})
-            threading.Thread(target=self.server.shutdown, daemon=True).start()
             return
         try:
             length = int(self.headers.get("Content-Length", "0"))
