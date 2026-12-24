@@ -1,9 +1,4 @@
 
-/**
- * @file main.cpp
- * @brief ЛР №3: моделирование замкнутой системы с ПИД-регулятором.
- */
-
 #include <cerrno>
 #include <cmath>
 #include <cstdlib>
@@ -326,9 +321,9 @@ namespace {
     bool readBatchSimulationConfig(const Options& options,
         SimConfig& cfg, bool& ok) {
         std::string mode = "A";
-        const auto modeIt = options.find("--mode");
 
-        if (modeIt != options.end()) {
+        if (const auto modeIt = options.find("--mode");
+            modeIt != options.end()) {
             mode = modeIt->second;
         }
 
@@ -406,9 +401,9 @@ namespace {
 
     int runBatch(int argc, char** argv) {
         Options options;
-        bool helpRequested = false;
 
-        if (!parseOptions(argc, argv, options, helpRequested)) {
+        if (bool helpRequested = false;
+            !parseOptions(argc, argv, options, helpRequested)) {
             return helpRequested ? 0 : 2;
         }
 
@@ -426,7 +421,7 @@ namespace {
             return 2;
         }
 
-        const int id = static_cast<int>(modelNumber);
+        const auto id = static_cast<int>(modelNumber);
 
         PlantParameters parameters;
         readBatchPlantParameters(options, parameters, ok);
@@ -660,6 +655,7 @@ namespace {
         fs::create_directories("results");
 
         while (runInteractiveSession()) {
+            // Вся работа выполняется в условии цикла.
         }
 
         return 0;

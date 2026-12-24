@@ -15,7 +15,8 @@ import sys
 
 import matplotlib
 
-matplotlib.use("Agg")
+if "--show" not in sys.argv:
+    matplotlib.use("Agg")   # только сохранение в файл, без окна
 import matplotlib.pyplot as plt
 
 
@@ -61,9 +62,13 @@ def plot_single(path, out):
     fig.tight_layout()
     fig.savefig(out, dpi=110)
     print("График сохранён:", out)
-    plt.close(fig)
     if "--show" in sys.argv:
-        open_image(out)
+        if matplotlib.get_backend().lower() == "agg":
+            open_image(out)   # окно недоступно: открыть сохранённый PNG
+        else:
+            print("Закройте окно графика, чтобы продолжить.", flush=True)
+            plt.show()
+    plt.close(fig)
 
 
 def plot_compare(out, title, items):
