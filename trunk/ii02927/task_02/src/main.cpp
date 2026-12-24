@@ -135,5 +135,7 @@ int main() {
     std::cout << "--------------------------------------------\n";
     std::cout << "Results saved to result.csv\n";
     std::cout << "Done.\n";
+
+    std::system("pause"); // NOSONAR
     return 0;
 }
