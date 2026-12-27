@@ -39,7 +39,8 @@ double IncrementalPid::command(double error) {
 Plant makePlant(DynamicModelKind kind, double initial) {
     switch (kind) {
     case DynamicModelKind::Linear18: {
-        constexpr double a1 = 0.5, a2 = 0.2;
+        constexpr double a1 = 0.5;
+        constexpr double a2 = 0.2;
         return {"1.8", 1.0, {1.0, 0.45, 0.10}, StabilityAnalyzer::analyzeModel18(a1, a2),
                 std::make_unique<Model1_8>(a1, a2, 0.4, 0.1, initial)};
     }
@@ -49,7 +50,8 @@ Plant makePlant(DynamicModelKind kind, double initial) {
                 std::make_unique<Model2_3>(a, 0.5, 0.2, initial)};
     }
     case DynamicModelKind::Euler33: {
-        constexpr double a = 0.5, dt = 0.1;
+        constexpr double a = 0.5;
+        constexpr double dt = 0.1;
         return {"3.3", dt, {1.2, 0.75, 0.01}, StabilityAnalyzer::analyzeModel33(a, dt),
                 std::make_unique<Model3_3>(a, 0.8, dt, initial)};
     }
@@ -60,7 +62,8 @@ Plant makePlant(DynamicModelKind kind, double initial) {
 std::vector<Reading> simulate(Plant& plant, Gains gains, const Experiment& request) {
     if (!plant.object || !std::isfinite(plant.object->currentState()) ||
         !std::isfinite(request.target) || request.steps < 1 ||
-        (request.epsilon && (!std::isfinite(*request.epsilon) || *request.epsilon <= 0))) {
+        (request.epsilon.has_value() &&
+         (!std::isfinite(*request.epsilon) || *request.epsilon <= 0))) {
         throw std::invalid_argument("Неверные условия эксперимента");
     }
     IncrementalPid controller(gains, plant.dt);
@@ -68,7 +71,7 @@ std::vector<Reading> simulate(Plant& plant, Gains gains, const Experiment& reque
     std::vector<Reading> rows{{0.0, start, request.target - start}};
     for (int step = 0; step < request.steps; ++step) {
         const double error = rows.back().error;
-        if (request.epsilon && std::abs(error) <= *request.epsilon) {
+        if (request.epsilon.has_value() && std::abs(error) <= *request.epsilon) {
             break;
         }
         const double power = controller.command(error);

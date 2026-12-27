@@ -22,6 +22,7 @@
  */
 #include "Chart.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdlib>
 #include <fstream>
@@ -53,8 +54,8 @@ T ask(const char* prompt, T preset, T minimum, T maximum) {
         std::replace(line.begin(), line.end(), ',', '.');
         std::istringstream input(line);
         T value{};
-        char extra{};
-        if ((input >> value) && !(input >> extra) && value >= minimum && value <= maximum) {
+        if (char extra{}; (input >> value) && !(input >> extra) &&
+                          value >= minimum && value <= maximum) {
             return value;
         }
         std::cout << "Введите число от " << minimum << " до " << maximum << ".\n";
@@ -82,7 +83,7 @@ void printResults(const std::vector<Reading>& rows, double dt, const Experiment&
               << std::string(68, '-') << '\n' << std::fixed;
     for (std::size_t k = 0; k < rows.size(); ++k) {
         const auto& r = rows[k];
-        const double time = k * dt;
+        const double time = static_cast<double>(k) * dt;
         std::cout << std::setw(6) << k << " | " << std::setprecision(1)
                   << std::setw(8) << time << " | " << std::setprecision(4)
                   << std::setw(10) << cfg.target << " | " << std::setw(9) << r.power
@@ -93,7 +94,7 @@ void printResults(const std::vector<Reading>& rows, double dt, const Experiment&
     }
     file.close();
     std::cout << "Выполнено шагов: " << rows.size()-1 << ". ";
-    if (cfg.epsilon) {
+    if (cfg.epsilon.has_value()) {
         std::cout << (std::abs(rows.back().error) <= *cfg.epsilon
             ? "Температура в допуске." : "Достигнут предел шагов, допуск не достигнут.");
     }
@@ -123,10 +124,10 @@ int main(int argc, char** argv) {
         std::cout << "ПИД-регулятор  /  Вариант 24     Enter — значение в скобках\n"
                   << "1 — 1.8 (линейная)   2 — 2.3 (зона нечувствительности)   3 — 3.3 (Эйлер)\n";
         const auto choice = ask("Объект", 1, 1, 3);
-        constexpr DynamicModelKind kinds[]{DynamicModelKind::Linear18,
+        constexpr std::array kinds{DynamicModelKind::Linear18,
             DynamicModelKind::DeadZone23, DynamicModelKind::Euler33};
         const auto start = ask("Начальная температура, °C", 0.0, 0.0, 1000.0);
-        auto plant = makePlant(kinds[choice-1], start);
+        auto plant = makePlant(kinds.at(static_cast<std::size_t>(choice - 1)), start);
         std::cout << "Объект без регулятора: " << plant.stability.explanation << '\n';
         const auto cfg = settings();
         const thermal::Gains gains{ask("Kp", plant.tuning.kp, 0.0, 1000.0),

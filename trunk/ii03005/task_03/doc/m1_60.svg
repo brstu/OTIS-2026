@@ -1,0 +1,77 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1100 540' width='1100' height='540' font-family='Segoe UI,Arial,sans-serif'>
+<title>Температура и управляющее воздействие</title>
+<rect width='1100' height='540' fill='#ffffff'/>
+<g font-weight='bold'><text x='42' y='47' text-anchor='start' fill='#142d49' font-size='28'>Модель 1.8   /   Уставка 60 °C</text>
+</g>
+<text x='1050' y='46' text-anchor='end' fill='#40546a' font-size='18'>Шаг 1 с</text>
+<text x='84' y='92' text-anchor='start' fill='#1261b6' font-size='19'>●  Температура y, °C</text>
+<text x='350' y='92' text-anchor='start' fill='#cf422c' font-size='19'>━  Управляющее воздействие u, %</text>
+<path stroke='#dae3ed' d='M84 456.00H1050'/>
+<text x='70.00' y='461.00' text-anchor='end' fill='#40546a' font-size='16'>0</text>
+<path stroke='#dae3ed' d='M84 390.80H1050'/>
+<text x='70.00' y='395.80' text-anchor='end' fill='#40546a' font-size='16'>20</text>
+<path stroke='#dae3ed' d='M84 325.60H1050'/>
+<text x='70.00' y='330.60' text-anchor='end' fill='#40546a' font-size='16'>40</text>
+<path stroke='#dae3ed' d='M84 260.40H1050'/>
+<text x='70.00' y='265.40' text-anchor='end' fill='#40546a' font-size='16'>60</text>
+<path stroke='#dae3ed' d='M84 195.20H1050'/>
+<text x='70.00' y='200.20' text-anchor='end' fill='#40546a' font-size='16'>80</text>
+<path stroke='#dae3ed' d='M84 130.00H1050'/>
+<text x='70.00' y='135.00' text-anchor='end' fill='#40546a' font-size='16'>100</text>
+<path stroke='#edf1f7' d='M84.00 130V456'/>
+<text x='84.00' y='483.00' text-anchor='middle' fill='#40546a' font-size='16'>0</text>
+<path stroke='#edf1f7' d='M180.60 130V456'/>
+<text x='180.60' y='483.00' text-anchor='middle' fill='#40546a' font-size='16'>3</text>
+<path stroke='#edf1f7' d='M277.20 130V456'/>
+<text x='277.20' y='483.00' text-anchor='middle' fill='#40546a' font-size='16'>6</text>
+<path stroke='#edf1f7' d='M373.80 130V456'/>
+<text x='373.80' y='483.00' text-anchor='middle' fill='#40546a' font-size='16'>9</text>
+<path stroke='#edf1f7' d='M470.40 130V456'/>
+<text x='470.40' y='483.00' text-anchor='middle' fill='#40546a' font-size='16'>12</text>
+<path stroke='#edf1f7' d='M567.00 130V456'/>
+<text x='567.00' y='483.00' text-anchor='middle' fill='#40546a' font-size='16'>15</text>
+<path stroke='#edf1f7' d='M663.60 130V456'/>
+<text x='663.60' y='483.00' text-anchor='middle' fill='#40546a' font-size='16'>18</text>
+<path stroke='#edf1f7' d='M760.20 130V456'/>
+<text x='760.20' y='483.00' text-anchor='middle' fill='#40546a' font-size='16'>21</text>
+<path stroke='#edf1f7' d='M856.80 130V456'/>
+<text x='856.80' y='483.00' text-anchor='middle' fill='#40546a' font-size='16'>24</text>
+<path stroke='#edf1f7' d='M953.40 130V456'/>
+<text x='953.40' y='483.00' text-anchor='middle' fill='#40546a' font-size='16'>27</text>
+<path stroke='#edf1f7' d='M1050.00 130V456'/>
+<text x='1050.00' y='483.00' text-anchor='middle' fill='#40546a' font-size='16'>30</text>
+<text x='567.00' y='519.00' text-anchor='middle' fill='#223c59' font-size='18'>Время, с</text>
+<path fill='none' stroke='#cf422c' stroke-width='3' d='M84 456.00V152.82H116.20V272.33H148.40V293.64H180.60V314.59H212.80V326.17H245.00V333.13H277.20V336.81H309.40V338.63H341.60V339.37H373.80V339.56H406.00V339.49H438.20V339.32H470.40V339.14H502.60V338.99H534.80V338.87H567.00V338.78H599.20V338.72H631.40V338.69H663.60V338.66H695.80V338.65H728.00V338.64H760.20V338.64H792.40V338.64H824.60V338.64H856.80V338.64H889.00V338.64H921.20V338.64H953.40V338.64H985.60V338.64H1017.80V338.64H1050.00'/>
+<polyline fill='none' stroke='#1261b6' stroke-width='3.5' stroke-linejoin='round' points='84.00,456.00 116.20,334.73 148.40,291.58 180.60,266.22 212.80,255.43 245.00,251.69 277.20,251.60 309.40,252.97 341.60,254.74 373.80,256.38 406.00,257.70 438.20,258.67 470.40,259.35 502.60,259.80 534.80,260.08 567.00,260.25 599.20,260.34 631.40,260.39 663.60,260.41 695.80,260.42 728.00,260.42 760.20,260.41 792.40,260.41 824.60,260.41 856.80,260.41 889.00,260.40 921.20,260.40 953.40,260.40 985.60,260.40 1017.80,260.40 1050.00,260.40 '/>
+<circle cx='84.00' cy='456.00' r='3.6' fill='#1261b6' stroke='white'/>
+<circle cx='116.20' cy='334.73' r='3.6' fill='#1261b6' stroke='white'/>
+<circle cx='148.40' cy='291.58' r='3.6' fill='#1261b6' stroke='white'/>
+<circle cx='180.60' cy='266.22' r='3.6' fill='#1261b6' stroke='white'/>
+<circle cx='212.80' cy='255.43' r='3.6' fill='#1261b6' stroke='white'/>
+<circle cx='245.00' cy='251.69' r='3.6' fill='#1261b6' stroke='white'/>
+<circle cx='277.20' cy='251.60' r='3.6' fill='#1261b6' stroke='white'/>
+<circle cx='309.40' cy='252.97' r='3.6' fill='#1261b6' stroke='white'/>
+<circle cx='341.60' cy='254.74' r='3.6' fill='#1261b6' stroke='white'/>
+<circle cx='373.80' cy='256.38' r='3.6' fill='#1261b6' stroke='white'/>
+<circle cx='406.00' cy='257.70' r='3.6' fill='#1261b6' stroke='white'/>
+<circle cx='438.20' cy='258.67' r='3.6' fill='#1261b6' stroke='white'/>
+<circle cx='470.40' cy='259.35' r='3.6' fill='#1261b6' stroke='white'/>
+<circle cx='502.60' cy='259.80' r='3.6' fill='#1261b6' stroke='white'/>
+<circle cx='534.80' cy='260.08' r='3.6' fill='#1261b6' stroke='white'/>
+<circle cx='567.00' cy='260.25' r='3.6' fill='#1261b6' stroke='white'/>
+<circle cx='599.20' cy='260.34' r='3.6' fill='#1261b6' stroke='white'/>
+<circle cx='631.40' cy='260.39' r='3.6' fill='#1261b6' stroke='white'/>
+<circle cx='663.60' cy='260.41' r='3.6' fill='#1261b6' stroke='white'/>
+<circle cx='695.80' cy='260.42' r='3.6' fill='#1261b6' stroke='white'/>
+<circle cx='728.00' cy='260.42' r='3.6' fill='#1261b6' stroke='white'/>
+<circle cx='760.20' cy='260.41' r='3.6' fill='#1261b6' stroke='white'/>
+<circle cx='792.40' cy='260.41' r='3.6' fill='#1261b6' stroke='white'/>
+<circle cx='824.60' cy='260.41' r='3.6' fill='#1261b6' stroke='white'/>
+<circle cx='856.80' cy='260.41' r='3.6' fill='#1261b6' stroke='white'/>
+<circle cx='889.00' cy='260.40' r='3.6' fill='#1261b6' stroke='white'/>
+<circle cx='921.20' cy='260.40' r='3.6' fill='#1261b6' stroke='white'/>
+<circle cx='953.40' cy='260.40' r='3.6' fill='#1261b6' stroke='white'/>
+<circle cx='985.60' cy='260.40' r='3.6' fill='#1261b6' stroke='white'/>
+<circle cx='1017.80' cy='260.40' r='3.6' fill='#1261b6' stroke='white'/>
+<circle cx='1050.00' cy='260.40' r='3.6' fill='#1261b6' stroke='white'/>
+</svg>

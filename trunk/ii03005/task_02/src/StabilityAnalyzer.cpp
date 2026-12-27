@@ -1,8 +1,9 @@
 #include "StabilityAnalyzer.h"
 
+#include <array>
+#include <charconv>
 #include <cmath>
-#include <limits>
-#include <sstream>
+#include <string_view>
 
 namespace {
 constexpr double kTolerance = 1e-12;
@@ -11,26 +12,39 @@ bool isFiniteValue(double value) {
     return std::isfinite(value);
 }
 
-StabilityReport makeScalarReport(double pole, const std::string& criterion,
-                                 const std::string& model_name) {
+// Форматируем только числовые значения, независимо от локали и текста ввода.
+std::string formatNumber(double value) {
+    std::array<char, 32> buffer{};
+    const auto result = std::to_chars(buffer.data(), buffer.data() + buffer.size(),
+                                      value, std::chars_format::general, 6);
+    if (result.ec != std::errc{}) {
+        return "?";
+    }
+    return std::string(buffer.data(), result.ptr);
+}
+
+std::string formatRoot(std::complex<double> root) {
+    return "(" + formatNumber(root.real()) + "," + formatNumber(root.imag()) + ")";
+}
+
+StabilityReport makeScalarReport(double pole, std::string_view criterion,
+                                 std::string_view model_name) {
     StabilityReport report;
     report.characteristic_roots.emplace_back(pole, 0.0);
     report.criterion = criterion;
 
     if (!isFiniteValue(pole)) {
         report.asymptotically_stable = false;
-        report.explanation = model_name + ": коэффициенты должны быть конечными числами.";
+        report.explanation = std::string(model_name) + ": коэффициенты должны быть конечными числами.";
         return report;
     }
 
     report.asymptotically_stable = std::abs(pole) < 1.0 - kTolerance;
-    std::ostringstream message;
-    message << model_name << ": полюс z = " << pole
-            << ", |z| = " << std::abs(pole)
-            << (report.asymptotically_stable
-                    ? " < 1 — система асимптотически устойчива."
-                    : " >= 1 — система не является асимптотически устойчивой.");
-    report.explanation = message.str();
+    report.explanation = std::string(model_name) + ": полюс z = " + formatNumber(pole)
+        + ", |z| = " + formatNumber(std::abs(pole))
+        + (report.asymptotically_stable
+            ? " < 1 — система асимптотически устойчива."
+            : " >= 1 — система не является асимптотически устойчивой.");
     return report;
 }
 } // namespace
@@ -60,12 +74,11 @@ StabilityReport StabilityAnalyzer::analyzeModel18(double a1, double a2) {
     report.asymptotically_stable =
         isInsideUnitCircle(root1) && isInsideUnitCircle(root2);
 
-    std::ostringstream message;
-    message << "Model 1.8: корни z1 = " << root1 << ", z2 = " << root2
-            << (report.asymptotically_stable
-                    ? "; оба корня внутри единичного круга — система устойчива."
-                    : "; хотя бы один корень не внутри единичного круга — система неустойчива.");
-    report.explanation = message.str();
+    report.explanation = "Model 1.8: корни z1 = " + formatRoot(root1)
+        + ", z2 = " + formatRoot(root2)
+        + (report.asymptotically_stable
+            ? "; оба корня внутри единичного круга — система устойчива."
+            : "; хотя бы один корень не внутри единичного круга — система неустойчива.");
     return report;
 }
 

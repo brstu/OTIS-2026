@@ -106,7 +106,13 @@ int main(int argc, char* argv[]) {
         system_tag = "Model 1.8";
     }
 
-    std::cout << "\n=== Stability analysis ===\n" << stability.explanation << '\n';
+    std::cout << "\n=== Stability analysis ===\n";
+    const std::string_view explanation = stability.explanation;
+    if (explanation.find_first_of("\r\n\x1b") == std::string_view::npos) {
+        std::cout << explanation << '\n';
+    } else {
+        std::cerr << "Invalid stability report format.\n";
+    }
     if (!stability.asymptotically_stable) {
         std::cout << "WARNING: selected parameters may produce a non-decaying or "
                      "divergent response. Simulation will continue by user request/default.\n";

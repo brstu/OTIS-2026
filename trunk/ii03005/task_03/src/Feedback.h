@@ -26,7 +26,9 @@ public:
     /// @return Мощность на следующем интервале по ошибке до шага.
     double command(double error);
 private:
-    double q0_, q1_, q2_;
+    double q0_;
+    double q1_;
+    double q2_;
     double previous_ = 0.0;
     double older_ = 0.0;
     double power_ = 0.0;

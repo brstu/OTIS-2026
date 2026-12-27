@@ -8,10 +8,14 @@
 #include <ostream>
 #include <sstream>
 #include <stdexcept>
+#include <string_view>
 
 namespace thermal {
 namespace {
-constexpr int left = 84, right = 1050, top = 130, bottom = 456;
+constexpr int left = 84;
+constexpr int right = 1050;
+constexpr int top = 130;
+constexpr int bottom = 456;
 constexpr auto blue = "#1261b6";
 constexpr auto red = "#cf422c";
 
@@ -23,7 +27,7 @@ std::string label(double value) {
 }
 
 /// Текстовую метку размещаем относительно заданной точки привязки.
-void caption(std::ostream& out, double x, double y, const std::string& text,
+void caption(std::ostream& out, double x, double y, std::string_view text,
              int size = 16, const char* color = "#40546a", const char* anchor = "start") {
     out << "<text x='" << x << "' y='" << y << "' text-anchor='" << anchor
         << "' fill='" << color << "' font-size='" << size << "'>" << text << "</text>\n";
@@ -35,7 +39,8 @@ void drawChart(std::ostream& out, const Plant& plant, double target,
     if (rows.empty()) {
         throw std::invalid_argument("Нет данных для графика");
     }
-    double peak = 1.0, low = 0.0;
+    double peak = 1.0;
+    double low = 0.0;
     for (const auto& row : rows) {
         peak = std::max({peak, row.power, row.temperature});
         low = std::min(low, row.temperature);
@@ -45,8 +50,9 @@ void drawChart(std::ostream& out, const Plant& plant, double target,
     low = std::floor(low / tick) * tick;
     const double high = std::ceil(peak / tick) * tick;
     const auto last = rows.size() - 1;
-    const auto x = [last](std::size_t k) {
-        return left + (right-left) * static_cast<double>(k) / (last ? last : 1);
+    const double intervals = static_cast<double>(std::max<std::size_t>(last, 1));
+    const auto x = [intervals](std::size_t k) {
+        return left + (right-left) * static_cast<double>(k) / intervals;
     };
     const auto y = [=](double v) { return bottom - (bottom-top) * (v-low) / (high-low); };
 
@@ -62,7 +68,9 @@ void drawChart(std::ostream& out, const Plant& plant, double target,
     caption(out, left, 92, "●  Температура y, °C", 19, blue);
     caption(out, 350, 92, "━  Управляющее воздействие u, %", 19, red);
     out << std::fixed << std::setprecision(2);
-    for (double v = low; v <= high + tick * 0.001; v += tick) {
+    const auto verticalDivisions = std::lround((high - low) / tick);
+    for (long i = 0; i <= verticalDivisions; ++i) {
+        const double v = low + static_cast<double>(i) * tick;
         out << "<path stroke='#dae3ed' d='M" << left << " " << y(v) << "H" << right << "'/>\n";
         caption(out, left-14, y(v)+5, label(v), 16, "#40546a", "end");
     }
@@ -70,7 +78,8 @@ void drawChart(std::ostream& out, const Plant& plant, double target,
     for (std::size_t i = 0; i <= divisions; ++i) {
         const auto k = divisions ? (i * last + divisions / 2) / divisions : 0;
         out << "<path stroke='#edf1f7' d='M" << x(k) << " " << top << "V" << bottom << "'/>\n";
-        caption(out, x(k), bottom+27, label(k * plant.dt), 16, "#40546a", "middle");
+        caption(out, x(k), bottom+27, label(static_cast<double>(k) * plant.dt),
+                16, "#40546a", "middle");
     }
     caption(out, (left+right)/2, 519, "Время, с", 18, "#223c59", "middle");
 
