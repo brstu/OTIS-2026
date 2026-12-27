@@ -76,8 +76,7 @@ static ExperimentConfig configureExperiment(int argc, char* argv[]) {
 // В консоль передаются только числовые компоненты полюсов и фиксированные подписи.
 static void printStability(const StabilityReport& report, int modelId) {
     std::cout << "\n=== Stability analysis ===\n";
-    const auto& roots = report.characteristic_roots;
-    if (roots.size() == 2) {
+    if (const auto& roots = report.characteristic_roots; roots.size() == 2) {
         std::cout << "Model 1.8: корни z1 = (" << roots[0].real() << ',' << roots[0].imag()
                   << "), z2 = (" << roots[1].real() << ',' << roots[1].imag() << "). ";
     } else if (roots.size() == 1) {
