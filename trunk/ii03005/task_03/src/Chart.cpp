@@ -50,7 +50,7 @@ void drawChart(std::ostream& out, const Plant& plant, double target,
     low = std::floor(low / tick) * tick;
     const double high = std::ceil(peak / tick) * tick;
     const auto last = rows.size() - 1;
-    const double intervals = static_cast<double>(std::max<std::size_t>(last, 1));
+    const auto intervals = static_cast<double>(std::max<std::size_t>(last, 1));
     const auto x = [intervals](std::size_t k) {
         return left + (right-left) * static_cast<double>(k) / intervals;
     };

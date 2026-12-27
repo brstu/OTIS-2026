@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <cmath>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
@@ -72,6 +73,30 @@ static ExperimentConfig configureExperiment(int argc, char* argv[]) {
     return cfg;
 }
 
+// В консоль передаются только числовые компоненты полюсов и фиксированные подписи.
+static void printStability(const StabilityReport& report, int modelId) {
+    std::cout << "\n=== Stability analysis ===\n";
+    const auto& roots = report.characteristic_roots;
+    if (roots.size() == 2) {
+        std::cout << "Model 1.8: корни z1 = (" << roots[0].real() << ',' << roots[0].imag()
+                  << "), z2 = (" << roots[1].real() << ',' << roots[1].imag() << "). ";
+    } else if (roots.size() == 1) {
+        const double pole = roots.front().real();
+        std::cout << (modelId == 2 ? "Model 2.3: " : "Model 3.3: ")
+                  << "полюс z = " << pole << ", |z| = " << std::abs(pole) << ". ";
+    } else {
+        std::cerr << "Не удалось вычислить полюса. Проверьте коэффициенты.\n";
+        return;
+    }
+    if (report.asymptotically_stable) {
+        std::cout << "Система асимптотически устойчива.\n";
+    } else {
+        std::cout << "Система не является асимптотически устойчивой.\n"
+                     "WARNING: selected parameters may produce a non-decaying or "
+                     "divergent response. Simulation will continue by user request/default.\n";
+    }
+}
+
 int main(int argc, char* argv[]) {
     const ExperimentConfig cfg = configureExperiment(argc, argv);
     std::unique_ptr<Model> system;
@@ -106,17 +131,7 @@ int main(int argc, char* argv[]) {
         system_tag = "Model 1.8";
     }
 
-    std::cout << "\n=== Stability analysis ===\n";
-    const std::string_view explanation = stability.explanation;
-    if (explanation.find_first_of("\r\n\x1b") == std::string_view::npos) {
-        std::cout << explanation << '\n';
-    } else {
-        std::cerr << "Invalid stability report format.\n";
-    }
-    if (!stability.asymptotically_stable) {
-        std::cout << "WARNING: selected parameters may produce a non-decaying or "
-                     "divergent response. Simulation will continue by user request/default.\n";
-    }
+    printStability(stability, cfg.model_id);
 
     std::ofstream export_file("results.csv");
     if (!export_file.is_open()) {
