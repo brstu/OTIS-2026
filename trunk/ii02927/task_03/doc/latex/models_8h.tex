@@ -1,0 +1,27 @@
+\doxysection{src/\+models.h File Reference}
+\hypertarget{models_8h}{}\label{models_8h}\index{src/models.h@{src/models.h}}
+
+
+Controlled plants (discrete models) for Lab 3.  
+
+
+{\ttfamily \+\#include $<$cmath$>$}\newline
+{\ttfamily \+\#include $<$memory$>$}\newline
+{\ttfamily \+\#include $<$string$>$}\newline
+{\ttfamily \+\#include $<$iostream$>$}\newline
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+class \doxymbox{\hyperlink{class_plant}{Plant}}
+\begin{DoxyCompactList}\small\item\em Abstract base for controlled plants. \end{DoxyCompactList}\item 
+class \doxymbox{\hyperlink{class_plant_linear}{Plant\+Linear}}
+\begin{DoxyCompactList}\small\item\em Third-\/order linear discrete plant (Model 1.\+6). \end{DoxyCompactList}\item 
+class \doxymbox{\hyperlink{class_plant_nonlinear}{Plant\+Nonlinear}}
+\begin{DoxyCompactList}\small\item\em Chaotic logistic map (Model 2.\+8). \end{DoxyCompactList}\item 
+class \doxymbox{\hyperlink{class_plant_diff}{Plant\+Diff}}
+\begin{DoxyCompactList}\small\item\em Euler-\/integrated differential equation (Model 3.\+10). \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Controlled plants (discrete models) for Lab 3. 
+

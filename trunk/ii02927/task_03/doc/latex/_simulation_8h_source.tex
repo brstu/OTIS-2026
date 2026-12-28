@@ -1,0 +1,89 @@
+\doxysection{Simulation.\+h}
+\hypertarget{_simulation_8h_source}{}\label{_simulation_8h_source}\index{src/Simulation.h@{src/Simulation.h}}
+\doxymbox{\hyperlink{_simulation_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{00002\ }
+\DoxyCodeLine{00007\ }
+\DoxyCodeLine{00008\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{models_8h}{models.h}}"{}}}
+\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{_p_i_d_controller_8h}{PIDController.h}}"{}}}
+\DoxyCodeLine{00010\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00011\ \textcolor{preprocessor}{\#include\ <cmath>}}
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#include\ <fstream>}}
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#include\ <iomanip>}}
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#include\ <iostream>}}
+\DoxyCodeLine{00015\ }
+\DoxyCodeLine{00020\ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{struct_sim_row}{SimRow}}\ \{}
+\DoxyCodeLine{00021\ \ \ \ \ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{struct_sim_row_a02a62a0c2732a1ca3cc5951ec36f4958}{tau}};}
+\DoxyCodeLine{00022\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{struct_sim_row_a21a8ccd9a1f54c41bfcf729327321e30}{setpoint}};}
+\DoxyCodeLine{00023\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{struct_sim_row_a9a2a6ae198af8cdb7e67c1e0f9675016}{y}};}
+\DoxyCodeLine{00024\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{struct_sim_row_a29c8892d289dbdc592d03215f7024101}{error}};}
+\DoxyCodeLine{00025\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{struct_sim_row_a5656edc7fdc1c3209efc7840a175c4a6}{u}};}
+\DoxyCodeLine{00026\ \};}
+\DoxyCodeLine{00027\ }
+\DoxyCodeLine{00032\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_simulation}{Simulation}}\ \{}
+\DoxyCodeLine{00033\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00037\ \ \ \ \ \textcolor{keyword}{static}\ std::vector<SimRow>\ \doxymbox{\hyperlink{class_simulation_a342b669ccff21310b26c698507b47d19}{runFixed}}(\doxymbox{\hyperlink{class_plant}{Plant}}\&\ plant,\ \doxymbox{\hyperlink{class_p_i_d_controller}{PIDController}}\&\ pid,}
+\DoxyCodeLine{00038\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ setpoint,\ \textcolor{keywordtype}{int}\ steps,}
+\DoxyCodeLine{00039\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ initialY\ =\ 0.0)\ \{}
+\DoxyCodeLine{00040\ \ \ \ \ \ \ \ \ std::vector<SimRow>\ rows;}
+\DoxyCodeLine{00041\ \ \ \ \ \ \ \ \ plant.\doxymbox{\hyperlink{class_plant_a31f6ae43fd29ee30fc621411aefa60e3}{reset}}();}
+\DoxyCodeLine{00042\ \ \ \ \ \ \ \ \ pid.\doxymbox{\hyperlink{class_p_i_d_controller_ab6adfbffa30414f0a83b95ba999a2fea}{reset}}();}
+\DoxyCodeLine{00043\ }
+\DoxyCodeLine{00044\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ y\ =\ initialY;}
+\DoxyCodeLine{00045\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ tau\ =\ 1;\ tau\ <=\ steps;\ ++tau)\ \{}
+\DoxyCodeLine{00046\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ u\ =\ pid.\doxymbox{\hyperlink{class_p_i_d_controller_af563baf20fbd68f4e18bbf30804e52a0}{compute}}(setpoint,\ y);}
+\DoxyCodeLine{00047\ \ \ \ \ \ \ \ \ \ \ \ \ y\ =\ plant.\doxymbox{\hyperlink{class_plant_af2fd34f140c3cdd092cbb85d4f4efdd4}{step}}(u);}
+\DoxyCodeLine{00048\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ e\ =\ setpoint\ -\/\ y;}
+\DoxyCodeLine{00049\ \ \ \ \ \ \ \ \ \ \ \ \ rows.push\_back(\{\ tau,\ setpoint,\ y,\ e,\ u\ \});}
+\DoxyCodeLine{00050\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00051\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ rows;}
+\DoxyCodeLine{00052\ \ \ \ \ \}}
+\DoxyCodeLine{00053\ }
+\DoxyCodeLine{00057\ \ \ \ \ \textcolor{keyword}{static}\ std::vector<SimRow>\ \doxymbox{\hyperlink{class_simulation_aac74a377f401678443fa01b5c3645d97}{runUntilError}}(\doxymbox{\hyperlink{class_plant}{Plant}}\&\ plant,\ \doxymbox{\hyperlink{class_p_i_d_controller}{PIDController}}\&\ pid,}
+\DoxyCodeLine{00058\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ setpoint,\ \textcolor{keywordtype}{double}\ eps,}
+\DoxyCodeLine{00059\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ maxSteps\ =\ 10000,}
+\DoxyCodeLine{00060\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ initialY\ =\ 0.0)\ \{}
+\DoxyCodeLine{00061\ \ \ \ \ \ \ \ \ std::vector<SimRow>\ rows;}
+\DoxyCodeLine{00062\ \ \ \ \ \ \ \ \ plant.\doxymbox{\hyperlink{class_plant_a31f6ae43fd29ee30fc621411aefa60e3}{reset}}();}
+\DoxyCodeLine{00063\ \ \ \ \ \ \ \ \ pid.\doxymbox{\hyperlink{class_p_i_d_controller_ab6adfbffa30414f0a83b95ba999a2fea}{reset}}();}
+\DoxyCodeLine{00064\ }
+\DoxyCodeLine{00065\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ y\ =\ initialY;}
+\DoxyCodeLine{00066\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ tau\ =\ 1;\ tau\ <=\ maxSteps;\ ++tau)\ \{}
+\DoxyCodeLine{00067\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ u\ =\ pid.\doxymbox{\hyperlink{class_p_i_d_controller_af563baf20fbd68f4e18bbf30804e52a0}{compute}}(setpoint,\ y);}
+\DoxyCodeLine{00068\ \ \ \ \ \ \ \ \ \ \ \ \ y\ =\ plant.\doxymbox{\hyperlink{class_plant_af2fd34f140c3cdd092cbb85d4f4efdd4}{step}}(u);}
+\DoxyCodeLine{00069\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ e\ =\ setpoint\ -\/\ y;}
+\DoxyCodeLine{00070\ \ \ \ \ \ \ \ \ \ \ \ \ rows.push\_back(\{\ tau,\ setpoint,\ y,\ e,\ u\ \});}
+\DoxyCodeLine{00071\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (std::fabs(e)\ <=\ eps)\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00072\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00073\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ rows;}
+\DoxyCodeLine{00074\ \ \ \ \ \}}
+\DoxyCodeLine{00075\ }
+\DoxyCodeLine{00079\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_simulation_a481694c715d2c20bc9f006b4f44e6780}{saveCsv}}(\textcolor{keyword}{const}\ std::string\&\ path,\ \textcolor{keyword}{const}\ std::vector<SimRow>\&\ rows)\ \{}
+\DoxyCodeLine{00080\ \ \ \ \ \ \ \ \ std::ofstream\ out(path);}
+\DoxyCodeLine{00081\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!out)\ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00082\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}tau,setpoint,y,error,u\(\backslash\)n"{}};}
+\DoxyCodeLine{00083\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ r\ :\ rows)\ \{}
+\DoxyCodeLine{00084\ \ \ \ \ \ \ \ \ \ \ \ \ out\ <<\ r.tau\ <<\ \textcolor{stringliteral}{"{},"{}}\ <<\ r.setpoint\ <<\ \textcolor{stringliteral}{"{},"{}}\ <<\ r.y\ <<\ \textcolor{stringliteral}{"{},"{}}}
+\DoxyCodeLine{00085\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ r.error\ <<\ \textcolor{stringliteral}{"{},"{}}\ <<\ r.u\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{00086\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00087\ \ \ \ \ \}}
+\DoxyCodeLine{00088\ }
+\DoxyCodeLine{00092\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_simulation_a1413d96f60f698bcbb4226f6fecb0468}{printTable}}(\textcolor{keyword}{const}\ std::vector<SimRow>\&\ rows)\ \{}
+\DoxyCodeLine{00093\ \ \ \ \ \ \ \ \ std::cout\ <<\ std::setw(6)\ <<\ \textcolor{stringliteral}{"{}tau"{}}}
+\DoxyCodeLine{00094\ \ \ \ \ \ \ \ \ \ \ \ \ <<\ std::setw(12)\ <<\ \textcolor{stringliteral}{"{}setpoint"{}}}
+\DoxyCodeLine{00095\ \ \ \ \ \ \ \ \ \ \ \ \ <<\ std::setw(12)\ <<\ \textcolor{stringliteral}{"{}y"{}}}
+\DoxyCodeLine{00096\ \ \ \ \ \ \ \ \ \ \ \ \ <<\ std::setw(12)\ <<\ \textcolor{stringliteral}{"{}error"{}}}
+\DoxyCodeLine{00097\ \ \ \ \ \ \ \ \ \ \ \ \ <<\ std::setw(12)\ <<\ \textcolor{stringliteral}{"{}u"{}}\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{00098\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ r\ :\ rows)\ \{}
+\DoxyCodeLine{00099\ \ \ \ \ \ \ \ \ \ \ \ \ std::cout\ <<\ std::setw(6)\ <<\ r.tau}
+\DoxyCodeLine{00100\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ std::setw(12)\ <<\ std::fixed\ <<\ std::setprecision(4)\ <<\ r.setpoint}
+\DoxyCodeLine{00101\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ std::setw(12)\ <<\ std::fixed\ <<\ std::setprecision(4)\ <<\ r.y}
+\DoxyCodeLine{00102\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ std::setw(12)\ <<\ std::fixed\ <<\ std::setprecision(4)\ <<\ r.error}
+\DoxyCodeLine{00103\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ std::setw(12)\ <<\ std::fixed\ <<\ std::setprecision(4)\ <<\ r.u}
+\DoxyCodeLine{00104\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{00105\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00106\ \ \ \ \ \}}
+\DoxyCodeLine{00107\ \};}
+
+\end{DoxyCode}

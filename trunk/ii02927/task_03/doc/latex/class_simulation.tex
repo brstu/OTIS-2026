@@ -1,0 +1,75 @@
+\doxysection{Simulation Class Reference}
+\hypertarget{class_simulation}{}\label{class_simulation}\index{Simulation@{Simulation}}
+
+
+Runs closed-\/loop simulation with PID controller.  
+
+
+
+
+{\ttfamily \+\#include $<$Simulation.\+h$>$}
+
+\doxysubsubsection*{Static Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+static std::\+vector$<$ \doxymbox{\hyperlink{struct_sim_row}{Sim\+Row}} $>$ \doxymbox{\hyperlink{class_simulation_a342b669ccff21310b26c698507b47d19}{run\+Fixed}} (\doxymbox{\hyperlink{class_plant}{Plant}} \&plant, \doxymbox{\hyperlink{class_p_i_d_controller}{PIDController}} \&pid, double setpoint, int steps, double initialY=0.\+0)
+\begin{DoxyCompactList}\small\item\em Mode A: fixed number of steps. \end{DoxyCompactList}\item 
+static std::\+vector$<$ \doxymbox{\hyperlink{struct_sim_row}{Sim\+Row}} $>$ \doxymbox{\hyperlink{class_simulation_aac74a377f401678443fa01b5c3645d97}{run\+Until\+Error}} (\doxymbox{\hyperlink{class_plant}{Plant}} \&plant, \doxymbox{\hyperlink{class_p_i_d_controller}{PIDController}} \&pid, double setpoint, double eps, int max\+Steps=10000, double initialY=0.\+0)
+\begin{DoxyCompactList}\small\item\em Mode B: run until \texorpdfstring{$\vert$}{|}error\texorpdfstring{$\vert$}{|} \texorpdfstring{$<$}{<}= eps. \end{DoxyCompactList}\item 
+static void \doxymbox{\hyperlink{class_simulation_a481694c715d2c20bc9f006b4f44e6780}{save\+Csv}} (const std::\+string \&path, const std::\+vector$<$ \doxymbox{\hyperlink{struct_sim_row}{Sim\+Row}} $>$ \&rows)
+\begin{DoxyCompactList}\small\item\em Save simulation rows to CSV. \end{DoxyCompactList}\item 
+static void \doxymbox{\hyperlink{class_simulation_a1413d96f60f698bcbb4226f6fecb0468}{print\+Table}} (const std::\+vector$<$ \doxymbox{\hyperlink{struct_sim_row}{Sim\+Row}} $>$ \&rows)
+\begin{DoxyCompactList}\small\item\em Print table to console. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Runs closed-\/loop simulation with PID controller. 
+
+\label{class_simulation_doc-func-members}
+\Hypertarget{class_simulation_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_simulation_a1413d96f60f698bcbb4226f6fecb0468}\index{Simulation@{Simulation}!printTable@{printTable}}
+\index{printTable@{printTable}!Simulation@{Simulation}}
+\doxysubsubsection{\texorpdfstring{printTable()}{printTable()}}
+{\footnotesize\ttfamily \label{class_simulation_a1413d96f60f698bcbb4226f6fecb0468} 
+void Simulation::\+print\+Table (\begin{DoxyParamCaption}\item[{const std::\+vector$<$ \doxymbox{\hyperlink{struct_sim_row}{Sim\+Row}} $>$ \&}]{rows}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}}
+
+
+
+Print table to console. 
+
+\Hypertarget{class_simulation_a342b669ccff21310b26c698507b47d19}\index{Simulation@{Simulation}!runFixed@{runFixed}}
+\index{runFixed@{runFixed}!Simulation@{Simulation}}
+\doxysubsubsection{\texorpdfstring{runFixed()}{runFixed()}}
+{\footnotesize\ttfamily \label{class_simulation_a342b669ccff21310b26c698507b47d19} 
+std::\+vector$<$ \doxymbox{\hyperlink{struct_sim_row}{Sim\+Row}} $>$ Simulation::\+run\+Fixed (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_plant}{Plant}} \&}]{plant}{, }\item[{\doxymbox{\hyperlink{class_p_i_d_controller}{PIDController}} \&}]{pid}{, }\item[{double}]{setpoint}{, }\item[{int}]{steps}{, }\item[{double}]{initialY}{ = {\ttfamily 0.0}}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}}
+
+
+
+Mode A: fixed number of steps. 
+
+\Hypertarget{class_simulation_aac74a377f401678443fa01b5c3645d97}\index{Simulation@{Simulation}!runUntilError@{runUntilError}}
+\index{runUntilError@{runUntilError}!Simulation@{Simulation}}
+\doxysubsubsection{\texorpdfstring{runUntilError()}{runUntilError()}}
+{\footnotesize\ttfamily \label{class_simulation_aac74a377f401678443fa01b5c3645d97} 
+std::\+vector$<$ \doxymbox{\hyperlink{struct_sim_row}{Sim\+Row}} $>$ Simulation::\+run\+Until\+Error (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_plant}{Plant}} \&}]{plant}{, }\item[{\doxymbox{\hyperlink{class_p_i_d_controller}{PIDController}} \&}]{pid}{, }\item[{double}]{setpoint}{, }\item[{double}]{eps}{, }\item[{int}]{max\+Steps}{ = {\ttfamily 10000}, }\item[{double}]{initialY}{ = {\ttfamily 0.0}}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}}
+
+
+
+Mode B: run until \texorpdfstring{$\vert$}{|}error\texorpdfstring{$\vert$}{|} \texorpdfstring{$<$}{<}= eps. 
+
+\Hypertarget{class_simulation_a481694c715d2c20bc9f006b4f44e6780}\index{Simulation@{Simulation}!saveCsv@{saveCsv}}
+\index{saveCsv@{saveCsv}!Simulation@{Simulation}}
+\doxysubsubsection{\texorpdfstring{saveCsv()}{saveCsv()}}
+{\footnotesize\ttfamily \label{class_simulation_a481694c715d2c20bc9f006b4f44e6780} 
+void Simulation::\+save\+Csv (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{path}{, }\item[{const std::\+vector$<$ \doxymbox{\hyperlink{struct_sim_row}{Sim\+Row}} $>$ \&}]{rows}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}}
+
+
+
+Save simulation rows to CSV. 
+
+
+
+The documentation for this class was generated from the following file:\begin{DoxyCompactItemize}
+\item 
+src/\doxymbox{\hyperlink{_simulation_8h}{Simulation.\+h}}\end{DoxyCompactItemize}

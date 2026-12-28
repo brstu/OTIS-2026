@@ -1,0 +1,135 @@
+\doxysection{Plant\+Nonlinear Class Reference}
+\hypertarget{class_plant_nonlinear}{}\label{class_plant_nonlinear}\index{PlantNonlinear@{PlantNonlinear}}
+
+
+Chaotic logistic map (Model 2.\+8).  
+
+
+
+
+{\ttfamily \+\#include $<$models.\+h$>$}
+
+Inheritance diagram for Plant\+Nonlinear:\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[height=2.000000cm]{class_plant_nonlinear}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_plant_nonlinear_a4ab27077b8ba3ee585d4bdf977233392}{Plant\+Nonlinear}} (double alpha\_, double beta\_, double gamma\_)
+\item 
+double \doxymbox{\hyperlink{class_plant_nonlinear_ac24320bd3005c4b4901767008feaf84a}{step}} (double u) override
+\item 
+void \doxymbox{\hyperlink{class_plant_nonlinear_a19521470173dd844e33c694278bc6421}{reset}} () override
+\item 
+std::\+string \doxymbox{\hyperlink{class_plant_nonlinear_a59f2808238026527adb75a47ce1ec10f}{name}} () const override
+\end{DoxyCompactItemize}
+\doxysubsection*{Public Member Functions inherited from \doxymbox{\hyperlink{class_plant}{Plant}}}
+\begin{DoxyCompactItemize}
+\item 
+virtual \doxymbox{\hyperlink{class_plant_a8304f02f8ac4db90e796a8903c311154}{\texorpdfstring{$\sim$}{\string~}\+Plant}} ()=default
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Private Attributes}
+\begin{DoxyCompactItemize}
+\item 
+double \doxymbox{\hyperlink{class_plant_nonlinear_a3c3d9fb7688d368382b20aae354ef4b4}{alpha}}
+\item 
+double \doxymbox{\hyperlink{class_plant_nonlinear_a70382557d8479e6c068050ed00a849e4}{beta}}
+\item 
+double \doxymbox{\hyperlink{class_plant_nonlinear_adce73517f80b1e7f7084118b35de41a5}{gamma}}
+\item 
+double \doxymbox{\hyperlink{class_plant_nonlinear_a3dfa786fb230619f2329d8d848fcdad0}{x}} = 0.\+0
+\item 
+double \doxymbox{\hyperlink{class_plant_nonlinear_a4b6747a68dff093bc40f91edb1c78c10}{prev}} = 0.\+0
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Chaotic logistic map (Model 2.\+8). 
+
+\label{class_plant_nonlinear_doc-constructors}
+\Hypertarget{class_plant_nonlinear_doc-constructors}
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{class_plant_nonlinear_a4ab27077b8ba3ee585d4bdf977233392}\index{PlantNonlinear@{PlantNonlinear}!PlantNonlinear@{PlantNonlinear}}
+\index{PlantNonlinear@{PlantNonlinear}!PlantNonlinear@{PlantNonlinear}}
+\doxysubsubsection{\texorpdfstring{PlantNonlinear()}{PlantNonlinear()}}
+{\footnotesize\ttfamily \label{class_plant_nonlinear_a4ab27077b8ba3ee585d4bdf977233392} 
+Plant\+Nonlinear::\+\+Plant\+Nonlinear (\begin{DoxyParamCaption}\item[{double}]{alpha\_}{, }\item[{double}]{beta\_}{, }\item[{double}]{gamma\_}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+\label{class_plant_nonlinear_doc-func-members}
+\Hypertarget{class_plant_nonlinear_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_plant_nonlinear_a59f2808238026527adb75a47ce1ec10f}\index{PlantNonlinear@{PlantNonlinear}!name@{name}}
+\index{name@{name}!PlantNonlinear@{PlantNonlinear}}
+\doxysubsubsection{\texorpdfstring{name()}{name()}}
+{\footnotesize\ttfamily \label{class_plant_nonlinear_a59f2808238026527adb75a47ce1ec10f} 
+std::\+string Plant\+Nonlinear::\+name (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Implements \doxymbox{\hyperlink{class_plant_ae7a211d71bfe0bae7db45f368a341ede}{Plant}}.
+
+\Hypertarget{class_plant_nonlinear_a19521470173dd844e33c694278bc6421}\index{PlantNonlinear@{PlantNonlinear}!reset@{reset}}
+\index{reset@{reset}!PlantNonlinear@{PlantNonlinear}}
+\doxysubsubsection{\texorpdfstring{reset()}{reset()}}
+{\footnotesize\ttfamily \label{class_plant_nonlinear_a19521470173dd844e33c694278bc6421} 
+void Plant\+Nonlinear::\+reset (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Implements \doxymbox{\hyperlink{class_plant_a31f6ae43fd29ee30fc621411aefa60e3}{Plant}}.
+
+\Hypertarget{class_plant_nonlinear_ac24320bd3005c4b4901767008feaf84a}\index{PlantNonlinear@{PlantNonlinear}!step@{step}}
+\index{step@{step}!PlantNonlinear@{PlantNonlinear}}
+\doxysubsubsection{\texorpdfstring{step()}{step()}}
+{\footnotesize\ttfamily \label{class_plant_nonlinear_ac24320bd3005c4b4901767008feaf84a} 
+double Plant\+Nonlinear::\+step (\begin{DoxyParamCaption}\item[{double}]{u}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Implements \doxymbox{\hyperlink{class_plant_af2fd34f140c3cdd092cbb85d4f4efdd4}{Plant}}.
+
+
+
+\label{class_plant_nonlinear_doc-variable-members}
+\Hypertarget{class_plant_nonlinear_doc-variable-members}
+\doxysubsection{Member Data Documentation}
+\Hypertarget{class_plant_nonlinear_a3c3d9fb7688d368382b20aae354ef4b4}\index{PlantNonlinear@{PlantNonlinear}!alpha@{alpha}}
+\index{alpha@{alpha}!PlantNonlinear@{PlantNonlinear}}
+\doxysubsubsection{\texorpdfstring{alpha}{alpha}}
+{\footnotesize\ttfamily \label{class_plant_nonlinear_a3c3d9fb7688d368382b20aae354ef4b4} 
+double Plant\+Nonlinear::\+alpha\hspace{0.3cm}{\ttfamily [private]}}
+
+\Hypertarget{class_plant_nonlinear_a70382557d8479e6c068050ed00a849e4}\index{PlantNonlinear@{PlantNonlinear}!beta@{beta}}
+\index{beta@{beta}!PlantNonlinear@{PlantNonlinear}}
+\doxysubsubsection{\texorpdfstring{beta}{beta}}
+{\footnotesize\ttfamily \label{class_plant_nonlinear_a70382557d8479e6c068050ed00a849e4} 
+double Plant\+Nonlinear::\+beta\hspace{0.3cm}{\ttfamily [private]}}
+
+\Hypertarget{class_plant_nonlinear_adce73517f80b1e7f7084118b35de41a5}\index{PlantNonlinear@{PlantNonlinear}!gamma@{gamma}}
+\index{gamma@{gamma}!PlantNonlinear@{PlantNonlinear}}
+\doxysubsubsection{\texorpdfstring{gamma}{gamma}}
+{\footnotesize\ttfamily \label{class_plant_nonlinear_adce73517f80b1e7f7084118b35de41a5} 
+double Plant\+Nonlinear::\+gamma\hspace{0.3cm}{\ttfamily [private]}}
+
+\Hypertarget{class_plant_nonlinear_a4b6747a68dff093bc40f91edb1c78c10}\index{PlantNonlinear@{PlantNonlinear}!prev@{prev}}
+\index{prev@{prev}!PlantNonlinear@{PlantNonlinear}}
+\doxysubsubsection{\texorpdfstring{prev}{prev}}
+{\footnotesize\ttfamily \label{class_plant_nonlinear_a4b6747a68dff093bc40f91edb1c78c10} 
+double Plant\+Nonlinear::\+prev = 0.\+0\hspace{0.3cm}{\ttfamily [private]}}
+
+\Hypertarget{class_plant_nonlinear_a3dfa786fb230619f2329d8d848fcdad0}\index{PlantNonlinear@{PlantNonlinear}!x@{x}}
+\index{x@{x}!PlantNonlinear@{PlantNonlinear}}
+\doxysubsubsection{\texorpdfstring{x}{x}}
+{\footnotesize\ttfamily \label{class_plant_nonlinear_a3dfa786fb230619f2329d8d848fcdad0} 
+double Plant\+Nonlinear::\+x = 0.\+0\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+The documentation for this class was generated from the following file:\begin{DoxyCompactItemize}
+\item 
+src/\doxymbox{\hyperlink{models_8h}{models.\+h}}\end{DoxyCompactItemize}

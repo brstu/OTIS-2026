@@ -1,0 +1,151 @@
+\doxysection{Plant\+Linear Class Reference}
+\hypertarget{class_plant_linear}{}\label{class_plant_linear}\index{PlantLinear@{PlantLinear}}
+
+
+Third-\/order linear discrete plant (Model 1.\+6).  
+
+
+
+
+{\ttfamily \+\#include $<$models.\+h$>$}
+
+Inheritance diagram for Plant\+Linear:\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[height=2.000000cm]{class_plant_linear}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_plant_linear_a653965469ac96072ca785f194849050d}{Plant\+Linear}} (double p1\_, double p2\_, double p3\_, double gain\_)
+\item 
+double \doxymbox{\hyperlink{class_plant_linear_a154fafcf2ee800a5de895aae2553a7aa}{step}} (double u) override
+\item 
+void \doxymbox{\hyperlink{class_plant_linear_a0842b1a41ac4a10d450eebb30d9707de}{reset}} () override
+\item 
+std::\+string \doxymbox{\hyperlink{class_plant_linear_a492b8dd0ea4122059de78844def98fcb}{name}} () const override
+\end{DoxyCompactItemize}
+\doxysubsection*{Public Member Functions inherited from \doxymbox{\hyperlink{class_plant}{Plant}}}
+\begin{DoxyCompactItemize}
+\item 
+virtual \doxymbox{\hyperlink{class_plant_a8304f02f8ac4db90e796a8903c311154}{\texorpdfstring{$\sim$}{\string~}\+Plant}} ()=default
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Private Attributes}
+\begin{DoxyCompactItemize}
+\item 
+double \doxymbox{\hyperlink{class_plant_linear_a2b662d532e7f8a5b65d536cf7ff5a3be}{p1}}
+\item 
+double \doxymbox{\hyperlink{class_plant_linear_af14a58c82a1d4b8fa5073e2107088192}{p2}}
+\item 
+double \doxymbox{\hyperlink{class_plant_linear_abaa6f9c25e276b04c36b4a3aeb68ca01}{p3}}
+\item 
+double \doxymbox{\hyperlink{class_plant_linear_a4eb72d789e23e045ed5feef2c8b71d46}{gain}}
+\item 
+double \doxymbox{\hyperlink{class_plant_linear_abc953f5162f43fba9c1fa1307a2852f8}{x}} = 0.\+0
+\item 
+double \doxymbox{\hyperlink{class_plant_linear_a722ff7568ab6aeec7e2e08b86f35f715}{x1}} = 0.\+0
+\item 
+double \doxymbox{\hyperlink{class_plant_linear_a7eb061a10f7b191668a0d395aa24ddab}{x2}} = 0.\+0
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Third-\/order linear discrete plant (Model 1.\+6). 
+
+\label{class_plant_linear_doc-constructors}
+\Hypertarget{class_plant_linear_doc-constructors}
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{class_plant_linear_a653965469ac96072ca785f194849050d}\index{PlantLinear@{PlantLinear}!PlantLinear@{PlantLinear}}
+\index{PlantLinear@{PlantLinear}!PlantLinear@{PlantLinear}}
+\doxysubsubsection{\texorpdfstring{PlantLinear()}{PlantLinear()}}
+{\footnotesize\ttfamily \label{class_plant_linear_a653965469ac96072ca785f194849050d} 
+Plant\+Linear::\+\+Plant\+Linear (\begin{DoxyParamCaption}\item[{double}]{p1\_}{, }\item[{double}]{p2\_}{, }\item[{double}]{p3\_}{, }\item[{double}]{gain\_}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+\label{class_plant_linear_doc-func-members}
+\Hypertarget{class_plant_linear_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_plant_linear_a492b8dd0ea4122059de78844def98fcb}\index{PlantLinear@{PlantLinear}!name@{name}}
+\index{name@{name}!PlantLinear@{PlantLinear}}
+\doxysubsubsection{\texorpdfstring{name()}{name()}}
+{\footnotesize\ttfamily \label{class_plant_linear_a492b8dd0ea4122059de78844def98fcb} 
+std::\+string Plant\+Linear::\+name (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Implements \doxymbox{\hyperlink{class_plant_ae7a211d71bfe0bae7db45f368a341ede}{Plant}}.
+
+\Hypertarget{class_plant_linear_a0842b1a41ac4a10d450eebb30d9707de}\index{PlantLinear@{PlantLinear}!reset@{reset}}
+\index{reset@{reset}!PlantLinear@{PlantLinear}}
+\doxysubsubsection{\texorpdfstring{reset()}{reset()}}
+{\footnotesize\ttfamily \label{class_plant_linear_a0842b1a41ac4a10d450eebb30d9707de} 
+void Plant\+Linear::\+reset (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Implements \doxymbox{\hyperlink{class_plant_a31f6ae43fd29ee30fc621411aefa60e3}{Plant}}.
+
+\Hypertarget{class_plant_linear_a154fafcf2ee800a5de895aae2553a7aa}\index{PlantLinear@{PlantLinear}!step@{step}}
+\index{step@{step}!PlantLinear@{PlantLinear}}
+\doxysubsubsection{\texorpdfstring{step()}{step()}}
+{\footnotesize\ttfamily \label{class_plant_linear_a154fafcf2ee800a5de895aae2553a7aa} 
+double Plant\+Linear::\+step (\begin{DoxyParamCaption}\item[{double}]{u}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Implements \doxymbox{\hyperlink{class_plant_af2fd34f140c3cdd092cbb85d4f4efdd4}{Plant}}.
+
+
+
+\label{class_plant_linear_doc-variable-members}
+\Hypertarget{class_plant_linear_doc-variable-members}
+\doxysubsection{Member Data Documentation}
+\Hypertarget{class_plant_linear_a4eb72d789e23e045ed5feef2c8b71d46}\index{PlantLinear@{PlantLinear}!gain@{gain}}
+\index{gain@{gain}!PlantLinear@{PlantLinear}}
+\doxysubsubsection{\texorpdfstring{gain}{gain}}
+{\footnotesize\ttfamily \label{class_plant_linear_a4eb72d789e23e045ed5feef2c8b71d46} 
+double Plant\+Linear::\+gain\hspace{0.3cm}{\ttfamily [private]}}
+
+\Hypertarget{class_plant_linear_a2b662d532e7f8a5b65d536cf7ff5a3be}\index{PlantLinear@{PlantLinear}!p1@{p1}}
+\index{p1@{p1}!PlantLinear@{PlantLinear}}
+\doxysubsubsection{\texorpdfstring{p1}{p1}}
+{\footnotesize\ttfamily \label{class_plant_linear_a2b662d532e7f8a5b65d536cf7ff5a3be} 
+double Plant\+Linear::\+p1\hspace{0.3cm}{\ttfamily [private]}}
+
+\Hypertarget{class_plant_linear_af14a58c82a1d4b8fa5073e2107088192}\index{PlantLinear@{PlantLinear}!p2@{p2}}
+\index{p2@{p2}!PlantLinear@{PlantLinear}}
+\doxysubsubsection{\texorpdfstring{p2}{p2}}
+{\footnotesize\ttfamily \label{class_plant_linear_af14a58c82a1d4b8fa5073e2107088192} 
+double Plant\+Linear::\+p2\hspace{0.3cm}{\ttfamily [private]}}
+
+\Hypertarget{class_plant_linear_abaa6f9c25e276b04c36b4a3aeb68ca01}\index{PlantLinear@{PlantLinear}!p3@{p3}}
+\index{p3@{p3}!PlantLinear@{PlantLinear}}
+\doxysubsubsection{\texorpdfstring{p3}{p3}}
+{\footnotesize\ttfamily \label{class_plant_linear_abaa6f9c25e276b04c36b4a3aeb68ca01} 
+double Plant\+Linear::\+p3\hspace{0.3cm}{\ttfamily [private]}}
+
+\Hypertarget{class_plant_linear_abc953f5162f43fba9c1fa1307a2852f8}\index{PlantLinear@{PlantLinear}!x@{x}}
+\index{x@{x}!PlantLinear@{PlantLinear}}
+\doxysubsubsection{\texorpdfstring{x}{x}}
+{\footnotesize\ttfamily \label{class_plant_linear_abc953f5162f43fba9c1fa1307a2852f8} 
+double Plant\+Linear::\+x = 0.\+0\hspace{0.3cm}{\ttfamily [private]}}
+
+\Hypertarget{class_plant_linear_a722ff7568ab6aeec7e2e08b86f35f715}\index{PlantLinear@{PlantLinear}!x1@{x1}}
+\index{x1@{x1}!PlantLinear@{PlantLinear}}
+\doxysubsubsection{\texorpdfstring{x1}{x1}}
+{\footnotesize\ttfamily \label{class_plant_linear_a722ff7568ab6aeec7e2e08b86f35f715} 
+double Plant\+Linear::\+x1 = 0.\+0\hspace{0.3cm}{\ttfamily [private]}}
+
+\Hypertarget{class_plant_linear_a7eb061a10f7b191668a0d395aa24ddab}\index{PlantLinear@{PlantLinear}!x2@{x2}}
+\index{x2@{x2}!PlantLinear@{PlantLinear}}
+\doxysubsubsection{\texorpdfstring{x2}{x2}}
+{\footnotesize\ttfamily \label{class_plant_linear_a7eb061a10f7b191668a0d395aa24ddab} 
+double Plant\+Linear::\+x2 = 0.\+0\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+The documentation for this class was generated from the following file:\begin{DoxyCompactItemize}
+\item 
+src/\doxymbox{\hyperlink{models_8h}{models.\+h}}\end{DoxyCompactItemize}
