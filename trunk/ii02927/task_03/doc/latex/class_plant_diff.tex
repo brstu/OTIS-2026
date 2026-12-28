@@ -1,0 +1,127 @@
+\doxysection{Plant\+Diff Class Reference}
+\hypertarget{class_plant_diff}{}\label{class_plant_diff}\index{PlantDiff@{PlantDiff}}
+
+
+Euler-\/integrated differential equation (Model 3.\+10).  
+
+
+
+
+{\ttfamily \+\#include $<$models.\+h$>$}
+
+Inheritance diagram for Plant\+Diff:\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[height=2.000000cm]{class_plant_diff}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_plant_diff_ac30abe010f7d6fbe0f24a6aea211416f}{Plant\+Diff}} (double decay\_, double offset\_, double dt\_)
+\item 
+double \doxymbox{\hyperlink{class_plant_diff_a27a3aae58f25d9f472f13fe446818b69}{step}} (double u) override
+\item 
+void \doxymbox{\hyperlink{class_plant_diff_a539d773fc178925e1ab7984a9ee57947}{reset}} () override
+\item 
+std::\+string \doxymbox{\hyperlink{class_plant_diff_a1a02700f221ed46d84fcd7cda6bbe6cf}{name}} () const override
+\end{DoxyCompactItemize}
+\doxysubsection*{Public Member Functions inherited from \doxymbox{\hyperlink{class_plant}{Plant}}}
+\begin{DoxyCompactItemize}
+\item 
+virtual \doxymbox{\hyperlink{class_plant_a8304f02f8ac4db90e796a8903c311154}{\texorpdfstring{$\sim$}{\string~}\+Plant}} ()=default
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Private Attributes}
+\begin{DoxyCompactItemize}
+\item 
+double \doxymbox{\hyperlink{class_plant_diff_a1278d660af919a6ae4a0d1ec45b23231}{decay}}
+\item 
+double \doxymbox{\hyperlink{class_plant_diff_aa1c82169f3f3f73eb7e3f0adb7142940}{offset}}
+\item 
+double \doxymbox{\hyperlink{class_plant_diff_ae974676c350179c89bd589d28455f434}{dt}}
+\item 
+double \doxymbox{\hyperlink{class_plant_diff_ad7ad3584b83965eff398ab40205a50a3}{x}} = 0.\+0
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Euler-\/integrated differential equation (Model 3.\+10). 
+
+\label{class_plant_diff_doc-constructors}
+\Hypertarget{class_plant_diff_doc-constructors}
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{class_plant_diff_ac30abe010f7d6fbe0f24a6aea211416f}\index{PlantDiff@{PlantDiff}!PlantDiff@{PlantDiff}}
+\index{PlantDiff@{PlantDiff}!PlantDiff@{PlantDiff}}
+\doxysubsubsection{\texorpdfstring{PlantDiff()}{PlantDiff()}}
+{\footnotesize\ttfamily \label{class_plant_diff_ac30abe010f7d6fbe0f24a6aea211416f} 
+Plant\+Diff::\+\+Plant\+Diff (\begin{DoxyParamCaption}\item[{double}]{decay\_}{, }\item[{double}]{offset\_}{, }\item[{double}]{dt\_}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+\label{class_plant_diff_doc-func-members}
+\Hypertarget{class_plant_diff_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_plant_diff_a1a02700f221ed46d84fcd7cda6bbe6cf}\index{PlantDiff@{PlantDiff}!name@{name}}
+\index{name@{name}!PlantDiff@{PlantDiff}}
+\doxysubsubsection{\texorpdfstring{name()}{name()}}
+{\footnotesize\ttfamily \label{class_plant_diff_a1a02700f221ed46d84fcd7cda6bbe6cf} 
+std::\+string Plant\+Diff::\+name (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Implements \doxymbox{\hyperlink{class_plant_ae7a211d71bfe0bae7db45f368a341ede}{Plant}}.
+
+\Hypertarget{class_plant_diff_a539d773fc178925e1ab7984a9ee57947}\index{PlantDiff@{PlantDiff}!reset@{reset}}
+\index{reset@{reset}!PlantDiff@{PlantDiff}}
+\doxysubsubsection{\texorpdfstring{reset()}{reset()}}
+{\footnotesize\ttfamily \label{class_plant_diff_a539d773fc178925e1ab7984a9ee57947} 
+void Plant\+Diff::\+reset (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Implements \doxymbox{\hyperlink{class_plant_a31f6ae43fd29ee30fc621411aefa60e3}{Plant}}.
+
+\Hypertarget{class_plant_diff_a27a3aae58f25d9f472f13fe446818b69}\index{PlantDiff@{PlantDiff}!step@{step}}
+\index{step@{step}!PlantDiff@{PlantDiff}}
+\doxysubsubsection{\texorpdfstring{step()}{step()}}
+{\footnotesize\ttfamily \label{class_plant_diff_a27a3aae58f25d9f472f13fe446818b69} 
+double Plant\+Diff::\+step (\begin{DoxyParamCaption}\item[{double}]{u}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Implements \doxymbox{\hyperlink{class_plant_af2fd34f140c3cdd092cbb85d4f4efdd4}{Plant}}.
+
+
+
+\label{class_plant_diff_doc-variable-members}
+\Hypertarget{class_plant_diff_doc-variable-members}
+\doxysubsection{Member Data Documentation}
+\Hypertarget{class_plant_diff_a1278d660af919a6ae4a0d1ec45b23231}\index{PlantDiff@{PlantDiff}!decay@{decay}}
+\index{decay@{decay}!PlantDiff@{PlantDiff}}
+\doxysubsubsection{\texorpdfstring{decay}{decay}}
+{\footnotesize\ttfamily \label{class_plant_diff_a1278d660af919a6ae4a0d1ec45b23231} 
+double Plant\+Diff::\+decay\hspace{0.3cm}{\ttfamily [private]}}
+
+\Hypertarget{class_plant_diff_ae974676c350179c89bd589d28455f434}\index{PlantDiff@{PlantDiff}!dt@{dt}}
+\index{dt@{dt}!PlantDiff@{PlantDiff}}
+\doxysubsubsection{\texorpdfstring{dt}{dt}}
+{\footnotesize\ttfamily \label{class_plant_diff_ae974676c350179c89bd589d28455f434} 
+double Plant\+Diff::\+dt\hspace{0.3cm}{\ttfamily [private]}}
+
+\Hypertarget{class_plant_diff_aa1c82169f3f3f73eb7e3f0adb7142940}\index{PlantDiff@{PlantDiff}!offset@{offset}}
+\index{offset@{offset}!PlantDiff@{PlantDiff}}
+\doxysubsubsection{\texorpdfstring{offset}{offset}}
+{\footnotesize\ttfamily \label{class_plant_diff_aa1c82169f3f3f73eb7e3f0adb7142940} 
+double Plant\+Diff::\+offset\hspace{0.3cm}{\ttfamily [private]}}
+
+\Hypertarget{class_plant_diff_ad7ad3584b83965eff398ab40205a50a3}\index{PlantDiff@{PlantDiff}!x@{x}}
+\index{x@{x}!PlantDiff@{PlantDiff}}
+\doxysubsubsection{\texorpdfstring{x}{x}}
+{\footnotesize\ttfamily \label{class_plant_diff_ad7ad3584b83965eff398ab40205a50a3} 
+double Plant\+Diff::\+x = 0.\+0\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+The documentation for this class was generated from the following file:\begin{DoxyCompactItemize}
+\item 
+src/\doxymbox{\hyperlink{models_8h}{models.\+h}}\end{DoxyCompactItemize}

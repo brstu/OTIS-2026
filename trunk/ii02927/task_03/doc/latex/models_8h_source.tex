@@ -1,0 +1,110 @@
+\doxysection{models.\+h}
+\hypertarget{models_8h_source}{}\label{models_8h_source}\index{src/models.h@{src/models.h}}
+\doxymbox{\hyperlink{models_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{00002\ }
+\DoxyCodeLine{00007\ }
+\DoxyCodeLine{00008\ \textcolor{preprocessor}{\#include\ <cmath>}}
+\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#include\ <memory>}}
+\DoxyCodeLine{00010\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00011\ \textcolor{preprocessor}{\#include\ <iostream>}}
+\DoxyCodeLine{00012\ }
+\DoxyCodeLine{00017\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_plant}{Plant}}\ \{}
+\DoxyCodeLine{00018\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00019\ \ \ \ \ \textcolor{keyword}{virtual}\ \doxymbox{\hyperlink{class_plant_a8304f02f8ac4db90e796a8903c311154}{\string~Plant}}()\ =\ \textcolor{keywordflow}{default};}
+\DoxyCodeLine{00020\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_plant_af2fd34f140c3cdd092cbb85d4f4efdd4}{step}}(\textcolor{keywordtype}{double}\ u)\ =\ 0;}
+\DoxyCodeLine{00021\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_plant_a31f6ae43fd29ee30fc621411aefa60e3}{reset}}()\ =\ 0;}
+\DoxyCodeLine{00022\ \ \ \ \ \textcolor{keyword}{virtual}\ std::string\ \doxymbox{\hyperlink{class_plant_ae7a211d71bfe0bae7db45f368a341ede}{name}}()\ \textcolor{keyword}{const}\ =\ 0;}
+\DoxyCodeLine{00023\ \};}
+\DoxyCodeLine{00024\ }
+\DoxyCodeLine{00029\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_plant_linear_a653965469ac96072ca785f194849050d}{PlantLinear}}\ :\ \textcolor{keyword}{public}\ \doxymbox{\hyperlink{class_plant}{Plant}}\ \{}
+\DoxyCodeLine{00030\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_plant_linear_a2b662d532e7f8a5b65d536cf7ff5a3be}{p1}};}
+\DoxyCodeLine{00031\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_plant_linear_af14a58c82a1d4b8fa5073e2107088192}{p2}};}
+\DoxyCodeLine{00032\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_plant_linear_abaa6f9c25e276b04c36b4a3aeb68ca01}{p3}};}
+\DoxyCodeLine{00033\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_plant_linear_a4eb72d789e23e045ed5feef2c8b71d46}{gain}};}
+\DoxyCodeLine{00034\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_plant_linear_abc953f5162f43fba9c1fa1307a2852f8}{x}}\ =\ 0.0;}
+\DoxyCodeLine{00035\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_plant_linear_a722ff7568ab6aeec7e2e08b86f35f715}{x1}}\ =\ 0.0;}
+\DoxyCodeLine{00036\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_plant_linear_a7eb061a10f7b191668a0d395aa24ddab}{x2}}\ =\ 0.0;}
+\DoxyCodeLine{00037\ }
+\DoxyCodeLine{00038\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00039\ \ \ \ \ \doxymbox{\hyperlink{class_plant_linear_a653965469ac96072ca785f194849050d}{PlantLinear}}(\textcolor{keywordtype}{double}\ p1\_,\ \textcolor{keywordtype}{double}\ p2\_,\ \textcolor{keywordtype}{double}\ p3\_,\ \textcolor{keywordtype}{double}\ gain\_)}
+\DoxyCodeLine{00040\ \ \ \ \ \ \ \ \ :\ \doxymbox{\hyperlink{class_plant_linear_a2b662d532e7f8a5b65d536cf7ff5a3be}{p1}}(p1\_),\ \doxymbox{\hyperlink{class_plant_linear_af14a58c82a1d4b8fa5073e2107088192}{p2}}(p2\_),\ \doxymbox{\hyperlink{class_plant_linear_abaa6f9c25e276b04c36b4a3aeb68ca01}{p3}}(p3\_),\ \doxymbox{\hyperlink{class_plant_linear_a4eb72d789e23e045ed5feef2c8b71d46}{gain}}(gain\_)\ \{}
+\DoxyCodeLine{00041\ \ \ \ \ \}}
+\DoxyCodeLine{00042\ }
+\DoxyCodeLine{00043\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_plant_linear_a154fafcf2ee800a5de895aae2553a7aa}{step}}(\textcolor{keywordtype}{double}\ u)\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{00044\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ next\ =\ \doxymbox{\hyperlink{class_plant_linear_a2b662d532e7f8a5b65d536cf7ff5a3be}{p1}}\ *\ \doxymbox{\hyperlink{class_plant_linear_abc953f5162f43fba9c1fa1307a2852f8}{x}}\ +\ \doxymbox{\hyperlink{class_plant_linear_af14a58c82a1d4b8fa5073e2107088192}{p2}}\ *\ \doxymbox{\hyperlink{class_plant_linear_a722ff7568ab6aeec7e2e08b86f35f715}{x1}}\ +\ \doxymbox{\hyperlink{class_plant_linear_abaa6f9c25e276b04c36b4a3aeb68ca01}{p3}}\ *\ \doxymbox{\hyperlink{class_plant_linear_a7eb061a10f7b191668a0d395aa24ddab}{x2}}\ +\ \doxymbox{\hyperlink{class_plant_linear_a4eb72d789e23e045ed5feef2c8b71d46}{gain}}\ *\ u;}
+\DoxyCodeLine{00045\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_plant_linear_a7eb061a10f7b191668a0d395aa24ddab}{x2}}\ =\ \doxymbox{\hyperlink{class_plant_linear_a722ff7568ab6aeec7e2e08b86f35f715}{x1}};}
+\DoxyCodeLine{00046\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_plant_linear_a722ff7568ab6aeec7e2e08b86f35f715}{x1}}\ =\ \doxymbox{\hyperlink{class_plant_linear_abc953f5162f43fba9c1fa1307a2852f8}{x}};}
+\DoxyCodeLine{00047\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_plant_linear_abc953f5162f43fba9c1fa1307a2852f8}{x}}\ =\ next;}
+\DoxyCodeLine{00048\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_plant_linear_abc953f5162f43fba9c1fa1307a2852f8}{x}};}
+\DoxyCodeLine{00049\ \ \ \ \ \}}
+\DoxyCodeLine{00050\ }
+\DoxyCodeLine{00051\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_plant_linear_a0842b1a41ac4a10d450eebb30d9707de}{reset}}()\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{00052\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_plant_linear_abc953f5162f43fba9c1fa1307a2852f8}{x}}\ =\ 0.0;}
+\DoxyCodeLine{00053\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_plant_linear_a722ff7568ab6aeec7e2e08b86f35f715}{x1}}\ =\ 0.0;}
+\DoxyCodeLine{00054\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_plant_linear_a7eb061a10f7b191668a0d395aa24ddab}{x2}}\ =\ 0.0;}
+\DoxyCodeLine{00055\ \ \ \ \ \}}
+\DoxyCodeLine{00056\ }
+\DoxyCodeLine{00057\ \ \ \ \ std::string\ \doxymbox{\hyperlink{class_plant_linear_a492b8dd0ea4122059de78844def98fcb}{name}}()\textcolor{keyword}{\ const\ override\ }\{}
+\DoxyCodeLine{00058\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{stringliteral}{"{}Linear\ Plant\ (Model\ 1.6)"{}};}
+\DoxyCodeLine{00059\ \ \ \ \ \}}
+\DoxyCodeLine{00060\ \};}
+\DoxyCodeLine{00061\ }
+\DoxyCodeLine{00066\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_plant_nonlinear_a4ab27077b8ba3ee585d4bdf977233392}{PlantNonlinear}}\ :\ \textcolor{keyword}{public}\ \doxymbox{\hyperlink{class_plant}{Plant}}\ \{}
+\DoxyCodeLine{00067\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_plant_nonlinear_a3c3d9fb7688d368382b20aae354ef4b4}{alpha}};}
+\DoxyCodeLine{00068\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_plant_nonlinear_a70382557d8479e6c068050ed00a849e4}{beta}};}
+\DoxyCodeLine{00069\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_plant_nonlinear_adce73517f80b1e7f7084118b35de41a5}{gamma}};}
+\DoxyCodeLine{00070\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_plant_nonlinear_a3dfa786fb230619f2329d8d848fcdad0}{x}}\ =\ 0.0;}
+\DoxyCodeLine{00071\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_plant_nonlinear_a4b6747a68dff093bc40f91edb1c78c10}{prev}}\ =\ 0.0;}
+\DoxyCodeLine{00072\ }
+\DoxyCodeLine{00073\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00074\ \ \ \ \ \doxymbox{\hyperlink{class_plant_nonlinear_a4ab27077b8ba3ee585d4bdf977233392}{PlantNonlinear}}(\textcolor{keywordtype}{double}\ alpha\_,\ \textcolor{keywordtype}{double}\ beta\_,\ \textcolor{keywordtype}{double}\ gamma\_)}
+\DoxyCodeLine{00075\ \ \ \ \ \ \ \ \ :\ \doxymbox{\hyperlink{class_plant_nonlinear_a3c3d9fb7688d368382b20aae354ef4b4}{alpha}}(alpha\_),\ \doxymbox{\hyperlink{class_plant_nonlinear_a70382557d8479e6c068050ed00a849e4}{beta}}(beta\_),\ \doxymbox{\hyperlink{class_plant_nonlinear_adce73517f80b1e7f7084118b35de41a5}{gamma}}(gamma\_)\ \{}
+\DoxyCodeLine{00076\ \ \ \ \ \}}
+\DoxyCodeLine{00077\ }
+\DoxyCodeLine{00078\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_plant_nonlinear_ac24320bd3005c4b4901767008feaf84a}{step}}(\textcolor{keywordtype}{double}\ u)\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{00079\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ next\ =\ \doxymbox{\hyperlink{class_plant_nonlinear_a3c3d9fb7688d368382b20aae354ef4b4}{alpha}}\ *\ \doxymbox{\hyperlink{class_plant_nonlinear_a3dfa786fb230619f2329d8d848fcdad0}{x}}\ *\ (1.0\ -\/\ \doxymbox{\hyperlink{class_plant_nonlinear_a3dfa786fb230619f2329d8d848fcdad0}{x}})}
+\DoxyCodeLine{00080\ \ \ \ \ \ \ \ \ \ \ \ \ +\ \doxymbox{\hyperlink{class_plant_nonlinear_a70382557d8479e6c068050ed00a849e4}{beta}}\ *\ u}
+\DoxyCodeLine{00081\ \ \ \ \ \ \ \ \ \ \ \ \ +\ \doxymbox{\hyperlink{class_plant_nonlinear_adce73517f80b1e7f7084118b35de41a5}{gamma}}\ *\ std::sin(\doxymbox{\hyperlink{class_plant_nonlinear_a4b6747a68dff093bc40f91edb1c78c10}{prev}}\ *\ u);}
+\DoxyCodeLine{00082\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_plant_nonlinear_a4b6747a68dff093bc40f91edb1c78c10}{prev}}\ =\ \doxymbox{\hyperlink{class_plant_nonlinear_a3dfa786fb230619f2329d8d848fcdad0}{x}};}
+\DoxyCodeLine{00083\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_plant_nonlinear_a3dfa786fb230619f2329d8d848fcdad0}{x}}\ =\ next;}
+\DoxyCodeLine{00084\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_plant_nonlinear_a3dfa786fb230619f2329d8d848fcdad0}{x}};}
+\DoxyCodeLine{00085\ \ \ \ \ \}}
+\DoxyCodeLine{00086\ }
+\DoxyCodeLine{00087\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_plant_nonlinear_a19521470173dd844e33c694278bc6421}{reset}}()\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{00088\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_plant_nonlinear_a3dfa786fb230619f2329d8d848fcdad0}{x}}\ =\ 0.0;}
+\DoxyCodeLine{00089\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_plant_nonlinear_a4b6747a68dff093bc40f91edb1c78c10}{prev}}\ =\ 0.0;}
+\DoxyCodeLine{00090\ \ \ \ \ \}}
+\DoxyCodeLine{00091\ }
+\DoxyCodeLine{00092\ \ \ \ \ std::string\ \doxymbox{\hyperlink{class_plant_nonlinear_a59f2808238026527adb75a47ce1ec10f}{name}}()\textcolor{keyword}{\ const\ override\ }\{}
+\DoxyCodeLine{00093\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{stringliteral}{"{}Nonlinear\ Plant\ (Model\ 2.8)"{}};}
+\DoxyCodeLine{00094\ \ \ \ \ \}}
+\DoxyCodeLine{00095\ \};}
+\DoxyCodeLine{00096\ }
+\DoxyCodeLine{00101\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_plant_diff_ac30abe010f7d6fbe0f24a6aea211416f}{PlantDiff}}\ :\ \textcolor{keyword}{public}\ \doxymbox{\hyperlink{class_plant}{Plant}}\ \{}
+\DoxyCodeLine{00102\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_plant_diff_a1278d660af919a6ae4a0d1ec45b23231}{decay}};}
+\DoxyCodeLine{00103\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_plant_diff_aa1c82169f3f3f73eb7e3f0adb7142940}{offset}};}
+\DoxyCodeLine{00104\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_plant_diff_ae974676c350179c89bd589d28455f434}{dt}};}
+\DoxyCodeLine{00105\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_plant_diff_ad7ad3584b83965eff398ab40205a50a3}{x}}\ =\ 0.0;}
+\DoxyCodeLine{00106\ }
+\DoxyCodeLine{00107\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00108\ \ \ \ \ \doxymbox{\hyperlink{class_plant_diff_ac30abe010f7d6fbe0f24a6aea211416f}{PlantDiff}}(\textcolor{keywordtype}{double}\ decay\_,\ \textcolor{keywordtype}{double}\ offset\_,\ \textcolor{keywordtype}{double}\ dt\_)}
+\DoxyCodeLine{00109\ \ \ \ \ \ \ \ \ :\ \doxymbox{\hyperlink{class_plant_diff_a1278d660af919a6ae4a0d1ec45b23231}{decay}}(decay\_),\ \doxymbox{\hyperlink{class_plant_diff_aa1c82169f3f3f73eb7e3f0adb7142940}{offset}}(offset\_),\ \doxymbox{\hyperlink{class_plant_diff_ae974676c350179c89bd589d28455f434}{dt}}(dt\_)\ \{}
+\DoxyCodeLine{00110\ \ \ \ \ \}}
+\DoxyCodeLine{00111\ }
+\DoxyCodeLine{00112\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_plant_diff_a27a3aae58f25d9f472f13fe446818b69}{step}}(\textcolor{keywordtype}{double}\ u)\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{00113\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_plant_diff_ad7ad3584b83965eff398ab40205a50a3}{x}}\ =\ \doxymbox{\hyperlink{class_plant_diff_ad7ad3584b83965eff398ab40205a50a3}{x}}\ +\ \doxymbox{\hyperlink{class_plant_diff_ae974676c350179c89bd589d28455f434}{dt}}\ *\ (-\/\doxymbox{\hyperlink{class_plant_diff_a1278d660af919a6ae4a0d1ec45b23231}{decay}}\ *\ \doxymbox{\hyperlink{class_plant_diff_ad7ad3584b83965eff398ab40205a50a3}{x}}\ +\ \doxymbox{\hyperlink{class_plant_diff_aa1c82169f3f3f73eb7e3f0adb7142940}{offset}}\ +\ u);}
+\DoxyCodeLine{00114\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_plant_diff_ad7ad3584b83965eff398ab40205a50a3}{x}};}
+\DoxyCodeLine{00115\ \ \ \ \ \}}
+\DoxyCodeLine{00116\ }
+\DoxyCodeLine{00117\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_plant_diff_a539d773fc178925e1ab7984a9ee57947}{reset}}()\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{00118\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_plant_diff_ad7ad3584b83965eff398ab40205a50a3}{x}}\ =\ 0.0;}
+\DoxyCodeLine{00119\ \ \ \ \ \}}
+\DoxyCodeLine{00120\ }
+\DoxyCodeLine{00121\ \ \ \ \ std::string\ \doxymbox{\hyperlink{class_plant_diff_a1a02700f221ed46d84fcd7cda6bbe6cf}{name}}()\textcolor{keyword}{\ const\ override\ }\{}
+\DoxyCodeLine{00122\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{stringliteral}{"{}Differential\ Plant\ (Model\ 3.10)"{}};}
+\DoxyCodeLine{00123\ \ \ \ \ \}}
+\DoxyCodeLine{00124\ \};}
+
+\end{DoxyCode}

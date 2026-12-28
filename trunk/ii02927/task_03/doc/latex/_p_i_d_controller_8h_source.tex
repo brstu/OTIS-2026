@@ -1,0 +1,69 @@
+\doxysection{PIDController.\+h}
+\hypertarget{_p_i_d_controller_8h_source}{}\label{_p_i_d_controller_8h_source}\index{src/PIDController.h@{src/PIDController.h}}
+\doxymbox{\hyperlink{_p_i_d_controller_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{00002\ }
+\DoxyCodeLine{00007\ }
+\DoxyCodeLine{00012\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_p_i_d_controller_a9207f9b10b1041d7a2934a8561a6ede3}{PIDController}}\ \{}
+\DoxyCodeLine{00013\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00014\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_p_i_d_controller_a2d7dced32b1ca1cce77d487eabcc3ecb}{kp}};}
+\DoxyCodeLine{00015\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_p_i_d_controller_a74f4ec2087d2be4a990fb653c8b6bdfe}{ki}};}
+\DoxyCodeLine{00016\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_p_i_d_controller_a02425eca9eba217b867f3efc62ac4cc1}{kd}};}
+\DoxyCodeLine{00017\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_p_i_d_controller_adf83c65949c354db99af14d6ff07faa3}{dt}};}
+\DoxyCodeLine{00018\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_p_i_d_controller_a4665fa742d1706f83ee67c8ca2c0f33a}{uMin}};}
+\DoxyCodeLine{00019\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_p_i_d_controller_a1c5e199c86e44755fcac896d55227dbc}{uMax}};}
+\DoxyCodeLine{00020\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_p_i_d_controller_a9adaadcbe07ed3f70340808650ec95c2}{u}}\ =\ 0.0;}
+\DoxyCodeLine{00021\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_p_i_d_controller_af1dc18afdb59021abfba739079df7574}{ePrev}}\ =\ 0.0;}
+\DoxyCodeLine{00022\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_p_i_d_controller_a4c1d2f213f0c1a9cb630b2e816a5a997}{ePrev2}}\ =\ 0.0;}
+\DoxyCodeLine{00023\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_p_i_d_controller_aace99d409fcb5c44628a0f435afb25e6}{integral}}\ =\ 0.0;}
+\DoxyCodeLine{00024\ }
+\DoxyCodeLine{00025\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00026\ \ \ \ \ \doxymbox{\hyperlink{class_p_i_d_controller_a9207f9b10b1041d7a2934a8561a6ede3}{PIDController}}(\textcolor{keywordtype}{double}\ kp\_,\ \textcolor{keywordtype}{double}\ ki\_,\ \textcolor{keywordtype}{double}\ kd\_,\ \textcolor{keywordtype}{double}\ dt\_,}
+\DoxyCodeLine{00027\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ uMin\_\ =\ -\/100.0,\ \textcolor{keywordtype}{double}\ uMax\_\ =\ 100.0)}
+\DoxyCodeLine{00028\ \ \ \ \ \ \ \ \ :\ \doxymbox{\hyperlink{class_p_i_d_controller_a2d7dced32b1ca1cce77d487eabcc3ecb}{kp}}(kp\_),\ \doxymbox{\hyperlink{class_p_i_d_controller_a74f4ec2087d2be4a990fb653c8b6bdfe}{ki}}(ki\_),\ \doxymbox{\hyperlink{class_p_i_d_controller_a02425eca9eba217b867f3efc62ac4cc1}{kd}}(kd\_),\ \doxymbox{\hyperlink{class_p_i_d_controller_adf83c65949c354db99af14d6ff07faa3}{dt}}(dt\_),\ \doxymbox{\hyperlink{class_p_i_d_controller_a4665fa742d1706f83ee67c8ca2c0f33a}{uMin}}(uMin\_),\ \doxymbox{\hyperlink{class_p_i_d_controller_a1c5e199c86e44755fcac896d55227dbc}{uMax}}(uMax\_)\ \{}
+\DoxyCodeLine{00029\ \ \ \ \ \}}
+\DoxyCodeLine{00030\ }
+\DoxyCodeLine{00031\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_p_i_d_controller_ab6adfbffa30414f0a83b95ba999a2fea}{reset}}()\ \{}
+\DoxyCodeLine{00032\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_p_i_d_controller_a9adaadcbe07ed3f70340808650ec95c2}{u}}\ =\ 0.0;}
+\DoxyCodeLine{00033\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_p_i_d_controller_af1dc18afdb59021abfba739079df7574}{ePrev}}\ =\ 0.0;}
+\DoxyCodeLine{00034\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_p_i_d_controller_a4c1d2f213f0c1a9cb630b2e816a5a997}{ePrev2}}\ =\ 0.0;}
+\DoxyCodeLine{00035\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_p_i_d_controller_aace99d409fcb5c44628a0f435afb25e6}{integral}}\ =\ 0.0;}
+\DoxyCodeLine{00036\ \ \ \ \ \}}
+\DoxyCodeLine{00037\ }
+\DoxyCodeLine{00038\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_p_i_d_controller_af563baf20fbd68f4e18bbf30804e52a0}{compute}}(\textcolor{keywordtype}{double}\ setpoint,\ \textcolor{keywordtype}{double}\ measured)\ \{}
+\DoxyCodeLine{00039\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ e\ =\ setpoint\ -\/\ measured;}
+\DoxyCodeLine{00040\ }
+\DoxyCodeLine{00041\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Proportional\ +\ derivative}}
+\DoxyCodeLine{00042\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ p\ =\ \doxymbox{\hyperlink{class_p_i_d_controller_a2d7dced32b1ca1cce77d487eabcc3ecb}{kp}}\ *\ e;}
+\DoxyCodeLine{00043\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ d\ =\ \doxymbox{\hyperlink{class_p_i_d_controller_a02425eca9eba217b867f3efc62ac4cc1}{kd}}\ *\ (e\ -\/\ 2.0\ *\ \doxymbox{\hyperlink{class_p_i_d_controller_af1dc18afdb59021abfba739079df7574}{ePrev}}\ +\ \doxymbox{\hyperlink{class_p_i_d_controller_a4c1d2f213f0c1a9cb630b2e816a5a997}{ePrev2}})\ /\ \doxymbox{\hyperlink{class_p_i_d_controller_adf83c65949c354db99af14d6ff07faa3}{dt}};}
+\DoxyCodeLine{00044\ }
+\DoxyCodeLine{00045\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Tentative\ integral\ update\ (anti-\/windup:\ only\ if\ not\ saturated)}}
+\DoxyCodeLine{00046\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ iCandidate\ =\ \doxymbox{\hyperlink{class_p_i_d_controller_aace99d409fcb5c44628a0f435afb25e6}{integral}}\ +\ \doxymbox{\hyperlink{class_p_i_d_controller_a74f4ec2087d2be4a990fb653c8b6bdfe}{ki}}\ *\ e\ *\ \doxymbox{\hyperlink{class_p_i_d_controller_adf83c65949c354db99af14d6ff07faa3}{dt}};}
+\DoxyCodeLine{00047\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ next\ =\ p\ +\ iCandidate\ +\ d;}
+\DoxyCodeLine{00048\ }
+\DoxyCodeLine{00049\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (next\ >\ \doxymbox{\hyperlink{class_p_i_d_controller_a1c5e199c86e44755fcac896d55227dbc}{uMax}})\ \{}
+\DoxyCodeLine{00050\ \ \ \ \ \ \ \ \ \ \ \ \ next\ =\ \doxymbox{\hyperlink{class_p_i_d_controller_a1c5e199c86e44755fcac896d55227dbc}{uMax}};}
+\DoxyCodeLine{00051\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ do\ not\ accumulate\ integral\ further}}
+\DoxyCodeLine{00052\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00053\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (next\ <\ \doxymbox{\hyperlink{class_p_i_d_controller_a4665fa742d1706f83ee67c8ca2c0f33a}{uMin}})\ \{}
+\DoxyCodeLine{00054\ \ \ \ \ \ \ \ \ \ \ \ \ next\ =\ \doxymbox{\hyperlink{class_p_i_d_controller_a4665fa742d1706f83ee67c8ca2c0f33a}{uMin}};}
+\DoxyCodeLine{00055\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ do\ not\ accumulate\ integral\ further}}
+\DoxyCodeLine{00056\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00057\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{00058\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_p_i_d_controller_aace99d409fcb5c44628a0f435afb25e6}{integral}}\ =\ iCandidate;}
+\DoxyCodeLine{00059\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00060\ }
+\DoxyCodeLine{00061\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_p_i_d_controller_a4c1d2f213f0c1a9cb630b2e816a5a997}{ePrev2}}\ =\ \doxymbox{\hyperlink{class_p_i_d_controller_af1dc18afdb59021abfba739079df7574}{ePrev}};}
+\DoxyCodeLine{00062\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_p_i_d_controller_af1dc18afdb59021abfba739079df7574}{ePrev}}\ =\ e;}
+\DoxyCodeLine{00063\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_p_i_d_controller_a9adaadcbe07ed3f70340808650ec95c2}{u}}\ =\ next;}
+\DoxyCodeLine{00064\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_p_i_d_controller_a9adaadcbe07ed3f70340808650ec95c2}{u}};}
+\DoxyCodeLine{00065\ \ \ \ \ \}}
+\DoxyCodeLine{00066\ }
+\DoxyCodeLine{00067\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_p_i_d_controller_ab4cc565ad487abf1c614033bf69969ba}{getU}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_p_i_d_controller_a9adaadcbe07ed3f70340808650ec95c2}{u}};\ \}}
+\DoxyCodeLine{00068\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_p_i_d_controller_a5e86764275e89e73262f1dcd7b80ede4}{getKp}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_p_i_d_controller_a2d7dced32b1ca1cce77d487eabcc3ecb}{kp}};\ \}}
+\DoxyCodeLine{00069\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_p_i_d_controller_a1ef7e1ff9495459294d337809b8bf9ad}{getKi}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_p_i_d_controller_a74f4ec2087d2be4a990fb653c8b6bdfe}{ki}};\ \}}
+\DoxyCodeLine{00070\ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_p_i_d_controller_ad1446af540c140abfba2919d0e8d2c22}{getKd}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_p_i_d_controller_a02425eca9eba217b867f3efc62ac4cc1}{kd}};\ \}}
+\DoxyCodeLine{00071\ \};}
+
+\end{DoxyCode}

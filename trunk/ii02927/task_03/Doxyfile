@@ -1,0 +1,9 @@
+PROJECT_NAME           = "OTIS-2026 Lab 3 (ii02927)"
+OUTPUT_DIRECTORY       = doc
+GENERATE_HTML          = YES
+HTML_OUTPUT            = html
+INPUT                  = src
+RECURSIVE              = YES
+EXTRACT_ALL            = YES
+EXTRACT_PRIVATE        = YES
+FILE_PATTERNS          = *.h *.cpp

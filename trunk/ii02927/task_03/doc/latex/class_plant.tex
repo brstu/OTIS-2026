@@ -1,0 +1,82 @@
+\doxysection{Plant Class Reference}
+\hypertarget{class_plant}{}\label{class_plant}\index{Plant@{Plant}}
+
+
+Abstract base for controlled plants.  
+
+
+
+
+{\ttfamily \+\#include $<$models.\+h$>$}
+
+Inheritance diagram for Plant:\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[height=2.000000cm]{class_plant}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+virtual \doxymbox{\hyperlink{class_plant_a8304f02f8ac4db90e796a8903c311154}{\texorpdfstring{$\sim$}{\string~}\+Plant}} ()=default
+\item 
+virtual double \doxymbox{\hyperlink{class_plant_af2fd34f140c3cdd092cbb85d4f4efdd4}{step}} (double u)=0
+\item 
+virtual void \doxymbox{\hyperlink{class_plant_a31f6ae43fd29ee30fc621411aefa60e3}{reset}} ()=0
+\item 
+virtual std::\+string \doxymbox{\hyperlink{class_plant_ae7a211d71bfe0bae7db45f368a341ede}{name}} () const =0
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Abstract base for controlled plants. 
+
+\label{class_plant_doc-constructors}
+\Hypertarget{class_plant_doc-constructors}
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{class_plant_a8304f02f8ac4db90e796a8903c311154}\index{Plant@{Plant}!````~Plant@{\texorpdfstring{$\sim$}{\string~}Plant}}
+\index{````~Plant@{\texorpdfstring{$\sim$}{\string~}Plant}!Plant@{Plant}}
+\doxysubsubsection{\texorpdfstring{\texorpdfstring{$\sim$}{\string~}Plant()}{\string~Plant()}}
+{\footnotesize\ttfamily \label{class_plant_a8304f02f8ac4db90e796a8903c311154} 
+virtual Plant::\+\texorpdfstring{$\sim$}{\string~}\+Plant (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [virtual]}, {\ttfamily [default]}}
+
+
+
+\label{class_plant_doc-func-members}
+\Hypertarget{class_plant_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_plant_ae7a211d71bfe0bae7db45f368a341ede}\index{Plant@{Plant}!name@{name}}
+\index{name@{name}!Plant@{Plant}}
+\doxysubsubsection{\texorpdfstring{name()}{name()}}
+{\footnotesize\ttfamily \label{class_plant_ae7a211d71bfe0bae7db45f368a341ede} 
+virtual std::\+string Plant::\+name (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [pure virtual]}}
+
+
+
+Implemented in \doxymbox{\hyperlink{class_plant_diff_a1a02700f221ed46d84fcd7cda6bbe6cf}{Plant\+Diff}}, \doxymbox{\hyperlink{class_plant_linear_a492b8dd0ea4122059de78844def98fcb}{Plant\+Linear}}, and \doxymbox{\hyperlink{class_plant_nonlinear_a59f2808238026527adb75a47ce1ec10f}{Plant\+Nonlinear}}.
+
+\Hypertarget{class_plant_a31f6ae43fd29ee30fc621411aefa60e3}\index{Plant@{Plant}!reset@{reset}}
+\index{reset@{reset}!Plant@{Plant}}
+\doxysubsubsection{\texorpdfstring{reset()}{reset()}}
+{\footnotesize\ttfamily \label{class_plant_a31f6ae43fd29ee30fc621411aefa60e3} 
+virtual void Plant::\+reset (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [pure virtual]}}
+
+
+
+Implemented in \doxymbox{\hyperlink{class_plant_diff_a539d773fc178925e1ab7984a9ee57947}{Plant\+Diff}}, \doxymbox{\hyperlink{class_plant_linear_a0842b1a41ac4a10d450eebb30d9707de}{Plant\+Linear}}, and \doxymbox{\hyperlink{class_plant_nonlinear_a19521470173dd844e33c694278bc6421}{Plant\+Nonlinear}}.
+
+\Hypertarget{class_plant_af2fd34f140c3cdd092cbb85d4f4efdd4}\index{Plant@{Plant}!step@{step}}
+\index{step@{step}!Plant@{Plant}}
+\doxysubsubsection{\texorpdfstring{step()}{step()}}
+{\footnotesize\ttfamily \label{class_plant_af2fd34f140c3cdd092cbb85d4f4efdd4} 
+virtual double Plant::\+step (\begin{DoxyParamCaption}\item[{double}]{u}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [pure virtual]}}
+
+
+
+Implemented in \doxymbox{\hyperlink{class_plant_diff_a27a3aae58f25d9f472f13fe446818b69}{Plant\+Diff}}, \doxymbox{\hyperlink{class_plant_linear_a154fafcf2ee800a5de895aae2553a7aa}{Plant\+Linear}}, and \doxymbox{\hyperlink{class_plant_nonlinear_ac24320bd3005c4b4901767008feaf84a}{Plant\+Nonlinear}}.
+
+
+
+The documentation for this class was generated from the following file:\begin{DoxyCompactItemize}
+\item 
+src/\doxymbox{\hyperlink{models_8h}{models.\+h}}\end{DoxyCompactItemize}
