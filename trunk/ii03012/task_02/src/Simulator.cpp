@@ -55,10 +55,7 @@ bool Simulator::saveCsv(const std::vector<SimulationRow>& rows,
 {
     std::ofstream file(fileName);
     if (!file)
-    {
-        std::cerr << "Не удалось открыть файл " << fileName << '\n';
         return false;
-    }
 
     file << "tau,u,y\n";
     file << std::setprecision(std::numeric_limits<double>::max_digits10);

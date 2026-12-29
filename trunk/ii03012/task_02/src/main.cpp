@@ -5,7 +5,7 @@
 #include <memory>
 #include <sstream>
 #include <string>
-#include <vector>
+#include <stdexcept>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -48,7 +48,9 @@ T readNumber(const std::string& prompt, T fallback, Predicate accepts)
     for (;;) {
         std::cout << prompt << " [" << fallback << "]: ";
         std::string text;
-        if (!std::getline(std::cin, text) || text.empty())
+        if (!std::getline(std::cin, text))
+            throw std::runtime_error("Ввод прерван. Расчёт отменён.");
+        if (text.empty())
             return fallback;
         std::istringstream stream(text);
         if (T number{}; stream >> number && (stream >> std::ws).eof() && accepts(number))
@@ -159,8 +161,9 @@ std::string simulateAndSave(int modelChoice, Model& model,
     Simulator::printTable(rows);
 
     const std::string file = modelId(modelChoice) + "_" + signal.id() + ".csv";
-    if (Simulator::saveCsv(rows, file))
-        std::cout << "Сохранено в " << file << '\n';
+    if (!Simulator::saveCsv(rows, file))
+        throw std::runtime_error("Не удалось сохранить " + file);
+    std::cout << "Сохранено в " << file << '\n';
     return file;
 }
 
@@ -191,9 +194,7 @@ void runPlot(const std::string& csvFile = "")
                      "plot.py вручную.\n";
 }
 
-} // namespace
-
-int main()
+void run()
 {
 #ifdef _WIN32
     SetConsoleCP(65001);
@@ -252,6 +253,17 @@ int main()
         const std::string file = simulateAndSave(m, *model, *signal, n, y0);
         runPlot(file);
     }
+}
 
-    return 0;
+} // namespace
+
+int main()
+{
+    try {
+        run();
+        return EXIT_SUCCESS;
+    } catch (const std::exception& error) {
+        std::cerr << error.what() << '\n';
+        return EXIT_FAILURE;
+    }
 }

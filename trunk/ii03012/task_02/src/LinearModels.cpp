@@ -1,7 +1,5 @@
 #include "LinearModels.h"
 
-
-
 Model1_4::Model1_4(double a, double b)
     : a_(a), b_(b)
 {
