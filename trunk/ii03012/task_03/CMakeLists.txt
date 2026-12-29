@@ -11,5 +11,7 @@ if(BUILD_TESTING)
     add_executable(ii03012_pid_tests test/pid_test.cpp)
     target_link_libraries(ii03012_pid_tests PRIVATE ii03012_pid GTest::gtest_main)
     include(GoogleTest)
-    gtest_discover_tests(ii03012_pid_tests)
+    gtest_discover_tests(ii03012_pid_tests NO_PRETTY_VALUES)
+    add_test(NAME ConsoleScenarios COMMAND ${CMAKE_COMMAND}
+        -DPROGRAM=$<TARGET_FILE:ii03012_task_03> -P ${CMAKE_CURRENT_SOURCE_DIR}/test/console.cmake)
 endif()

@@ -1,5 +1,6 @@
 #include "control.h"
 #include <gtest/gtest.h>
+#include <cmath>
 #include <limits>
 #include <stdexcept>
 
@@ -23,6 +24,12 @@ TEST(Pid, InvalidParameters) {
     EXPECT_THROW(pid.update(std::numeric_limits<double>::infinity()), std::overflow_error);
     EXPECT_THROW(makePlant(4, 0.1), std::invalid_argument);
 }
+TEST(Plant, RejectsInvalidSamplingPeriods) {
+    for (double dt : {0.0, -0.1, std::numeric_limits<double>::infinity(),
+                      std::numeric_limits<double>::quiet_NaN()})
+        EXPECT_THROW(makePlant(3, dt), std::invalid_argument);
+}
+
 struct FirstStep { int plant; double expected; };
 class PlantTest : public testing::TestWithParam<FirstStep> {};
 TEST_P(PlantTest, ClosesLoopAndResetsBetweenExperiments) {
@@ -59,7 +66,10 @@ TEST(StopMode, RegulatesTemperature) {
     auto plant = makePlant(3, 0.1);
     auto result = simulate(*plant, {1,0.8,0.05}, Mode::Tolerance, 2, 200, 0.02, 0.1);
     EXPECT_EQ(result.stop, Stop::Reached);
+    ASSERT_EQ(result.samples.size(), 41u);
+    EXPECT_GT(std::abs(result.samples[39].error), 0.02);
     EXPECT_LE(std::abs(result.samples.back().error), 0.02);
+    EXPECT_DOUBLE_EQ(result.samples.back().time, 4.0);
 }
 TEST(StopMode, DivergingPlant) {
     auto plant = makePlant(2, 0.1);

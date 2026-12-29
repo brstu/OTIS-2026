@@ -25,6 +25,7 @@
 var NAVTREE =
 [
   [ "OTIS Lab 3 — ii03012", "index.html", [
+    [ "ПИД-регулирование температуры", "index.html", "index" ],
     [ "Classes", "annotated.html", [
       [ "Class List", "annotated.html", "annotated_dup" ],
       [ "Class Index", "classes.html", null ],

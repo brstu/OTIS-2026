@@ -2,10 +2,10 @@
 setlocal
 cd /d "%~dp0" || exit /b 1
 echo [1/4] Building the simulator and tests
-cmake -S . -B build || exit /b 1
+cmake -S . -B build -DBUILD_TESTING=ON || exit /b 1
 cmake --build build --config Debug || exit /b 1
 echo [2/4] Running Google Test
-ctest --test-dir build -C Debug --output-on-failure || exit /b 1
+ctest --test-dir build -C Debug --no-tests=error --output-on-failure || exit /b 1
 echo [3/4] Generating documentation
 doxygen Doxyfile || exit /b 1
 echo [4/4] Starting simulator

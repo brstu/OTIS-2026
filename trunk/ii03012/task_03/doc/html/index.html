@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>OTIS Lab 3 — ii03012: Main Page</title>
+<title>OTIS Lab 3 — ii03012: ПИД-регулирование температуры</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="codefolding.js"></script>
 <script type="text/javascript" src="clipboard.js"></script>
@@ -70,10 +70,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
 </script>
 <div id="container">
 <div id="doc-content">
-<div class="header">
-  <div class="headertitle"><div class="title">OTIS Lab 3 — ii03012 Documentation</div></div>
+<div><div class="header">
+  <div class="headertitle"><div class="title">ПИД-регулирование температуры </div></div>
 </div><!--header-->
 <div class="contents">
+<div class="textblock"><p>Вариант 4, группа ИИ-30, Мацуй Н. В.</p>
+<p>Выберите объект функцией makePlant() и передайте его в simulate(). На каждом шаге <a class="el" href="class_controller.html" title="Регулятор скорости изменения команды. Начальные ошибки и команда равны нулю.">Controller</a> обновляет команду нагревателя в пределах от 0 до 10. Коэффициенты задаёт структура <a class="el" href="struct_gains.html" title="Настройки регулятора в параллельной форме.">Gains</a>. Результат опыта хранится в <a class="el" href="struct_result.html" title="Траектория с начальной точкой и явной причиной остановки.">Result</a>.</p>
+<h1 class="doxsection"><a class="anchor" id="example"></a>
+Пример запуска</h1>
+<div class="fragment"><div class="line">ii03012_task_03 3 B 2 200 0.02 1 0.8 0.05 result.csv</div>
+</div><!-- fragment --><p> Модель 3.8 впервые попадает в полосу 2 ± 0,02 °C на шаге 40 (4 с). Режим B завершает опыт при первом попадании, режим A позволяет проследить последующее поведение температуры до заданного числа шагов. В CSV каждая строка соответствует одному измерению <a class="el" href="struct_sample.html" title="Измерение после k шагов. applied — команда, приведшая к этому измерению.">Sample</a>, включая начальное. </p>
+</div></div><!-- PageDoc -->
 <a href="doxygen_crawl.html"></a>
 </div><!-- contents -->
 </div><!-- doc-content -->

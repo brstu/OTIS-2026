@@ -5,6 +5,7 @@
 #include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <limits>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -17,6 +18,20 @@ template<class T> T number(const std::string& text) {
         throw std::invalid_argument("Invalid number: " + text);
     return value;
 }
+void saveCsv(const std::string& path, const Result& result) {
+    std::ofstream file(path);
+    if (!file)
+        throw std::runtime_error("Cannot open CSV: " + path);
+    file << std::setprecision(std::numeric_limits<double>::max_digits10)
+         << "step,time,target,temperature,error,applied\n";
+    for (const auto& s : result.samples)
+        file << s.k << ',' << s.time << ',' << s.target << ',' << s.temperature
+             << ',' << s.error << ',' << s.applied << '\n';
+    file.close();
+    if (!file)
+        throw std::runtime_error("Cannot write CSV: " + path);
+}
+
 const char* reason(Stop stop) {
     switch (stop) {
         case Stop::Horizon: return "fixed horizon";
@@ -42,7 +57,9 @@ int main(int argc, char** argv) {
             } else {
                 std::cout << prompts[i] << " [" << args[i] << "]: ";
                 std::string line;
-                if (std::getline(std::cin, line) && !line.empty()) args[i] = line;
+                if (!std::getline(std::cin, line))
+                    throw std::runtime_error("Input interrupted. No CSV written.");
+                if (!line.empty()) args[i] = line;
             }
         }
         if (args[1] != "A" && args[1] != "B") throw std::invalid_argument("Choose A or B");
@@ -51,12 +68,7 @@ int main(int argc, char** argv) {
         const Gains gains{number<double>(args[5]),number<double>(args[6]),number<double>(args[7])};
         const auto result = simulate(*plant, gains, args[1] == "A" ? Mode::Fixed : Mode::Tolerance,
             number<double>(args[2]),number<int>(args[3]),number<double>(args[4]),dt);
-        std::ofstream file(args[8]);
-        file.exceptions(std::ios::badbit | std::ios::failbit);
-        file << std::setprecision(12) << "step,time,target,temperature,error,applied\n";
-        for (const auto& s : result.samples)
-            file << s.k << ',' << s.time << ',' << s.target << ',' << s.temperature << ',' << s.error << ',' << s.applied << '\n';
-        file.close();
+        saveCsv(args[8], result);
         const auto& last = result.samples.back();
         std::cout << plant->name() << " | " << reason(result.stop) << " | steps=" << last.k
                   << " | temperature=" << last.temperature << " | error=" << last.error << " | " << args[8] << '\n';

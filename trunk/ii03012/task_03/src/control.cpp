@@ -1,3 +1,21 @@
+/**
+ * @mainpage ПИД-регулирование температуры
+ *
+ * Вариант 4, группа ИИ-30, Мацуй Н. В.
+ *
+ * Выберите объект функцией makePlant() и передайте его в simulate().
+ * На каждом шаге Controller обновляет команду нагревателя в пределах от 0 до 10.
+ * Коэффициенты задаёт структура Gains. Результат опыта хранится в Result.
+ *
+ * @section example Пример запуска
+ * @code{.sh}
+ * ii03012_task_03 3 B 2 200 0.02 1 0.8 0.05 result.csv
+ * @endcode
+ * Модель 3.8 впервые попадает в полосу 2 ± 0,02 °C на шаге 40 (4 с).
+ * Режим B завершает опыт при первом попадании, режим A позволяет проследить
+ * последующее поведение температуры до заданного числа шагов.
+ * В CSV каждая строка соответствует одному измерению Sample, включая начальное.
+ */
 #include "control.h"
 #include "DiffEquations.h"
 #include "LinearModels.h"
@@ -25,6 +43,8 @@ double Controller::update(double error) {
 }
 
 std::unique_ptr<Model> makePlant(int index, double dt) {
+    if (!std::isfinite(dt) || dt <= 0)
+        throw std::invalid_argument("Invalid sampling period");
     switch (index) {
         case 1: return std::make_unique<Model1_4>(0.8, 1.0);
         case 2: return std::make_unique<Model2_6>(0.1, 0.3, 0.5);
