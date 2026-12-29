@@ -1,0 +1,45 @@
+set(dir "${CMAKE_CURRENT_BINARY_DIR}/console")
+file(MAKE_DIRECTORY "${dir}")
+
+function(run_case expected_status message_pattern input)
+    file(WRITE "${dir}/input.txt" "${input}")
+    execute_process(COMMAND "${PROGRAM}" ${ARGN} WORKING_DIRECTORY "${dir}"
+        INPUT_FILE "${dir}/input.txt" RESULT_VARIABLE status
+        OUTPUT_VARIABLE output ERROR_VARIABLE error TIMEOUT 15)
+    if(NOT status STREQUAL expected_status OR NOT "${output}${error}" MATCHES "${message_pattern}")
+        message(FATAL_ERROR "Unexpected exit ${status}: ${output} ${error}")
+    endif()
+endfunction()
+
+# A partial interactive session must not overwrite an earlier result.
+set(csv "${dir}/result.csv")
+file(WRITE "${csv}" "previous result")
+run_case(1 "Input interrupted" "3\nB\n")
+run_case(1 "Invalid number" "" 3 A 2xyz 1 0.02 1 0 0 result.csv)
+run_case(1 "Choose A or B" "" 3 X 2 1 0.02 1 0 0 result.csv)
+file(READ "${csv}" previous)
+if(NOT previous STREQUAL "previous result")
+    message(FATAL_ERROR "Invalid input overwrote the previous CSV")
+endif()
+
+run_case(0 "tolerance reached .*steps=40 " "\n\n\n\n\n\n\n\n\n")
+file(STRINGS "${csv}" rows)
+list(LENGTH rows count)
+list(GET rows -1 last)
+if(NOT count EQUAL 42 OR NOT last MATCHES "^40,4,2,1[.]9810")
+    message(FATAL_ERROR "Unexpected tolerance run: ${count} lines, last row ${last}")
+endif()
+
+run_case(0 "fixed horizon" "" 1 A 2 1 .02 1 0 0 result.csv)
+file(STRINGS "${csv}" rows)
+list(LENGTH rows count)
+list(GET rows 0 header)
+list(GET rows 1 initial)
+list(GET rows 2 final)
+if(NOT count EQUAL 3 OR NOT header STREQUAL "step,time,target,temperature,error,applied"
+   OR NOT initial STREQUAL "0,0,2,0,2,0" OR NOT final MATCHES "^1,0[.]10*1?,2,2,0,2$")
+    message(FATAL_ERROR "Unexpected one-step trajectory: ${rows}")
+endif()
+run_case(0 "step limit reached" "" 3 B 2 2 .02 0 0 0 result.csv)
+run_case(2 "plant diverged" "" 2 A 100 50 .01 1 0 0 result.csv)
+run_case(1 "Cannot open CSV" "" 1 A 2 1 .02 1 0 0 .)
