@@ -1,6 +1,6 @@
 set(lab1 "${CMAKE_CURRENT_SOURCE_DIR}/../../task_01/src")
-add_library(ii03012_models STATIC "${lab1}/Model.cpp" LinearModels.cpp "${lab1}/NonLinearModels.cpp"
-    DiffEquations.cpp "${lab1}/InputSignal.cpp" Simulator.cpp StabilityAnalyzer.cpp)
+add_library(ii03012_models STATIC "${lab1}/Model.cpp" "${lab1}/LinearModels.cpp" "${lab1}/NonLinearModels.cpp"
+    "${lab1}/DiffEquations.cpp" "${lab1}/InputSignal.cpp" Simulator.cpp StabilityAnalyzer.cpp)
 target_include_directories(ii03012_models PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} "${lab1}")
 target_compile_features(ii03012_models PUBLIC cxx_std_17)
 if(MSVC)

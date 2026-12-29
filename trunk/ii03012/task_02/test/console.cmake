@@ -50,7 +50,7 @@ check_pole(0.5 "Model 1.4")
 check_pole(-1 "не затухает")
 check_pole(1.2 "расходится")
 
-simulate(custom "bad\n2\n3\n0\n0\n1\n-1\n0.5\n1\n2xyz\n2\n2\n3\n")
+simulate(custom "bad\n2\n3\n0\n0\n1\n-1\n0\n0.5\n1\n2xyz\n2\n2\n3\n")
 file(STRINGS "${folder}/model_3_8_step.csv" rows)
 if(NOT rows STREQUAL "tau,u,y;0,2,3;1,2,4;2,2,5")
     message(FATAL_ERROR "Unexpected Euler trajectory after invalid input: ${rows}")

@@ -2,6 +2,8 @@
 #include "LinearModels.h"
 #include "NonLinearModels.h"
 #include "Simulator.h"
+#include "StabilityAnalyzer.h"
+#include "EulerStep.h"
 #include <gtest/gtest.h>
 #include <array>
 #include <cmath>
@@ -13,9 +15,9 @@ class PoleTest : public testing::TestWithParam<PoleCase> {};
 TEST_P(PoleTest, ClassifiesRootIndependentlyOfInputGain)
 {
     const auto [a, expected] = GetParam();
+    EXPECT_EQ(locatePole(a), expected);
     for (double b : {-2., 0., 3.}) {
         Model1_4 model(a, b);
-        EXPECT_EQ(model.poleLocation(), expected);
         EXPECT_EQ(model.isStable(), expected == PoleLocation::Inside);
     }
 }
@@ -82,8 +84,10 @@ TEST(Euler, HalvingStepImprovesAccuracyAtSameFinalTime)
 }
 TEST(Euler, RejectsInvalidTimeStep)
 {
-    for (double dt : {0., -1., std::numeric_limits<double>::infinity()})
-        EXPECT_THROW(Model3_8(1, 1, 1, dt), std::invalid_argument);
+    EXPECT_TRUE(validEulerStep(0.1));
+    for (double dt : {0., -1., std::numeric_limits<double>::infinity(),
+                      std::numeric_limits<double>::quiet_NaN()})
+        EXPECT_FALSE(validEulerStep(dt));
 }
 
 class RecordedSignal final : public InputSignal {

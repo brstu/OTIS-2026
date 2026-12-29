@@ -54,7 +54,7 @@ args=("$tests" -object "$app"
 if [[ -n ${OTIS_MAC_BUNDLE:-} ]]; then
     args+=("-path-equivalence=/otis-demo,$OTIS_MAC_BUNDLE")
 fi
-sources=("$root"/src/*.cpp "$root"/src/*.h "$lab1"/{Model,InputSignal,NonLinearModels}.{cpp,h})
+sources=("$root"/src/*.cpp "$root"/src/*.h "$lab1"/{Model,InputSignal,LinearModels,NonLinearModels,DiffEquations}.{cpp,h})
 mkdir -p "$report"
 "${llvm[@]}" llvm-cov report "${args[@]}" "${sources[@]}" | tee "$report/summary.txt"
 "${llvm[@]}" llvm-cov show "${args[@]}" -format=html "-output-dir=$report" "${sources[@]}"

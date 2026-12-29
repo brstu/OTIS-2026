@@ -17,6 +17,8 @@
 #include "Model.h"
 #include "NonLinearModels.h"
 #include "Simulator.h"
+#include "StabilityAnalyzer.h"
+#include "EulerStep.h"
 
 namespace
 {
@@ -83,6 +85,11 @@ std::unique_ptr<Model> createModel(int choice, bool askParams)
             a = readDouble("a", a);
             b = readDouble("b", b);
         }
+        const auto pole = locatePole(a);
+        if (pole == PoleLocation::Boundary)
+            std::cout << "ВНИМАНИЕ: |a| = 1. Свободный отклик не затухает.\n";
+        if (pole == PoleLocation::Outside)
+            std::cout << "ВНИМАНИЕ: |a| > 1. Свободный отклик при ненулевом y0 расходится.\n";
         return std::make_unique<Model1_4>(a, b);
     }
     case 2:
@@ -109,8 +116,7 @@ std::unique_ptr<Model> createModel(int choice, bool askParams)
             a1 = readDouble("a1", a1);
             a2 = readDouble("a2", a2);
             b = readDouble("b", b);
-            dt = readNumber("dt (положительный шаг интегрирования)", Defaults::dt38,
-                            [](double x) { return std::isfinite(x) && x > 0; });
+            dt = readNumber("dt (положительный шаг интегрирования)", Defaults::dt38, validEulerStep);
         }
         return std::make_unique<Model3_8>(a1, a2, b, dt);
     }
@@ -147,14 +153,6 @@ std::string simulateAndSave(int modelChoice, Model& model,
     std::cout << model.name() << "\n" << model.formula() << '\n';
     std::cout << "Входное воздействие: " << signal.name() << '\n';
 
-    if (const auto* linear = dynamic_cast<const Model1_4*>(&model))
-    {
-        const auto pole = linear->poleLocation();
-        if (pole == PoleLocation::Boundary)
-            std::cout << "ВНИМАНИЕ: |a| = 1. Свободный отклик не затухает.\n";
-        if (pole == PoleLocation::Outside)
-            std::cout << "ВНИМАНИЕ: |a| > 1. Свободный отклик при ненулевом y0 расходится.\n";
-    }
     std::cout << "--------------------------------------------\n";
 
     const auto rows = Simulator::run(model, signal, n, y0);
