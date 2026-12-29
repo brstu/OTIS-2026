@@ -21,7 +21,7 @@ template<class T> T number(const std::string& text) {
 void saveCsv(const std::string& path, const Result& result) {
     std::ofstream file(path);
     if (!file)
-        throw std::runtime_error("Cannot open CSV: " + path);
+        throw std::ios_base::failure("Cannot open CSV: " + path);
     file << std::setprecision(std::numeric_limits<double>::max_digits10)
          << "step,time,target,temperature,error,applied\n";
     for (const auto& s : result.samples)
@@ -29,7 +29,7 @@ void saveCsv(const std::string& path, const Result& result) {
              << ',' << s.error << ',' << s.applied << '\n';
     file.close();
     if (!file)
-        throw std::runtime_error("Cannot write CSV: " + path);
+        throw std::ios_base::failure("Cannot write CSV: " + path);
 }
 
 const char* reason(Stop stop) {
@@ -58,7 +58,7 @@ int main(int argc, char** argv) {
                 std::cout << prompts[i] << " [" << args[i] << "]: ";
                 std::string line;
                 if (!std::getline(std::cin, line))
-                    throw std::runtime_error("Input interrupted. No CSV written.");
+                    throw std::ios_base::failure("Input interrupted. No CSV written.");
                 if (!line.empty()) args[i] = line;
             }
         }
