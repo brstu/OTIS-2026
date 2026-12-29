@@ -51,7 +51,7 @@ T readNumber(const std::string& prompt, T fallback, Predicate accepts)
         std::cout << prompt << " [" << fallback << "]: ";
         std::string text;
         if (!std::getline(std::cin, text))
-            throw std::runtime_error("Ввод прерван. Расчёт отменён.");
+            throw std::ios_base::failure("Ввод прерван. Расчёт отменён.");
         if (text.empty())
             return fallback;
         std::istringstream stream(text);
@@ -160,7 +160,7 @@ std::string simulateAndSave(int modelChoice, Model& model,
 
     const std::string file = modelId(modelChoice) + "_" + signal.id() + ".csv";
     if (!Simulator::saveCsv(rows, file))
-        throw std::runtime_error("Не удалось сохранить " + file);
+        throw std::ios_base::failure("Не удалось сохранить " + file);
     std::cout << "Сохранено в " << file << '\n';
     return file;
 }
